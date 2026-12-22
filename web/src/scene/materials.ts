@@ -1,0 +1,96 @@
+import * as THREE from 'three'
+import {
+  boucleBump, leafTexture, woodCeilingTexture, woodSlatTexture, marbleRoughness, marbleTexture, onyxTexture, paintingTexture,
+  bluePaintingTexture, petalTexture, rugTexture, starWallTexture, screenTexture, stonePanelTexture, velvetBump,
+} from './textures'
+
+// Fiziksel tabanlı malzemeler. Adlar terminal.json içindeki "materials" alanıyla aynı.
+
+let built: ReturnType<typeof build> | null = null
+
+function build() {
+  const marble = marbleTexture()
+  const stone = stonePanelTexture()
+  const boucle = boucleBump()
+  const velvet = velvetBump()
+
+  const m = {
+    mermer_krem: new THREE.MeshPhysicalMaterial({
+      map: marble, roughnessMap: marbleRoughness(), roughness: 0.16, metalness: 0,
+      clearcoat: 0.6, clearcoatRoughness: 0.08, color: '#ffffff',
+    }),
+    tas_acik: new THREE.MeshStandardMaterial({ color: '#d9d2c5', roughness: 0.7 }),
+    doseme_kenar: new THREE.MeshStandardMaterial({ color: '#c9c0b0', roughness: 0.8 }),
+    tas_ici: new THREE.MeshStandardMaterial({ color: '#cfc6b6', roughness: 0.85 }),
+    ahsap_cita: new THREE.MeshPhysicalMaterial({ map: woodSlatTexture(), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
+    ahsap_tavan: new THREE.MeshStandardMaterial({ map: woodCeilingTexture(), roughness: 0.6, side: THREE.DoubleSide }),
+    bakir_cati: new THREE.MeshStandardMaterial({ color: '#b56a3c', roughness: 0.45, metalness: 0.55 }),
+    krem_tas: new THREE.MeshPhysicalMaterial({ color: '#e9dcc4', roughness: 0.3, clearcoat: 0.4 }),
+    ahsap_saksi: new THREE.MeshStandardMaterial({ map: (() => { const t = woodSlatTexture().clone(); t.repeat.set(0.4, 0.4); t.needsUpdate = true; return t })(), roughness: 0.55 }),
+    beyaz_tas: new THREE.MeshStandardMaterial({ map: stone, roughness: 0.42, color: '#f3e6d0' }),
+    koyu_yildiz: new THREE.MeshStandardMaterial({ map: starWallTexture(), roughness: 0.7 }),
+    tablo_mavi: new THREE.MeshStandardMaterial({ map: bluePaintingTexture(), roughness: 0.6 }),
+    bronz: new THREE.MeshStandardMaterial({ color: '#6e5338', roughness: 0.38, metalness: 0.85 }),
+    koyu_bant: new THREE.MeshStandardMaterial({ color: '#3a2c22', roughness: 0.55 }),
+    cam_cephe: new THREE.MeshPhysicalMaterial({
+      color: '#bcd3d4', roughness: 0.03, metalness: 0.05, transmission: 0, transparent: true,
+      opacity: 0.22, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false,
+    }),
+    kayit: new THREE.MeshStandardMaterial({ color: '#2f3335', roughness: 0.45, metalness: 0.7 }),
+    oniks_isikli: new THREE.MeshStandardMaterial({
+      map: onyxTexture(), emissiveMap: onyxTexture(), emissive: '#ffffff', emissiveIntensity: 0.55,
+      roughness: 0.35, color: '#f4fbf8',
+    }),
+    bukle_krem: new THREE.MeshPhysicalMaterial({
+      color: '#e7dccb', roughness: 0.92, bumpMap: boucle, bumpScale: 1.6, sheen: 0.6,
+      sheenColor: new THREE.Color('#fff6e8'), sheenRoughness: 0.7,
+    }),
+    koyu_tas: new THREE.MeshPhysicalMaterial({ color: '#2a221d', roughness: 0.28, clearcoat: 0.4 }),
+    beyaz_kompozit: new THREE.MeshPhysicalMaterial({ color: '#f4f1ea', roughness: 0.22, clearcoat: 0.5, clearcoatRoughness: 0.2 }),
+    sampanya_metal: new THREE.MeshStandardMaterial({ color: '#d8bf98', roughness: 0.3, metalness: 0.85, envMapIntensity: 1.6 }),
+    sampanya_ust: new THREE.MeshStandardMaterial({ color: '#e7d6bb', roughness: 0.35, metalness: 0.45 }),
+    kadife_yesil: new THREE.MeshPhysicalMaterial({
+      color: '#4c5a3c', roughness: 0.8, bumpMap: velvet, bumpScale: 0.6, sheen: 1, sheenColor: new THREE.Color('#9fae7c'), sheenRoughness: 0.45,
+    }),
+    siyah_metal: new THREE.MeshStandardMaterial({ color: '#1d1c1a', roughness: 0.4, metalness: 0.8 }),
+    pirinc: new THREE.MeshStandardMaterial({ color: '#c99d5e', roughness: 0.28, metalness: 1, envMapIntensity: 1.6 }),
+    lamba_isik: new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffd89a', emissiveIntensity: 0.6, roughness: 0.6 }),
+    altin: new THREE.MeshStandardMaterial({ color: '#e2bb76', roughness: 0.24, metalness: 1, envMapIntensity: 1.8, side: THREE.DoubleSide }),
+    led: new THREE.MeshStandardMaterial({ color: '#fff4dc', emissive: '#ffd79a', emissiveIntensity: 1.2, side: THREE.DoubleSide }),
+    tel: new THREE.MeshStandardMaterial({ color: '#8a7a64', roughness: 0.5, metalness: 0.6 }),
+    yaprak: new THREE.MeshStandardMaterial({ map: leafTexture('yesil'), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.65 }),
+    yaprak_zeytin: new THREE.MeshStandardMaterial({ map: leafTexture('zeytin'), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 }),
+    cicek_beyaz: new THREE.MeshStandardMaterial({ map: petalTexture('beyaz'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.7 }),
+    cicek_pembe: new THREE.MeshStandardMaterial({ map: petalTexture('pembe'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.7 }),
+    govde: new THREE.MeshStandardMaterial({ color: '#6b5843', roughness: 0.9 }),
+    toprak: new THREE.MeshStandardMaterial({ color: '#3b2f25', roughness: 1 }),
+    hali_desen: new THREE.MeshStandardMaterial({ map: rugTexture(), roughness: 0.95 }),
+    tablo: new THREE.MeshStandardMaterial({ map: paintingTexture(), roughness: 0.75 }),
+    cerceve: new THREE.MeshStandardMaterial({ color: '#c9a76f', roughness: 0.35, metalness: 0.9 }),
+    ekran: new THREE.MeshStandardMaterial({ map: screenTexture(), emissiveMap: screenTexture(), emissive: '#ffffff', emissiveIntensity: 0.7, roughness: 0.2 }),
+    ekran_cerceve: new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.3, metalness: 0.5 }),
+    koyu_cam: new THREE.MeshPhysicalMaterial({
+      color: '#1b1e20', roughness: 0.05, metalness: 0.5, transparent: true, opacity: 0.62, envMapIntensity: 1.4, side: THREE.DoubleSide,
+    }),
+    kapi: new THREE.MeshStandardMaterial({ color: '#4a3b30', roughness: 0.5 }),
+    zemin_yesil: new THREE.MeshStandardMaterial({ color: '#1d3a2b', roughness: 0.95 }),
+  }
+  return m
+}
+
+export function mats() {
+  if (!built) built = build()
+  return built
+}
+
+export type MatName = keyof ReturnType<typeof build>
+
+/** Işık senaryosuna göre kendinden ışıklı yüzeylerin şiddeti. */
+export function applyEmissive(preset: 'gunduz' | 'gunbatimi' | 'gece') {
+  const m = mats()
+  const k = preset === 'gece' ? 1 : preset === 'gunbatimi' ? 0.55 : 0.25
+  m.oniks_isikli.emissiveIntensity = 0.35 + k * 1.1
+  m.led.emissiveIntensity = 0.6 + k * 3.2
+  m.lamba_isik.emissiveIntensity = 0.3 + k * 2.4
+  m.ekran.emissiveIntensity = 0.5 + k * 0.8
+}

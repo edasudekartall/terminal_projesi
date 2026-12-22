@@ -1,0 +1,344 @@
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import type { MatName } from './materials'
+import { arcBandShape, D2R, extrudeUp, hashRand, lathe, merge, roundedCylProfile, wallGeometry } from './geometry'
+
+// Kodla üretilen mobilya modelleri. Yerel eksen: zemin merkezi orijin, ön yüz +z.
+// Her model "parça" listesi döner; aynı türdeki eşyalar InstancedMesh ile çizilir.
+
+export interface Part { geo: THREE.BufferGeometry; mat: MatName; shadow?: boolean }
+
+const at = (g: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0, rx = 0, rz = 0, s: [number, number, number] = [1, 1, 1]) => {
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3(x, y, z),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')),
+    new THREE.Vector3(...s),
+  )
+  return g.clone().applyMatrix4(m)
+}
+
+/** Tekli bukle koltuk (videodaki tekne koltuklar). */
+export function tubChair(): Part[] {
+  // Videodaki kova koltuk: alçak gövde, sarmalayan sırt, oturma minderi ve sırt yastığı
+  const base = lathe(roundedCylProfile(0.37, 0, 0.38, 0.06), 40)
+  const back = extrudeUp(arcBandShape(0, 0, 0.25, 0.39, 270 - 112, 270 + 112, 40), 0.34, 0.42, 0.05)
+  const seat = at(lathe(roundedCylProfile(0.3, 0, 0.13, 0.055), 36), 0, 0.37, 0.03)
+  const pillow = new RoundedBoxGeometry(0.42, 0.3, 0.12, 4, 0.05)
+  const pil = at(pillow, 0, 0.66, -0.17, 0, -0.22)
+  return [{ geo: merge([base, back, seat]), mat: 'bukle_krem', shadow: true }, { geo: pil, mat: 'bukle_krem', shadow: true }]
+}
+
+/** Orta sehpa: koyu taş tabla, genişleyen ayak. */
+export function coffeeTable(): Part[] {
+  const top = lathe(roundedCylProfile(0.45, 0.37, 0.42, 0.015), 48)
+  const ped = lathe([[0, 0], [0.3, 0], [0.3, 0.015], [0.2, 0.06], [0.12, 0.16], [0.09, 0.3], [0.1, 0.37], [0, 0.37]], 40)
+  return [{ geo: merge([top, ped]), mat: 'koyu_tas', shadow: true }]
+}
+
+/** Heykelsi beyaz masa (trompet ayaklı, oval tabla). */
+export function trumpetTable(): Part[] {
+  const g = lathe([[0, 0], [0.34, 0], [0.33, 0.02], [0.2, 0.11], [0.12, 0.28], [0.075, 0.5], [0.08, 0.64], [0.16, 0.71],
+    [0.42, 0.735], [0.5, 0.74], [0.505, 0.755], [0.48, 0.765], [0, 0.765]], 56)
+  g.scale(1.4, 1, 0.9)
+  return [{ geo: g, mat: 'beyaz_kompozit', shadow: true }]
+}
+
+/** Kademeli şampanya metal çalışma masası (sunum s.10). */
+export function steppedDesk(): Part[] {
+  const steps: [number, number, number][] = [[0.32, 0, 0.26], [0.42, 0.26, 0.42], [0.54, 0.42, 0.57], [0.66, 0.57, 0.71], [0.78, 0.71, 0.84], [0.88, 0.84, 0.97]]
+  const body = merge(steps.map(([r, a, b]) => lathe(roundedCylProfile(r, a, b, 0.012, 2), 64)))
+  const top = lathe(roundedCylProfile(0.95, 0.97, 1.01, 0.012, 3), 72)
+  return [{ geo: body, mat: 'sampanya_metal', shadow: true }, { geo: top, mat: 'sampanya_ust', shadow: true }]
+}
+
+/** Yüksek tabure: yeşil kadife kabuk, siyah metal ayaklar. */
+export function barStool(): Part[] {
+  const seat = lathe([[0, 0.72], [0.18, 0.72], [0.215, 0.74], [0.225, 0.77], [0.21, 0.79], [0, 0.785]], 40)
+  const back = extrudeUp(arcBandShape(0, 0, 0.17, 0.215, 270 - 70, 270 + 70, 24), 0.76, 0.24, 0.015)
+  const legs: THREE.BufferGeometry[] = []
+  for (let k = 0; k < 4; k++) {
+    const a = (45 + k * 90) * D2R
+    const top = new THREE.Vector3(Math.cos(a) * 0.15, 0.72, Math.sin(a) * 0.15)
+    const bot = new THREE.Vector3(Math.cos(a) * 0.24, 0, Math.sin(a) * 0.24)
+    const len = top.distanceTo(bot)
+    const c = new THREE.CylinderGeometry(0.011, 0.011, len, 8)
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize())
+    c.applyMatrix4(new THREE.Matrix4().compose(top.clone().add(bot).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)))
+    legs.push(c)
+  }
+  const ring = new THREE.TorusGeometry(0.205, 0.009, 8, 40)
+  ring.rotateX(Math.PI / 2); ring.translate(0, 0.3, 0)
+  legs.push(ring)
+  return [{ geo: merge([seat, back]), mat: 'kadife_yesil', shadow: true }, { geo: merge(legs), mat: 'siyah_metal', shadow: true }]
+}
+
+/** Pirinç masa lambası. */
+export function tableLamp(): Part[] {
+  const base = lathe(roundedCylProfile(0.07, 0, 0.02, 0.006, 2), 32)
+  const stem = new THREE.CylinderGeometry(0.008, 0.008, 0.3, 10); stem.translate(0, 0.17, 0)
+  const shade = lathe([[0.05, 0.42], [0.052, 0.42], [0.125, 0.28], [0.12, 0.28], [0.048, 0.415]], 40)
+  const bulb = new THREE.SphereGeometry(0.03, 16, 12); bulb.translate(0, 0.31, 0)
+  return [{ geo: merge([base, stem, shade]), mat: 'pirinc', shadow: true }, { geo: bulb, mat: 'lamba_isik' }]
+}
+
+function leafCluster(seedKey: string, n: number, w: number, h: number, place: (r: () => number) => { p: THREE.Vector3; dir: THREE.Vector3 }) {
+  const r = hashRand(seedKey)
+  const leaves: THREE.BufferGeometry[] = []
+  for (let i = 0; i < n; i++) {
+    const { p, dir } = place(r)
+    const g = new THREE.PlaneGeometry(w * (0.7 + r() * 0.6), h * (0.7 + r() * 0.6), 1, 2)
+    g.translate(0, (h * 0.5), 0)
+    // hafif kıvrım
+    const pos = g.attributes.position
+    for (let k = 0; k < pos.count; k++) pos.setZ(k, pos.getZ(k) + Math.pow(pos.getY(k) / h, 2) * 0.12 * h)
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize())
+    const spin = new THREE.Quaternion().setFromAxisAngle(dir, r() * Math.PI * 2)
+    g.applyMatrix4(new THREE.Matrix4().compose(p, spin.multiply(q), new THREE.Vector3(1, 1, 1)))
+    leaves.push(g)
+  }
+  return merge(leaves)
+}
+
+/** Kare beyaz saksı ve geniş yapraklı bitki. */
+export function planter(): Part[] {
+  const pot = new RoundedBoxGeometry(0.58, 0.56, 0.58, 4, 0.04); pot.translate(0, 0.28, 0)
+  const soil = new THREE.PlaneGeometry(0.5, 0.5); soil.rotateX(-Math.PI / 2); soil.translate(0, 0.54, 0)
+  const leaves = leafCluster('planter', 46, 0.17, 0.42, (r) => {
+    const a = r() * Math.PI * 2, up = 0.35 + r() * 0.6
+    const p = new THREE.Vector3(Math.cos(a) * 0.06, 0.55 + r() * 0.35, Math.sin(a) * 0.06)
+    return { p, dir: new THREE.Vector3(Math.cos(a) * (1 - up), up, Math.sin(a) * (1 - up)) }
+  })
+  return [{ geo: pot, mat: 'ahsap_saksi', shadow: true }, { geo: soil, mat: 'toprak' }, { geo: leaves, mat: 'yaprak', shadow: true }]
+}
+
+/** Saksıda zeytin ağacı. */
+export function oliveTree(): Part[] {
+  const pot = new RoundedBoxGeometry(1.1, 0.7, 1.1, 4, 0.05); pot.translate(0, 0.35, 0)
+  const soil = new THREE.PlaneGeometry(1.0, 1.0); soil.rotateX(-Math.PI / 2); soil.translate(0, 0.68, 0)
+  const r = hashRand('olive')
+  const branches: THREE.BufferGeometry[] = []
+  const tips: THREE.Vector3[] = []
+  const trunk = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.6, 0), new THREE.Vector3(0.06, 1.2, 0.03), new THREE.Vector3(-0.04, 1.8, -0.02), new THREE.Vector3(0.02, 2.2, 0)])
+  branches.push(new THREE.TubeGeometry(trunk, 16, 0.075, 8, false))
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + r() * 0.5
+    const s = new THREE.Vector3(0.02, 1.9 + r() * 0.3, 0)
+    const e = new THREE.Vector3(Math.cos(a) * (0.5 + r() * 0.35), 2.6 + r() * 0.7, Math.sin(a) * (0.5 + r() * 0.35))
+    const m = s.clone().lerp(e, 0.5).add(new THREE.Vector3(0, 0.1, 0))
+    branches.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([s, m, e]), 8, 0.03, 6, false))
+    tips.push(e)
+  }
+  const leaves = leafCluster('olive-leaves', 900, 0.05, 0.13, (rr) => {
+    const t = tips[Math.floor(rr() * tips.length)]
+    const d = new THREE.Vector3(rr() - 0.5, rr() - 0.4, rr() - 0.5).normalize()
+    const p = t.clone().add(d.clone().multiplyScalar(0.12 + rr() * 0.42))
+    return { p, dir: d.add(new THREE.Vector3(0, 0.4, 0)) }
+  })
+  return [
+    { geo: pot, mat: 'ahsap_saksi', shadow: true }, { geo: soil, mat: 'toprak' },
+    { geo: merge(branches), mat: 'govde', shadow: true }, { geo: leaves, mat: 'yaprak_zeytin', shadow: true },
+  ]
+}
+
+/** Çerçeveli tablo (duvara asılı; yerel merkez tablo ortası). */
+export function painting(): Part[] {
+  const canvasG = new THREE.PlaneGeometry(1.5, 1.5); canvasG.translate(0, 0, 0.03)
+  const fr = [new THREE.BoxGeometry(1.6, 0.05, 0.05), new THREE.BoxGeometry(1.6, 0.05, 0.05), new THREE.BoxGeometry(0.05, 1.6, 0.05), new THREE.BoxGeometry(0.05, 1.6, 0.05)]
+  fr[0].translate(0, 0.775, 0.025); fr[1].translate(0, -0.775, 0.025); fr[2].translate(0.775, 0, 0.025); fr[3].translate(-0.775, 0, 0.025)
+  return [{ geo: canvasG, mat: 'tablo' }, { geo: merge(fr), mat: 'cerceve' }]
+}
+
+export function paintingBlue(): Part[] {
+  const p = painting()
+  return [{ geo: p[0].geo, mat: 'tablo_mavi' }, p[1]]
+}
+
+export function screen(): Part[] {
+  const frame = new RoundedBoxGeometry(2.2, 1.25, 0.05, 2, 0.01); frame.translate(0, 0, 0.025)
+  const img = new THREE.PlaneGeometry(2.14, 1.19); img.translate(0, 0, 0.052)
+  return [{ geo: frame, mat: 'ekran_cerceve' }, { geo: img, mat: 'ekran' }]
+}
+
+/** Koyu camlı sessiz oda: yuvarlak köşeli kutu, bronz çerçeve, içinde masa ve koltuklar. */
+export function glassRoom(): Part[] {
+  const W = 5.0, D = 3.8, H = 3.0, rr = 0.6
+  const rect = (w: number, d: number, r: number) => {
+    const s = new THREE.Shape()
+    s.moveTo(-w / 2 + r, -d / 2)
+    s.lineTo(w / 2 - r, -d / 2); s.quadraticCurveTo(w / 2, -d / 2, w / 2, -d / 2 + r)
+    s.lineTo(w / 2, d / 2 - r); s.quadraticCurveTo(w / 2, d / 2, w / 2 - r, d / 2)
+    s.lineTo(-w / 2 + r, d / 2); s.quadraticCurveTo(-w / 2, d / 2, -w / 2, d / 2 - r)
+    s.lineTo(-w / 2, -d / 2 + r); s.quadraticCurveTo(-w / 2, -d / 2, -w / 2 + r, -d / 2)
+    return s
+  }
+  const ring = (w: number, d: number, t: number) => { const s = rect(w, d, rr); s.holes.push(rect(w - 2 * t, d - 2 * t, rr - t) as unknown as THREE.Path); return s }
+  const glass = extrudeUp(ring(W, D, 0.03), 0.1, H - 0.2)
+  const frameBot = extrudeUp(ring(W + 0.02, D + 0.02, 0.07), 0, 0.1)
+  const frameTop = extrudeUp(ring(W + 0.02, D + 0.02, 0.07), H - 0.1, 0.1)
+  const table = lathe(roundedCylProfile(0.55, 0.72, 0.75, 0.01), 40)
+  const tleg = lathe([[0, 0], [0.25, 0], [0.25, 0.02], [0.05, 0.05], [0.05, 0.72], [0, 0.72]], 24)
+  const chairs: THREE.BufferGeometry[] = []
+  const tub = tubChair()[0].geo
+  for (const a of [0, 90, 180, 270]) {
+    const ar = a * D2R
+    chairs.push(at(tub, Math.cos(ar) * 0.95, 0, Math.sin(ar) * 0.95, Math.atan2(-Math.cos(ar), -Math.sin(ar)), 0, 0, [0.9, 0.9, 0.9]))
+  }
+  return [
+    { geo: glass, mat: 'koyu_cam' }, { geo: merge([frameBot, frameTop]), mat: 'bronz', shadow: true },
+    { geo: merge([table, tleg]), mat: 'koyu_tas', shadow: true }, { geo: merge(chairs), mat: 'bukle_krem', shadow: true },
+  ]
+}
+
+// --- parametreli tekil modeller -------------------------------------------
+
+/** Kavisli alçak banko; merkez lob merkezi, yay a0..a1. */
+export function curvedCounter(cx: number, cz: number, radius: number, depth: number, a0: number, a1: number): Part[] {
+  const r0 = radius - depth / 2, r1 = radius + depth / 2
+  const path: [number, number][] = []
+  for (let i = 0; i <= 64; i++) { const a = (a0 + ((a1 - a0) * i) / 64) * D2R; path.push([cx + radius * Math.cos(a), cz + radius * Math.sin(a)]) }
+  const body = wallGeometry(path, 0.1, 0.9, depth - 0.04, 1 / 2.4)
+  const top = extrudeUp(arcBandShape(cx, cz, r0 - 0.03, r1 + 0.03, a0 - 0.3, a1 + 0.3, 96), 1.0, 0.05, 0.012)
+  const kick = extrudeUp(arcBandShape(cx, cz, r0 + 0.07, r1 - 0.07, a0 + 0.3, a1 - 0.3, 96), 0, 0.1)
+  return [{ geo: body, mat: 'ahsap_cita', shadow: true }, { geo: top, mat: 'krem_tas', shadow: true }, { geo: kick, mat: 'altin' }]
+}
+
+/** Kavisli kanepe; yay merkezi önde (+z) R mesafede. */
+export function curvedSofa(R: number, length: number): Part[] {
+  const span = (length / R) / D2R
+  // yerel: yay merkezi (0, R) noktasında; kanepe ortası orijinde. Arka taraf −z (merkezden uzak).
+  const a0 = 270 - span / 2, a1 = 270 + span / 2
+  const seat = extrudeUp(arcBandShape(0, R, R - 0.42, R + 0.42, a0, a1, 48), 0, 0.44, 0.05)
+  const cushion = extrudeUp(arcBandShape(0, R, R - 0.4, R + 0.22, a0 + 1, a1 - 1, 48), 0.44, 0.12, 0.04)
+  const back = extrudeUp(arcBandShape(0, R, R + 0.22, R + 0.44, a0, a1, 48), 0.44, 0.38, 0.06)
+  return [{ geo: merge([seat, cushion, back]), mat: 'bukle_krem', shadow: true }]
+}
+
+/** Dalga halka avize: üst üste organik altın bantlar ve LED şerit. */
+export function waveChandelier(seed: string): Part[] {
+  const r = hashRand(seed)
+  const ph1 = r() * Math.PI * 2, ph2 = r() * Math.PI * 2
+  const ribbons: THREE.BufferGeometry[] = [], leds: THREE.BufferGeometry[] = [], wires: THREE.BufferGeometry[] = []
+  const levels = 8, seg = 160
+  for (let i = 0; i < levels; i++) {
+    const s = 1 - i * 0.085, y = -i * 0.15, hgt = 0.075
+    const outline = (t: number, inset = 0) => {
+      const k = 1 + 0.1 * Math.sin(3 * t + ph1) + 0.05 * Math.sin(5 * t + ph2)
+      return [(1.75 * k * s - inset) * Math.cos(t), (1.25 * k * s - inset) * Math.sin(t)]
+    }
+    const pos: number[] = [], idx: number[] = [], lpos: number[] = [], lidx: number[] = []
+    for (let j = 0; j <= seg; j++) {
+      const t = (j / seg) * Math.PI * 2
+      const [x, z] = outline(t)
+      pos.push(x, y, z, x, y + hgt, z)
+      const [lx, lz] = outline(t, 0.012)
+      lpos.push(lx, y + 0.02, lz, lx, y + 0.035, lz)
+      if (j > 0) {
+        const a = (j - 1) * 2
+        idx.push(a, a + 2, a + 3, a, a + 3, a + 1)
+        lidx.push(a, a + 2, a + 3, a, a + 3, a + 1)
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
+    const l = new THREE.BufferGeometry(); l.setAttribute('position', new THREE.Float32BufferAttribute(lpos, 3)); l.setIndex(lidx); l.computeVertexNormals()
+    ribbons.push(g); leds.push(l)
+  }
+  for (let k = 0; k < 7; k++) {
+    const t = (k / 7) * Math.PI * 2
+    const kk = 1 + 0.1 * Math.sin(3 * t + ph1) + 0.05 * Math.sin(5 * t + ph2)
+    const x = 1.75 * kk * Math.cos(t) * 0.97, z = 1.25 * kk * Math.sin(t) * 0.97
+    const w = new THREE.CylinderGeometry(0.003, 0.003, 2.4, 4); w.translate(x, 1.27, z)
+    wires.push(w)
+  }
+  return [{ geo: merge(ribbons), mat: 'altin', shadow: true }, { geo: merge(leds), mat: 'led' }, { geo: merge(wires), mat: 'tel' }]
+}
+
+/** Organik halı (çatlak desenli). Doku tekrarı: 1 = 3 m. */
+export function organicRug(seed: string, w: number, d: number): Part[] {
+  const r = hashRand(seed)
+  const pts: THREE.Vector2[] = []
+  const n = 14
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2
+    const k = 0.86 + r() * 0.18 + 0.06 * Math.sin(2 * t)
+    pts.push(new THREE.Vector2((w / 2) * k * Math.cos(t), (d / 2) * k * Math.sin(t)))
+  }
+  const curve = new THREE.SplineCurve([...pts, pts[0]])
+  const shape = new THREE.Shape(curve.getPoints(120))
+  const g = new THREE.ShapeGeometry(shape, 1)
+  g.rotateX(-Math.PI / 2)
+  const pos = g.attributes.position, uv = g.attributes.uv
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 3, pos.getZ(i) / 3)
+  g.translate(0, 0.012, 0)
+  return [{ geo: g, mat: 'hali_desen' }]
+}
+
+function flowerHeads(key: string, centers: THREE.Vector3[], size: number) {
+  const r = hashRand(key)
+  return merge(centers.map((p) => {
+    const g = new THREE.PlaneGeometry(size * (0.85 + r() * 0.3), size * (0.85 + r() * 0.3))
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2 + (r() - 0.5) * 1.6, r() * Math.PI * 2, (r() - 0.5) * 0.8))
+    g.applyMatrix4(new THREE.Matrix4().compose(p, q, new THREE.Vector3(1, 1, 1)))
+    return g
+  }))
+}
+
+/** Saksıda beyaz orkide (sehpa ve masa üstleri). */
+export function orchid(): Part[] {
+  const pot = lathe([[0, 0], [0.065, 0], [0.075, 0.02], [0.08, 0.12], [0.072, 0.13], [0, 0.125]], 28)
+  const r = hashRand('orchid')
+  const stems: THREE.BufferGeometry[] = [], heads: THREE.Vector3[] = []
+  for (let k = 0; k < 2; k++) {
+    const a = k * Math.PI + r() * 0.6
+    const c = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.12, 0), new THREE.Vector3(Math.cos(a) * 0.02, 0.32, Math.sin(a) * 0.02),
+      new THREE.Vector3(Math.cos(a) * 0.09, 0.47, Math.sin(a) * 0.09), new THREE.Vector3(Math.cos(a) * 0.17, 0.44, Math.sin(a) * 0.17),
+    ])
+    stems.push(new THREE.TubeGeometry(c, 16, 0.0035, 5, false))
+    for (let j = 0; j < 6; j++) { const p = c.getPoint(0.55 + j * 0.08); heads.push(p.add(new THREE.Vector3(0, -0.012, 0))) }
+  }
+  const leaves = leafCluster('orchid-leaf', 5, 0.09, 0.2, (rr) => {
+    const a = rr() * Math.PI * 2
+    return { p: new THREE.Vector3(0, 0.12, 0), dir: new THREE.Vector3(Math.cos(a), 0.35, Math.sin(a)) }
+  })
+  return [
+    { geo: pot, mat: 'beyaz_kompozit', shadow: true }, { geo: merge(stems), mat: 'govde' },
+    { geo: flowerHeads('orchid-h', heads, 0.065), mat: 'cicek_beyaz' }, { geo: leaves, mat: 'yaprak' },
+  ]
+}
+
+/** Pirinç kasede beyaz ve pembe çiçek aranjmanı (banko üstü). */
+export function flowerBowl(): Part[] {
+  const bowl = lathe([[0, 0], [0.08, 0], [0.16, 0.06], [0.2, 0.13], [0.19, 0.135], [0, 0.12]], 36)
+  const r = hashRand('bowl')
+  const white: THREE.Vector3[] = [], pink: THREE.Vector3[] = []
+  for (let k = 0; k < 46; k++) {
+    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.2
+    const p = new THREE.Vector3(Math.cos(a) * d, 0.16 + (0.2 - d) * 0.6 + r() * 0.04, Math.sin(a) * d)
+    ;(r() > 0.35 ? white : pink).push(p)
+  }
+  const leaves = leafCluster('bowl-leaf', 18, 0.06, 0.16, (rr) => {
+    const a = rr() * Math.PI * 2
+    return { p: new THREE.Vector3(Math.cos(a) * 0.12, 0.12, Math.sin(a) * 0.12), dir: new THREE.Vector3(Math.cos(a), 0.5, Math.sin(a)) }
+  })
+  return [
+    { geo: bowl, mat: 'pirinc', shadow: true }, { geo: leaves, mat: 'yaprak' },
+    { geo: flowerHeads('bw', white, 0.07), mat: 'cicek_beyaz' }, { geo: flowerHeads('bp', pink, 0.07), mat: 'cicek_pembe' },
+  ]
+}
+
+export const INSTANCED_MODELS: Record<string, () => Part[]> = {
+  'proc:tub_chair': tubChair,
+  'proc:coffee_table': coffeeTable,
+  'proc:trumpet_table': trumpetTable,
+  'proc:stepped_desk': steppedDesk,
+  'proc:bar_stool': barStool,
+  'proc:table_lamp': tableLamp,
+  'proc:planter': planter,
+  'proc:olive_tree': oliveTree,
+  'proc:painting': painting,
+  'proc:screen': screen,
+  'proc:painting_blue': paintingBlue,
+  'proc:glass_room': glassRoom,
+  'proc:orchid': orchid,
+  'proc:flower_bowl': flowerBowl,
+}

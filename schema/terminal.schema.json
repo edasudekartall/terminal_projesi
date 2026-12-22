@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "terminal.schema.json",
+  "title": "JETEX İGA terminal verisi",
+  "description": "Tek veri kaynağı. Tüm ölçüler metre. x doğu, z güney, y yukarı.",
+  "type": "object",
+  "required": ["schemaVersion", "meta", "floors", "spaces", "walls", "catalog", "items"],
+  "$defs": {
+    "evidence": {"enum": ["dogrulanmis", "gorsel_yorum", "varsayim"]},
+    "point2": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "point3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "polyline": {"type": "array", "items": {"$ref": "#/$defs/point2"}, "minItems": 2}
+  },
+  "properties": {
+    "schemaVersion": {"type": "string"},
+    "meta": {
+      "type": "object",
+      "required": ["name", "units"],
+      "properties": {
+        "name": {"type": "string"},
+        "units": {"const": "m"},
+        "updated": {"type": "string", "format": "date"},
+        "phase": {"type": "integer"},
+        "sources": {"type": "array", "items": {"type": "object", "required": ["id", "title"]}}
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "properties": {
+        "lobes": {"type": "array", "items": {"type": "object", "required": ["id", "center", "radius", "evidence"],
+          "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "center": {"$ref": "#/$defs/point2"},
+            "radius": {"type": "number", "exclusiveMinimum": 0}, "evidence": {"$ref": "#/$defs/evidence"}, "source": {"type": "string"}}}}
+      }
+    },
+    "floors": {"type": "array", "items": {"type": "object", "required": ["id", "name", "elevation", "height"],
+      "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "elevation": {"type": "number"},
+        "height": {"type": "number"}, "evidence": {"$ref": "#/$defs/evidence"}}}},
+    "spaces": {"type": "array", "items": {"type": "object", "required": ["id", "name", "type", "floorId", "polygon", "evidence"],
+      "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "type": {"type": "string"},
+        "floorId": {"type": "string"}, "polygon": {"type": "array", "items": {"$ref": "#/$defs/point2"}, "minItems": 3},
+        "capacity": {"type": "integer"}, "finish": {"type": "string"}, "area": {"type": "number"},
+        "evidence": {"$ref": "#/$defs/evidence"}, "source": {"type": "string"}, "note": {"type": "string"}}}},
+    "walls": {"type": "array", "items": {"type": "object", "required": ["id", "kind", "floorId", "path", "height", "thickness"],
+      "properties": {"id": {"type": "string"},
+        "kind": {"enum": ["cam_cephe", "ic_duvar", "korkuluk", "isikli_panel"]},
+        "floorId": {"type": "string"}, "path": {"$ref": "#/$defs/polyline"},
+        "height": {"type": "number"}, "thickness": {"type": "number"}, "material": {"type": "string"},
+        "topBand": {"type": "string"}, "evidence": {"$ref": "#/$defs/evidence"}}}},
+    "openings": {"type": "array", "items": {"type": "object", "required": ["id", "wallId", "at", "width", "height", "kind"],
+      "properties": {"id": {"type": "string"}, "wallId": {"type": "string"}, "at": {"$ref": "#/$defs/point2"},
+        "width": {"type": "number"}, "height": {"type": "number"}, "kind": {"enum": ["kapi", "gecis", "magaza_cephesi"]},
+        "evidence": {"$ref": "#/$defs/evidence"}}}},
+    "catalog": {"type": "array", "items": {"type": "object", "required": ["id", "name", "category", "dims", "model"],
+      "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "category": {"type": "string"},
+        "dims": {"type": "object", "required": ["w", "d", "h"], "properties": {"w": {"type": "number"}, "d": {"type": "number"}, "h": {"type": "number"}}},
+        "model": {"type": "string", "description": "proc:<ad> kodla üretilen model"},
+        "materials": {"type": "array", "items": {"type": "string"}}}}},
+    "items": {"type": "array", "items": {"type": "object", "required": ["id", "catalogId", "floorId", "position", "rotation"],
+      "properties": {"id": {"type": "string"}, "catalogId": {"type": "string"}, "spaceId": {"type": "string"},
+        "floorId": {"type": "string"}, "position": {"$ref": "#/$defs/point3"},
+        "rotation": {"type": "number", "description": "derece, y ekseni etrafında; 0 = +z yönüne bakar"},
+        "params": {"type": "object"}, "evidence": {"$ref": "#/$defs/evidence"}}}},
+    "zones": {"type": "array", "items": {"type": "object", "required": ["id", "name", "kind", "spaceIds"],
+      "properties": {"kind": {"enum": ["landside", "airside", "kontrol", "personel"]}}}},
+    "staff": {"type": "array", "items": {"type": "object", "required": ["id", "role", "count"]}},
+    "navigation": {"type": "object", "properties": {"nodes": {"type": "array"}, "edges": {"type": "array"}}},
+    "scenarios": {"type": "array", "items": {"type": "object", "required": ["id", "name"]}}
+  }
+}

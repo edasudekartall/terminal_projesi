@@ -1,0 +1,3742 @@
+{
+ "schemaVersion": "0.2.0",
+ "meta": {
+  "name": "JETEX İGA Genel Havacılık (C-VIP) Terminali",
+  "units": "m",
+  "axes": "x doğu, z güney (yol tarafı), y yukarı; orijin orta hacmin merkezi",
+  "updated": "2026-12-22",
+  "phase": 2,
+  "sources": [
+   {
+    "id": "sunum",
+    "title": "C-VIP_TERMINAL_SUNUM.pdf",
+    "note": "s.10–17: alanlar, kat planları, yolcu akışları"
+   },
+   {
+    "id": "video",
+    "title": "Tanıtım videosu kareleri (00:54–00:59 Lounges)",
+    "note": "malzeme, mobilya ve ışık referansı"
+   }
+  ],
+  "counts": {
+   "items": 83,
+   "catalog": 18,
+   "walls": 10
+  }
+ },
+ "envelope": {
+  "lobes": [
+   {
+    "id": "bati",
+    "name": "Batı lobu",
+    "center": [
+     -34.7,
+     -1.0
+    ],
+    "radius": 16.7,
+    "evidence": "dogrulanmis",
+    "source": "sunum s.16 r:1670"
+   },
+   {
+    "id": "orta",
+    "name": "Orta hacim",
+    "center": [
+     0.0,
+     0.0
+    ],
+    "radius": 19.0,
+    "evidence": "dogrulanmis",
+    "source": "sunum s.16 r:1900"
+   },
+   {
+    "id": "dogu",
+    "name": "Doğu lobu",
+    "center": [
+     34.7,
+     1.5
+    ],
+    "radius": 16.5,
+    "evidence": "gorsel_yorum",
+    "source": "sunum s.15–16 plan oranı"
+   }
+  ],
+  "facadeHeight": {
+   "value": 7.0,
+   "evidence": "varsayim",
+   "note": "Lounge bölümünde cam cephenin görünen yüksekliği; çatı birleşimi 3. aşamada"
+  }
+ },
+ "floors": [
+  {
+   "id": "giris",
+   "name": "Giriş katı",
+   "elevation": 0.0,
+   "height": 5.5,
+   "evidence": "varsayim",
+   "note": "±0,00 kabul edildi"
+  },
+  {
+   "id": "asma",
+   "name": "Asma kat",
+   "elevation": 5.5,
+   "height": 3.0,
+   "evidence": "varsayim",
+   "note": "Plandaki +5.50 kot etiketine yakın alındı"
+  }
+ ],
+ "spaces": [
+  {
+   "id": "lounge",
+   "name": "Lounge",
+   "type": "lounge",
+   "floorId": "giris",
+   "polygon": [
+    [
+     29.125,
+     16.817
+    ],
+    [
+     28.723,
+     16.665
+    ],
+    [
+     28.325,
+     16.501
+    ],
+    [
+     27.931,
+     16.328
+    ],
+    [
+     27.542,
+     16.144
+    ],
+    [
+     27.157,
+     15.951
+    ],
+    [
+     26.778,
+     15.747
+    ],
+    [
+     26.405,
+     15.534
+    ],
+    [
+     26.036,
+     15.312
+    ],
+    [
+     25.673,
+     15.081
+    ],
+    [
+     25.314,
+     14.843
+    ],
+    [
+     24.96,
+     14.598
+    ],
+    [
+     24.608,
+     14.348
+    ],
+    [
+     24.258,
+     14.094
+    ],
+    [
+     23.909,
+     13.838
+    ],
+    [
+     23.557,
+     13.581
+    ],
+    [
+     23.201,
+     13.325
+    ],
+    [
+     22.839,
+     13.069
+    ],
+    [
+     22.472,
+     12.814
+    ],
+    [
+     22.098,
+     12.556
+    ],
+    [
+     21.723,
+     12.293
+    ],
+    [
+     21.349,
+     12.02
+    ],
+    [
+     20.985,
+     11.732
+    ],
+    [
+     20.637,
+     11.425
+    ],
+    [
+     20.316,
+     11.093
+    ],
+    [
+     20.028,
+     10.735
+    ],
+    [
+     19.778,
+     10.351
+    ],
+    [
+     19.57,
+     9.943
+    ],
+    [
+     19.404,
+     9.514
+    ],
+    [
+     19.274,
+     9.07
+    ],
+    [
+     19.176,
+     8.616
+    ],
+    [
+     19.101,
+     8.158
+    ],
+    [
+     19.04,
+     7.7
+    ],
+    [
+     18.988,
+     7.246
+    ],
+    [
+     18.937,
+     6.797
+    ],
+    [
+     18.885,
+     6.354
+    ],
+    [
+     18.829,
+     5.916
+    ],
+    [
+     18.77,
+     5.483
+    ],
+    [
+     18.71,
+     5.052
+    ],
+    [
+     18.65,
+     4.624
+    ],
+    [
+     18.592,
+     4.196
+    ],
+    [
+     18.539,
+     3.768
+    ],
+    [
+     18.493,
+     3.34
+    ],
+    [
+     18.455,
+     2.911
+    ],
+    [
+     18.426,
+     2.481
+    ],
+    [
+     18.408,
+     2.051
+    ],
+    [
+     18.4,
+     1.621
+    ],
+    [
+     18.402,
+     1.191
+    ],
+    [
+     18.416,
+     0.761
+    ],
+    [
+     18.441,
+     0.331
+    ],
+    [
+     18.477,
+     -0.098
+    ],
+    [
+     18.524,
+     -0.525
+    ],
+    [
+     18.582,
+     -0.952
+    ],
+    [
+     18.649,
+     -1.377
+    ],
+    [
+     18.725,
+     -1.801
+    ],
+    [
+     18.809,
+     -2.223
+    ],
+    [
+     18.9,
+     -2.645
+    ],
+    [
+     18.995,
+     -3.066
+    ],
+    [
+     19.092,
+     -3.488
+    ],
+    [
+     19.189,
+     -3.913
+    ],
+    [
+     19.285,
+     -4.34
+    ],
+    [
+     19.377,
+     -4.772
+    ],
+    [
+     19.467,
+     -5.21
+    ],
+    [
+     19.557,
+     -5.654
+    ],
+    [
+     19.649,
+     -6.102
+    ],
+    [
+     19.751,
+     -6.553
+    ],
+    [
+     19.869,
+     -7.002
+    ],
+    [
+     20.01,
+     -7.444
+    ],
+    [
+     20.183,
+     -7.873
+    ],
+    [
+     20.392,
+     -8.283
+    ],
+    [
+     48.155,
+     -7.7
+    ],
+    [
+     48.401,
+     -7.33
+    ],
+    [
+     48.637,
+     -6.953
+    ],
+    [
+     48.862,
+     -6.57
+    ],
+    [
+     49.077,
+     -6.181
+    ],
+    [
+     49.281,
+     -5.786
+    ],
+    [
+     49.474,
+     -5.386
+    ],
+    [
+     49.656,
+     -4.981
+    ],
+    [
+     49.827,
+     -4.571
+    ],
+    [
+     49.987,
+     -4.156
+    ],
+    [
+     50.136,
+     -3.738
+    ],
+    [
+     50.273,
+     -3.315
+    ],
+    [
+     50.398,
+     -2.889
+    ],
+    [
+     50.512,
+     -2.459
+    ],
+    [
+     50.614,
+     -2.027
+    ],
+    [
+     50.704,
+     -1.592
+    ],
+    [
+     50.782,
+     -1.154
+    ],
+    [
+     50.849,
+     -0.715
+    ],
+    [
+     50.903,
+     -0.274
+    ],
+    [
+     50.946,
+     0.168
+    ],
+    [
+     50.976,
+     0.612
+    ],
+    [
+     50.994,
+     1.056
+    ],
+    [
+     51.0,
+     1.5
+    ],
+    [
+     45.2,
+     1.5
+    ],
+    [
+     45.185,
+     2.06
+    ],
+    [
+     45.14,
+     2.618
+    ],
+    [
+     45.066,
+     3.173
+    ],
+    [
+     44.962,
+     3.723
+    ],
+    [
+     44.829,
+     4.267
+    ],
+    [
+     44.667,
+     4.803
+    ],
+    [
+     44.477,
+     5.329
+    ],
+    [
+     44.259,
+     5.845
+    ],
+    [
+     44.014,
+     6.348
+    ],
+    [
+     43.742,
+     6.838
+    ],
+    [
+     43.445,
+     7.312
+    ],
+    [
+     43.122,
+     7.77
+    ],
+    [
+     42.776,
+     8.21
+    ],
+    [
+     42.407,
+     8.631
+    ],
+    [
+     42.016,
+     9.032
+    ],
+    [
+     41.604,
+     9.411
+    ],
+    [
+     41.172,
+     9.768
+    ],
+    [
+     40.723,
+     10.101
+    ],
+    [
+     40.256,
+     10.41
+    ],
+    [
+     39.773,
+     10.693
+    ],
+    [
+     39.275,
+     10.951
+    ],
+    [
+     38.765,
+     11.181
+    ],
+    [
+     38.243,
+     11.384
+    ],
+    [
+     37.711,
+     11.559
+    ],
+    [
+     37.171,
+     11.705
+    ],
+    [
+     36.623,
+     11.822
+    ],
+    [
+     36.071,
+     11.91
+    ],
+    [
+     35.514,
+     11.968
+    ],
+    [
+     34.955,
+     11.997
+    ],
+    [
+     34.395,
+     11.996
+    ],
+    [
+     33.836,
+     11.964
+    ],
+    [
+     33.279,
+     11.903
+    ],
+    [
+     32.726,
+     11.813
+    ],
+    [
+     32.18,
+     11.693
+    ],
+    [
+     31.64,
+     11.544
+    ],
+    [
+     31.109,
+     11.367
+    ]
+   ],
+   "capacity": 60,
+   "finish": "mermer_krem",
+   "evidence": "gorsel_yorum",
+   "source": "Doğu lobu; sunum s.10 lounge renderı ve video 00:54–00:58",
+   "note": "Planda lounge etiketi yok. Konum, Duty Free ve servis çekirdeği arasında kalan alan olarak yorumlandı. Kapasite varsayımdır.",
+   "area": 567.9
+  },
+  {
+   "id": "servis-dogu",
+   "name": "Servis çekirdeği (mescit, WC, crew lounge, bagaj)",
+   "type": "service",
+   "floorId": "giris",
+   "polygon": [
+    [
+     45.2,
+     1.5
+    ],
+    [
+     51.0,
+     1.5
+    ],
+    [
+     50.977,
+     2.369
+    ],
+    [
+     50.907,
+     3.235
+    ],
+    [
+     50.792,
+     4.097
+    ],
+    [
+     50.631,
+     4.951
+    ],
+    [
+     50.424,
+     5.795
+    ],
+    [
+     50.173,
+     6.627
+    ],
+    [
+     49.877,
+     7.445
+    ],
+    [
+     49.539,
+     8.245
+    ],
+    [
+     49.158,
+     9.027
+    ],
+    [
+     48.737,
+     9.786
+    ],
+    [
+     48.275,
+     10.523
+    ],
+    [
+     47.775,
+     11.234
+    ],
+    [
+     47.237,
+     11.917
+    ],
+    [
+     46.664,
+     12.57
+    ],
+    [
+     46.057,
+     13.192
+    ],
+    [
+     45.418,
+     13.781
+    ],
+    [
+     44.748,
+     14.335
+    ],
+    [
+     44.049,
+     14.852
+    ],
+    [
+     43.324,
+     15.332
+    ],
+    [
+     42.575,
+     15.772
+    ],
+    [
+     41.803,
+     16.171
+    ],
+    [
+     41.011,
+     16.529
+    ],
+    [
+     40.201,
+     16.844
+    ],
+    [
+     39.375,
+     17.115
+    ],
+    [
+     38.536,
+     17.342
+    ],
+    [
+     37.686,
+     17.524
+    ],
+    [
+     36.828,
+     17.661
+    ],
+    [
+     35.963,
+     17.751
+    ],
+    [
+     35.095,
+     17.795
+    ],
+    [
+     34.226,
+     17.793
+    ],
+    [
+     33.358,
+     17.745
+    ],
+    [
+     32.494,
+     17.65
+    ],
+    [
+     31.636,
+     17.51
+    ],
+    [
+     30.787,
+     17.323
+    ],
+    [
+     29.949,
+     17.092
+    ],
+    [
+     29.125,
+     16.817
+    ],
+    [
+     31.109,
+     11.367
+    ],
+    [
+     31.64,
+     11.544
+    ],
+    [
+     32.18,
+     11.693
+    ],
+    [
+     32.726,
+     11.813
+    ],
+    [
+     33.279,
+     11.903
+    ],
+    [
+     33.836,
+     11.964
+    ],
+    [
+     34.395,
+     11.996
+    ],
+    [
+     34.955,
+     11.997
+    ],
+    [
+     35.514,
+     11.968
+    ],
+    [
+     36.071,
+     11.91
+    ],
+    [
+     36.623,
+     11.822
+    ],
+    [
+     37.171,
+     11.705
+    ],
+    [
+     37.711,
+     11.559
+    ],
+    [
+     38.243,
+     11.384
+    ],
+    [
+     38.765,
+     11.181
+    ],
+    [
+     39.275,
+     10.951
+    ],
+    [
+     39.773,
+     10.693
+    ],
+    [
+     40.256,
+     10.41
+    ],
+    [
+     40.723,
+     10.101
+    ],
+    [
+     41.172,
+     9.768
+    ],
+    [
+     41.604,
+     9.411
+    ],
+    [
+     42.016,
+     9.032
+    ],
+    [
+     42.407,
+     8.631
+    ],
+    [
+     42.776,
+     8.21
+    ],
+    [
+     43.122,
+     7.77
+    ],
+    [
+     43.445,
+     7.312
+    ],
+    [
+     43.742,
+     6.838
+    ],
+    [
+     44.014,
+     6.348
+    ],
+    [
+     44.259,
+     5.845
+    ],
+    [
+     44.477,
+     5.329
+    ],
+    [
+     44.667,
+     4.803
+    ],
+    [
+     44.829,
+     4.267
+    ],
+    [
+     44.962,
+     3.723
+    ],
+    [
+     45.066,
+     3.173
+    ],
+    [
+     45.14,
+     2.618
+    ],
+    [
+     45.185,
+     2.06
+    ],
+    [
+     45.2,
+     1.5
+    ]
+   ],
+   "finish": "tas_acik",
+   "evidence": "gorsel_yorum",
+   "source": "sunum s.15 (etiketli alanlar)"
+  },
+  {
+   "id": "dutyfree-dogu",
+   "name": "Duty Free ve alakart restoran şeridi",
+   "type": "dutyfree",
+   "floorId": "giris",
+   "polygon": [
+    [
+     21.245,
+     -7.7
+    ],
+    [
+     21.746,
+     -8.393
+    ],
+    [
+     22.283,
+     -9.059
+    ],
+    [
+     22.854,
+     -9.696
+    ],
+    [
+     23.457,
+     -10.302
+    ],
+    [
+     24.092,
+     -10.876
+    ],
+    [
+     24.756,
+     -11.415
+    ],
+    [
+     25.447,
+     -11.919
+    ],
+    [
+     26.164,
+     -12.386
+    ],
+    [
+     26.905,
+     -12.815
+    ],
+    [
+     27.666,
+     -13.204
+    ],
+    [
+     28.448,
+     -13.553
+    ],
+    [
+     29.246,
+     -13.86
+    ],
+    [
+     30.059,
+     -14.125
+    ],
+    [
+     30.886,
+     -14.347
+    ],
+    [
+     31.722,
+     -14.526
+    ],
+    [
+     32.567,
+     -14.66
+    ],
+    [
+     33.418,
+     -14.75
+    ],
+    [
+     34.272,
+     -14.794
+    ],
+    [
+     35.128,
+     -14.794
+    ],
+    [
+     35.982,
+     -14.75
+    ],
+    [
+     36.833,
+     -14.66
+    ],
+    [
+     37.678,
+     -14.526
+    ],
+    [
+     38.514,
+     -14.347
+    ],
+    [
+     39.341,
+     -14.125
+    ],
+    [
+     40.154,
+     -13.86
+    ],
+    [
+     40.952,
+     -13.553
+    ],
+    [
+     41.734,
+     -13.204
+    ],
+    [
+     42.495,
+     -12.815
+    ],
+    [
+     43.236,
+     -12.386
+    ],
+    [
+     43.953,
+     -11.919
+    ],
+    [
+     44.644,
+     -11.415
+    ],
+    [
+     45.308,
+     -10.876
+    ],
+    [
+     45.943,
+     -10.302
+    ],
+    [
+     46.546,
+     -9.696
+    ],
+    [
+     47.117,
+     -9.059
+    ],
+    [
+     47.654,
+     -8.393
+    ],
+    [
+     48.155,
+     -7.7
+    ]
+   ],
+   "finish": "tas_acik",
+   "evidence": "gorsel_yorum",
+   "source": "sunum s.15 (etiketli alanlar)"
+  }
+ ],
+ "walls": [
+  {
+   "id": "cephe-lounge-bati",
+   "kind": "cam_cephe",
+   "floorId": "giris",
+   "path": [
+    [
+     29.057,
+     17.005
+    ],
+    [
+     28.434,
+     16.764
+    ],
+    [
+     27.821,
+     16.498
+    ],
+    [
+     27.22,
+     16.208
+    ],
+    [
+     26.63,
+     15.893
+    ],
+    [
+     26.054,
+     15.557
+    ],
+    [
+     25.489,
+     15.2
+    ],
+    [
+     24.935,
+     14.825
+    ],
+    [
+     24.39,
+     14.437
+    ],
+    [
+     23.848,
+     14.04
+    ],
+    [
+     23.302,
+     13.641
+    ],
+    [
+     22.745,
+     13.244
+    ],
+    [
+     22.175,
+     12.846
+    ],
+    [
+     21.594,
+     12.439
+    ],
+    [
+     21.019,
+     12.01
+    ],
+    [
+     20.474,
+     11.54
+    ],
+    [
+     19.99,
+     11.014
+    ],
+    [
+     19.591,
+     10.426
+    ],
+    [
+     19.29,
+     9.782
+    ],
+    [
+     19.08,
+     9.097
+    ],
+    [
+     18.94,
+     8.391
+    ],
+    [
+     18.843,
+     7.682
+    ],
+    [
+     18.761,
+     6.982
+    ],
+    [
+     18.678,
+     6.294
+    ],
+    [
+     18.588,
+     5.619
+    ],
+    [
+     18.494,
+     4.951
+    ],
+    [
+     18.402,
+     4.286
+    ],
+    [
+     18.321,
+     3.622
+    ],
+    [
+     18.258,
+     2.957
+    ],
+    [
+     18.216,
+     2.29
+    ],
+    [
+     18.2,
+     1.623
+    ],
+    [
+     18.209,
+     0.955
+    ],
+    [
+     18.244,
+     0.288
+    ],
+    [
+     18.306,
+     -0.377
+    ],
+    [
+     18.392,
+     -1.039
+    ],
+    [
+     18.503,
+     -1.698
+    ],
+    [
+     18.633,
+     -2.354
+    ],
+    [
+     18.777,
+     -3.008
+    ],
+    [
+     18.928,
+     -3.664
+    ],
+    [
+     19.079,
+     -4.324
+    ],
+    [
+     19.223,
+     -4.995
+    ],
+    [
+     19.364,
+     -5.679
+    ],
+    [
+     19.511,
+     -6.375
+    ],
+    [
+     19.687,
+     -7.072
+    ],
+    [
+     19.917,
+     -7.753
+    ],
+    [
+     20.227,
+     -8.395
+    ]
+   ],
+   "height": 7.0,
+   "thickness": 0.12,
+   "material": "cam_cephe",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cephe-lounge-kuzeydogu",
+   "kind": "cam_cephe",
+   "floorId": "giris",
+   "path": [
+    [
+     48.321,
+     -7.813
+    ],
+    [
+     48.707,
+     -7.221
+    ],
+    [
+     49.068,
+     -6.613
+    ],
+    [
+     49.402,
+     -5.99
+    ],
+    [
+     49.709,
+     -5.354
+    ],
+    [
+     49.989,
+     -4.705
+    ],
+    [
+     50.241,
+     -4.045
+    ],
+    [
+     50.464,
+     -3.374
+    ],
+    [
+     50.658,
+     -2.694
+    ],
+    [
+     50.823,
+     -2.007
+    ],
+    [
+     50.958,
+     -1.313
+    ],
+    [
+     51.064,
+     -0.615
+    ],
+    [
+     51.139,
+     0.088
+    ],
+    [
+     51.185,
+     0.793
+    ],
+    [
+     51.2,
+     1.5
+    ]
+   ],
+   "height": 7.0,
+   "thickness": 0.12,
+   "material": "cam_cephe",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cephe-servis",
+   "kind": "cam_cephe",
+   "floorId": "giris",
+   "path": [
+    [
+     51.2,
+     1.5
+    ],
+    [
+     51.186,
+     2.174
+    ],
+    [
+     51.145,
+     2.846
+    ],
+    [
+     51.076,
+     3.517
+    ],
+    [
+     50.98,
+     4.184
+    ],
+    [
+     50.857,
+     4.847
+    ],
+    [
+     50.707,
+     5.504
+    ],
+    [
+     50.53,
+     6.154
+    ],
+    [
+     50.327,
+     6.796
+    ],
+    [
+     50.097,
+     7.43
+    ],
+    [
+     49.842,
+     8.054
+    ],
+    [
+     49.562,
+     8.667
+    ],
+    [
+     49.257,
+     9.268
+    ],
+    [
+     48.928,
+     9.856
+    ],
+    [
+     48.575,
+     10.43
+    ],
+    [
+     48.198,
+     10.989
+    ],
+    [
+     47.8,
+     11.532
+    ],
+    [
+     47.379,
+     12.059
+    ],
+    [
+     46.937,
+     12.568
+    ],
+    [
+     46.475,
+     13.058
+    ],
+    [
+     45.993,
+     13.53
+    ],
+    [
+     45.493,
+     13.981
+    ],
+    [
+     44.974,
+     14.411
+    ],
+    [
+     44.438,
+     14.82
+    ],
+    [
+     43.886,
+     15.206
+    ],
+    [
+     43.319,
+     15.57
+    ],
+    [
+     42.737,
+     15.91
+    ],
+    [
+     42.142,
+     16.227
+    ],
+    [
+     41.534,
+     16.518
+    ],
+    [
+     40.915,
+     16.785
+    ],
+    [
+     40.286,
+     17.026
+    ],
+    [
+     39.647,
+     17.241
+    ],
+    [
+     39.0,
+     17.43
+    ],
+    [
+     38.346,
+     17.592
+    ],
+    [
+     37.686,
+     17.728
+    ],
+    [
+     37.021,
+     17.836
+    ],
+    [
+     36.352,
+     17.917
+    ],
+    [
+     35.68,
+     17.971
+    ],
+    [
+     35.006,
+     17.997
+    ],
+    [
+     34.332,
+     17.996
+    ],
+    [
+     33.659,
+     17.967
+    ],
+    [
+     32.987,
+     17.911
+    ],
+    [
+     32.319,
+     17.827
+    ],
+    [
+     31.654,
+     17.716
+    ],
+    [
+     30.994,
+     17.578
+    ],
+    [
+     30.341,
+     17.414
+    ],
+    [
+     29.695,
+     17.222
+    ],
+    [
+     29.057,
+     17.005
+    ]
+   ],
+   "height": 7.0,
+   "thickness": 0.12,
+   "material": "cam_cephe",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cephe-dutyfree",
+   "kind": "cam_cephe",
+   "floorId": "giris",
+   "path": [
+    [
+     20.227,
+     -8.395
+    ],
+    [
+     20.629,
+     -8.98
+    ],
+    [
+     21.12,
+     -9.497
+    ],
+    [
+     21.679,
+     -9.946
+    ],
+    [
+     22.278,
+     -10.343
+    ],
+    [
+     22.892,
+     -10.707
+    ],
+    [
+     23.501,
+     -11.057
+    ],
+    [
+     24.097,
+     -11.404
+    ],
+    [
+     24.68,
+     -11.753
+    ],
+    [
+     25.255,
+     -12.103
+    ],
+    [
+     25.83,
+     -12.448
+    ],
+    [
+     26.409,
+     -12.781
+    ],
+    [
+     26.997,
+     -13.098
+    ],
+    [
+     27.595,
+     -13.394
+    ],
+    [
+     28.204,
+     -13.668
+    ],
+    [
+     28.823,
+     -13.918
+    ],
+    [
+     29.452,
+     -14.143
+    ],
+    [
+     30.089,
+     -14.343
+    ],
+    [
+     30.734,
+     -14.516
+    ],
+    [
+     31.385,
+     -14.663
+    ],
+    [
+     32.041,
+     -14.784
+    ],
+    [
+     32.702,
+     -14.879
+    ],
+    [
+     33.366,
+     -14.946
+    ],
+    [
+     34.033,
+     -14.986
+    ],
+    [
+     34.7,
+     -15.0
+    ],
+    [
+     35.367,
+     -14.986
+    ],
+    [
+     36.034,
+     -14.946
+    ],
+    [
+     36.698,
+     -14.879
+    ],
+    [
+     37.359,
+     -14.784
+    ],
+    [
+     38.015,
+     -14.663
+    ],
+    [
+     38.666,
+     -14.516
+    ],
+    [
+     39.311,
+     -14.343
+    ],
+    [
+     39.948,
+     -14.143
+    ],
+    [
+     40.577,
+     -13.918
+    ],
+    [
+     41.195,
+     -13.668
+    ],
+    [
+     41.804,
+     -13.393
+    ],
+    [
+     42.4,
+     -13.093
+    ],
+    [
+     42.984,
+     -12.77
+    ],
+    [
+     43.555,
+     -12.423
+    ],
+    [
+     44.111,
+     -12.053
+    ],
+    [
+     44.651,
+     -11.662
+    ],
+    [
+     45.175,
+     -11.248
+    ],
+    [
+     45.682,
+     -10.814
+    ],
+    [
+     46.172,
+     -10.36
+    ],
+    [
+     46.642,
+     -9.886
+    ],
+    [
+     47.093,
+     -9.394
+    ],
+    [
+     47.523,
+     -8.883
+    ],
+    [
+     47.933,
+     -8.356
+    ],
+    [
+     48.321,
+     -7.813
+    ]
+   ],
+   "height": 7.0,
+   "thickness": 0.12,
+   "material": "cam_cephe",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "duvar-dutyfree",
+   "kind": "ic_duvar",
+   "floorId": "giris",
+   "path": [
+    [
+     21.286,
+     -7.672
+    ],
+    [
+     48.114,
+     -7.672
+    ]
+   ],
+   "height": 6.4,
+   "upper": {
+    "from": 4.15,
+    "material": "koyu_yildiz"
+   },
+   "thickness": 0.25,
+   "material": "beyaz_tas",
+   "topBand": "bronz",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "duvar-servis",
+   "kind": "ic_duvar",
+   "floorId": "giris",
+   "path": [
+    [
+     45.2,
+     1.5
+    ],
+    [
+     45.194,
+     1.866
+    ],
+    [
+     45.174,
+     2.232
+    ],
+    [
+     45.142,
+     2.598
+    ],
+    [
+     45.098,
+     2.961
+    ],
+    [
+     45.04,
+     3.323
+    ],
+    [
+     44.971,
+     3.683
+    ],
+    [
+     44.888,
+     4.04
+    ],
+    [
+     44.793,
+     4.394
+    ],
+    [
+     44.686,
+     4.745
+    ],
+    [
+     44.567,
+     5.091
+    ],
+    [
+     44.435,
+     5.433
+    ],
+    [
+     44.292,
+     5.771
+    ],
+    [
+     44.137,
+     6.103
+    ],
+    [
+     43.971,
+     6.429
+    ],
+    [
+     43.793,
+     6.75
+    ],
+    [
+     43.605,
+     7.064
+    ],
+    [
+     43.405,
+     7.372
+    ],
+    [
+     43.195,
+     7.672
+    ],
+    [
+     42.974,
+     7.964
+    ],
+    [
+     42.743,
+     8.249
+    ],
+    [
+     42.503,
+     8.526
+    ],
+    [
+     42.253,
+     8.794
+    ],
+    [
+     41.994,
+     9.053
+    ],
+    [
+     41.726,
+     9.303
+    ],
+    [
+     41.449,
+     9.543
+    ],
+    [
+     41.164,
+     9.774
+    ],
+    [
+     40.872,
+     9.995
+    ],
+    [
+     40.572,
+     10.205
+    ],
+    [
+     40.264,
+     10.405
+    ],
+    [
+     39.95,
+     10.593
+    ],
+    [
+     39.629,
+     10.771
+    ],
+    [
+     39.303,
+     10.937
+    ],
+    [
+     38.971,
+     11.092
+    ],
+    [
+     38.633,
+     11.235
+    ],
+    [
+     38.291,
+     11.367
+    ],
+    [
+     37.945,
+     11.486
+    ],
+    [
+     37.594,
+     11.593
+    ],
+    [
+     37.24,
+     11.688
+    ],
+    [
+     36.883,
+     11.771
+    ],
+    [
+     36.523,
+     11.84
+    ],
+    [
+     36.161,
+     11.898
+    ],
+    [
+     35.798,
+     11.942
+    ],
+    [
+     35.432,
+     11.974
+    ],
+    [
+     35.066,
+     11.994
+    ],
+    [
+     34.7,
+     12.0
+    ],
+    [
+     34.334,
+     11.994
+    ],
+    [
+     33.968,
+     11.974
+    ],
+    [
+     33.602,
+     11.942
+    ],
+    [
+     33.239,
+     11.898
+    ],
+    [
+     32.877,
+     11.84
+    ],
+    [
+     32.517,
+     11.771
+    ],
+    [
+     32.16,
+     11.688
+    ],
+    [
+     31.806,
+     11.593
+    ],
+    [
+     31.455,
+     11.486
+    ],
+    [
+     31.109,
+     11.367
+    ]
+   ],
+   "height": 5.5,
+   "upper": {
+    "from": 4.15,
+    "material": "koyu_yildiz"
+   },
+   "thickness": 0.3,
+   "material": "beyaz_tas",
+   "topBand": "bronz",
+   "evidence": "gorsel_yorum",
+   "note": "Videoda görülen kavisli beyaz taş panelli duvar"
+  },
+  {
+   "id": "duvar-servis-bati",
+   "kind": "ic_duvar",
+   "floorId": "giris",
+   "path": [
+    [
+     31.109,
+     11.367
+    ],
+    [
+     29.125,
+     16.817
+    ]
+   ],
+   "height": 4.2,
+   "thickness": 0.2,
+   "material": "beyaz_tas",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "duvar-servis-dogu",
+   "kind": "ic_duvar",
+   "floorId": "giris",
+   "path": [
+    [
+     45.2,
+     1.5
+    ],
+    [
+     51.0,
+     1.5
+    ]
+   ],
+   "height": 4.2,
+   "thickness": 0.2,
+   "material": "beyaz_tas",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "isikli-panel-bati",
+   "kind": "isikli_panel",
+   "floorId": "giris",
+   "path": [
+    [
+     26.486,
+     14.645
+    ],
+    [
+     25.934,
+     14.283
+    ],
+    [
+     25.397,
+     13.898
+    ],
+    [
+     24.878,
+     13.49
+    ],
+    [
+     24.376,
+     13.061
+    ],
+    [
+     23.893,
+     12.611
+    ],
+    [
+     23.429,
+     12.141
+    ],
+    [
+     22.986,
+     11.651
+    ],
+    [
+     22.565,
+     11.143
+    ],
+    [
+     22.165,
+     10.617
+    ],
+    [
+     21.788,
+     10.075
+    ],
+    [
+     21.434,
+     9.517
+    ],
+    [
+     21.105,
+     8.945
+    ],
+    [
+     20.8,
+     8.359
+    ],
+    [
+     20.521,
+     7.761
+    ],
+    [
+     20.267,
+     7.151
+    ],
+    [
+     20.039,
+     6.531
+    ],
+    [
+     19.838,
+     5.902
+    ],
+    [
+     19.664,
+     5.265
+    ],
+    [
+     19.518,
+     4.621
+    ],
+    [
+     19.398,
+     3.972
+    ],
+    [
+     19.307,
+     3.318
+    ],
+    [
+     19.244,
+     2.661
+    ],
+    [
+     19.208,
+     2.001
+    ],
+    [
+     19.201,
+     1.341
+    ],
+    [
+     19.222,
+     0.681
+    ],
+    [
+     19.271,
+     0.022
+    ],
+    [
+     19.348,
+     -0.634
+    ],
+    [
+     19.452,
+     -1.286
+    ],
+    [
+     19.585,
+     -1.932
+    ],
+    [
+     19.745,
+     -2.573
+    ],
+    [
+     19.932,
+     -3.206
+    ],
+    [
+     20.146,
+     -3.831
+    ],
+    [
+     20.386,
+     -4.446
+    ],
+    [
+     20.652,
+     -5.051
+    ]
+   ],
+   "height": 3.3,
+   "thickness": 0.08,
+   "material": "oniks_isikli",
+   "evidence": "gorsel_yorum",
+   "note": "Video 00:54–00:56, cam önünde arkadan aydınlatmalı panel"
+  },
+  {
+   "id": "isikli-panel-kuzeydogu",
+   "kind": "isikli_panel",
+   "floorId": "giris",
+   "path": [
+    [
+     48.386,
+     -5.777
+    ],
+    [
+     48.678,
+     -5.197
+    ],
+    [
+     48.947,
+     -4.606
+    ],
+    [
+     49.19,
+     -4.004
+    ],
+    [
+     49.408,
+     -3.393
+    ],
+    [
+     49.6,
+     -2.772
+    ],
+    [
+     49.765,
+     -2.145
+    ],
+    [
+     49.905,
+     -1.511
+    ],
+    [
+     50.018,
+     -0.871
+    ],
+    [
+     50.103,
+     -0.228
+    ],
+    [
+     50.162,
+     0.419
+    ]
+   ],
+   "height": 3.3,
+   "thickness": 0.08,
+   "material": "oniks_isikli",
+   "evidence": "gorsel_yorum"
+  }
+ ],
+ "openings": [
+  {
+   "id": "kapi-servis-1",
+   "wallId": "duvar-servis",
+   "at": [
+    44.435,
+    5.433
+   ],
+   "width": 1.0,
+   "height": 2.4,
+   "kind": "kapi",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "kapi-servis-2",
+   "wallId": "duvar-servis",
+   "at": [
+    41.164,
+    9.774
+   ],
+   "width": 1.8,
+   "height": 2.4,
+   "kind": "kapi",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "kapi-servis-3",
+   "wallId": "duvar-servis",
+   "at": [
+    35.432,
+    11.974
+   ],
+   "width": 1.0,
+   "height": 2.4,
+   "kind": "kapi",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "giris-dutyfree",
+   "wallId": "duvar-dutyfree",
+   "at": [
+    31.5,
+    -7.75
+   ],
+   "width": 3.6,
+   "height": 3.0,
+   "kind": "magaza_cephesi",
+   "evidence": "varsayim"
+  }
+ ],
+ "catalog": [
+  {
+   "id": "tub-koltuk",
+   "name": "Tekli koltuk, bukle kumaş",
+   "category": "oturma",
+   "dims": {
+    "w": 0.78,
+    "d": 0.78,
+    "h": 0.74
+   },
+   "model": "proc:tub_chair",
+   "materials": [
+    "bukle_krem"
+   ]
+  },
+  {
+   "id": "kanepe-kavisli",
+   "name": "Kavisli kanepe",
+   "category": "oturma",
+   "dims": {
+    "w": 2.7,
+    "d": 1.0,
+    "h": 0.8
+   },
+   "model": "proc:curved_sofa",
+   "materials": [
+    "bukle_krem"
+   ]
+  },
+  {
+   "id": "orta-sehpa",
+   "name": "Orta sehpa, koyu taş",
+   "category": "masa",
+   "dims": {
+    "w": 0.9,
+    "d": 0.9,
+    "h": 0.42
+   },
+   "model": "proc:coffee_table",
+   "materials": [
+    "koyu_tas"
+   ]
+  },
+  {
+   "id": "trompet-masa",
+   "name": "Heykelsi masa, beyaz kompozit",
+   "category": "masa",
+   "dims": {
+    "w": 1.4,
+    "d": 0.9,
+    "h": 0.76
+   },
+   "model": "proc:trumpet_table",
+   "materials": [
+    "beyaz_kompozit"
+   ]
+  },
+  {
+   "id": "kademeli-masa",
+   "name": "Kademeli çalışma masası",
+   "category": "masa",
+   "dims": {
+    "w": 1.9,
+    "d": 1.9,
+    "h": 1.02
+   },
+   "model": "proc:stepped_desk",
+   "materials": [
+    "sampanya_metal"
+   ],
+   "note": "Sunum s.10 lounge renderı"
+  },
+  {
+   "id": "yuksek-tabure",
+   "name": "Bar taburesi, yeşil kumaş",
+   "category": "oturma",
+   "dims": {
+    "w": 0.46,
+    "d": 0.46,
+    "h": 1.0
+   },
+   "model": "proc:bar_stool",
+   "materials": [
+    "kadife_yesil",
+    "siyah_metal"
+   ]
+  },
+  {
+   "id": "masa-lambasi",
+   "name": "Masa lambası, pirinç",
+   "category": "aydinlatma",
+   "dims": {
+    "w": 0.2,
+    "d": 0.2,
+    "h": 0.42
+   },
+   "model": "proc:table_lamp",
+   "materials": [
+    "pirinc"
+   ]
+  },
+  {
+   "id": "dalga-avize",
+   "name": "Dalga halka avize",
+   "category": "aydinlatma",
+   "dims": {
+    "w": 3.6,
+    "d": 2.6,
+    "h": 1.3
+   },
+   "model": "proc:wave_chandelier",
+   "materials": [
+    "altin"
+   ],
+   "note": "Sunum s.10 ve video 00:57"
+  },
+  {
+   "id": "kavisli-banko",
+   "name": "Kavisli alçak banko",
+   "category": "banko",
+   "dims": {
+    "w": 0.55,
+    "d": 0.55,
+    "h": 1.05
+   },
+   "model": "proc:curved_counter",
+   "materials": [
+    "beyaz_kompozit",
+    "altin"
+   ],
+   "note": "Ölçüler yayın yarıçapından gelir"
+  },
+  {
+   "id": "saksi-bitki",
+   "name": "Kare saksı ve bitki",
+   "category": "bitki",
+   "dims": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 1.5
+   },
+   "model": "proc:planter",
+   "materials": [
+    "beyaz_kompozit",
+    "yaprak"
+   ]
+  },
+  {
+   "id": "zeytin-agaci",
+   "name": "Zeytin ağacı, saksılı",
+   "category": "bitki",
+   "dims": {
+    "w": 1.3,
+    "d": 1.3,
+    "h": 3.6
+   },
+   "model": "proc:olive_tree",
+   "materials": [
+    "beyaz_kompozit",
+    "yaprak_zeytin"
+   ]
+  },
+  {
+   "id": "hali-organik",
+   "name": "Organik halı, çatlak desen",
+   "category": "zemin",
+   "dims": {
+    "w": 9.0,
+    "d": 6.0,
+    "h": 0.015
+   },
+   "model": "proc:organic_rug",
+   "materials": [
+    "hali_desen"
+   ]
+  },
+  {
+   "id": "tablo-deniz",
+   "name": "Tablo, deniz",
+   "category": "dekor",
+   "dims": {
+    "w": 1.6,
+    "d": 0.05,
+    "h": 1.6
+   },
+   "model": "proc:painting",
+   "materials": [
+    "tablo"
+   ]
+  },
+  {
+   "id": "tablo-mavi",
+   "name": "Tablo, mavi mermer desen",
+   "category": "dekor",
+   "dims": {
+    "w": 1.6,
+    "d": 0.05,
+    "h": 1.6
+   },
+   "model": "proc:painting_blue",
+   "materials": [
+    "tablo_mavi"
+   ],
+   "note": "Sunum s.10"
+  },
+  {
+   "id": "ekran",
+   "name": "Duvar ekranı",
+   "category": "dekor",
+   "dims": {
+    "w": 2.2,
+    "d": 0.06,
+    "h": 1.25
+   },
+   "model": "proc:screen",
+   "materials": [
+    "ekran"
+   ]
+  },
+  {
+   "id": "orkide",
+   "name": "Beyaz orkide, saksıda",
+   "category": "bitki",
+   "dims": {
+    "w": 0.3,
+    "d": 0.2,
+    "h": 0.55
+   },
+   "model": "proc:orchid",
+   "materials": [
+    "beyaz_kompozit",
+    "cicek_beyaz",
+    "yaprak"
+   ],
+   "note": "Dekoratif çiçek"
+  },
+  {
+   "id": "cicek-kase",
+   "name": "Çiçek aranjmanı, pirinç kase",
+   "category": "bitki",
+   "dims": {
+    "w": 0.45,
+    "d": 0.45,
+    "h": 0.35
+   },
+   "model": "proc:flower_bowl",
+   "materials": [
+    "pirinc",
+    "cicek_beyaz",
+    "cicek_pembe",
+    "yaprak"
+   ],
+   "note": "Dekoratif çiçek"
+  },
+  {
+   "id": "sessiz-oda",
+   "name": "Koyu camlı sessiz oda",
+   "category": "oda",
+   "dims": {
+    "w": 5.0,
+    "d": 3.8,
+    "h": 3.0
+   },
+   "model": "proc:glass_room",
+   "materials": [
+    "koyu_cam",
+    "bronz"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "orta-sehpa-001",
+   "catalogId": "orta-sehpa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    25.507,
+    0.0,
+    9.213
+   ],
+   "rotation": 0.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-002",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    24.741,
+    0.0,
+    9.856
+   ],
+   "rotation": 130.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-003",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    24.864,
+    0.0,
+    8.447
+   ],
+   "rotation": 40.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-004",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    26.273,
+    0.0,
+    8.57
+   ],
+   "rotation": -50.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-005",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    26.15,
+    0.0,
+    9.979
+   ],
+   "rotation": -140.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orta-sehpa-006",
+   "catalogId": "orta-sehpa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    23.287,
+    0.0,
+    5.208
+   ],
+   "rotation": 0.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-007",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    22.336,
+    0.0,
+    5.517
+   ],
+   "rotation": 108.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-008",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    22.978,
+    0.0,
+    4.257
+   ],
+   "rotation": 18.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-009",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    24.238,
+    0.0,
+    4.899
+   ],
+   "rotation": -72.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-010",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    23.596,
+    0.0,
+    6.159
+   ],
+   "rotation": -162.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orta-sehpa-011",
+   "catalogId": "orta-sehpa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    22.729,
+    0.0,
+    0.663
+   ],
+   "rotation": 0.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-012",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    21.731,
+    0.0,
+    0.593
+   ],
+   "rotation": 86.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-013",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    22.799,
+    0.0,
+    -0.335
+   ],
+   "rotation": -4.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-014",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    23.727,
+    0.0,
+    0.733
+   ],
+   "rotation": -94.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-015",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    22.659,
+    0.0,
+    1.661
+   ],
+   "rotation": 176.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kanepe-kavisli-016",
+   "catalogId": "kanepe-kavisli",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    46.383,
+    0.0,
+    -3.22
+   ],
+   "rotation": 292.0,
+   "evidence": "gorsel_yorum",
+   "params": {
+    "radius": 2.4
+   }
+  },
+  {
+   "id": "orta-sehpa-017",
+   "catalogId": "orta-sehpa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    44.992,
+    0.0,
+    -2.658
+   ],
+   "rotation": 0.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kanepe-kavisli-018",
+   "catalogId": "kanepe-kavisli",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    47.109,
+    0.0,
+    -0.688
+   ],
+   "rotation": 280.0,
+   "evidence": "gorsel_yorum",
+   "params": {
+    "radius": 2.4
+   }
+  },
+  {
+   "id": "orta-sehpa-019",
+   "catalogId": "orta-sehpa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    45.631,
+    0.0,
+    -0.427
+   ],
+   "rotation": 0.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kavisli-banko-020",
+   "catalogId": "kavisli-banko",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    34.7,
+    0.0,
+    1.5
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum",
+   "params": {
+    "radius": 7.5,
+    "depth": 0.55,
+    "start": 138,
+    "end": 206
+   }
+  },
+  {
+   "id": "trompet-masa-021",
+   "catalogId": "trompet-masa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    26.733,
+    0.0,
+    6.1
+   ],
+   "rotation": 240,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-022",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    27.55,
+    0.0,
+    7.29
+   ],
+   "rotation": -145.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-023",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    26.111,
+    0.0,
+    4.797
+   ],
+   "rotation": 25.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "trompet-masa-024",
+   "catalogId": "trompet-masa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    25.701,
+    0.0,
+    -0.413
+   ],
+   "rotation": 282,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-025",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    25.513,
+    0.0,
+    1.019
+   ],
+   "rotation": 172.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tub-koltuk-026",
+   "catalogId": "tub-koltuk",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    26.111,
+    0.0,
+    -1.797
+   ],
+   "rotation": -16.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "hali-organik-027",
+   "catalogId": "hali-organik",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    33.263,
+    0.0,
+    -1.581
+   ],
+   "rotation": 12,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kademeli-masa-028",
+   "catalogId": "kademeli-masa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    30.663,
+    0.0,
+    -2.581
+   ],
+   "rotation": 116.6,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "masa-lambasi-029",
+   "catalogId": "masa-lambasi",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    31.013,
+    1.02,
+    -2.831
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-030",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    31.642,
+    0.0,
+    -1.853
+   ],
+   "rotation": -126.6,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-031",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    29.748,
+    0.0,
+    -1.775
+   ],
+   "rotation": 131.4,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-032",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    29.66,
+    0.0,
+    -3.276
+   ],
+   "rotation": 55.3,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-033",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    31.539,
+    0.0,
+    -3.431
+   ],
+   "rotation": -45.9,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kademeli-masa-034",
+   "catalogId": "kademeli-masa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    33.663,
+    0.0,
+    -0.281
+   ],
+   "rotation": 131.6,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "masa-lambasi-035",
+   "catalogId": "masa-lambasi",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    34.013,
+    1.02,
+    -0.531
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-036",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    34.67,
+    0.0,
+    0.408
+   ],
+   "rotation": -124.4,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-037",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    32.798,
+    0.0,
+    0.579
+   ],
+   "rotation": 134.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-038",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    32.65,
+    0.0,
+    -0.961
+   ],
+   "rotation": 56.1,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-039",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    34.501,
+    0.0,
+    -1.167
+   ],
+   "rotation": -43.4,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kademeli-masa-040",
+   "catalogId": "kademeli-masa",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    36.163,
+    0.0,
+    -2.481
+   ],
+   "rotation": 25.1,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "masa-lambasi-041",
+   "catalogId": "masa-lambasi",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    36.513,
+    1.02,
+    -2.731
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-042",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    37.16,
+    0.0,
+    -1.778
+   ],
+   "rotation": -125.2,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-043",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    35.328,
+    0.0,
+    -1.591
+   ],
+   "rotation": 136.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-044",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    35.426,
+    0.0,
+    -3.453
+   ],
+   "rotation": 37.2,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yuksek-tabure-045",
+   "catalogId": "yuksek-tabure",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    36.88,
+    0.0,
+    -3.468
+   ],
+   "rotation": -36.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "dalga-avize-046",
+   "catalogId": "dalga-avize",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    31.863,
+    4.6,
+    -1.781
+   ],
+   "rotation": 20,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "dalga-avize-047",
+   "catalogId": "dalga-avize",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    35.263,
+    4.9,
+    -1.181
+   ],
+   "rotation": -35,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "sessiz-oda-048",
+   "catalogId": "sessiz-oda",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    40.364,
+    0.0,
+    -5.75
+   ],
+   "rotation": -38.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tablo-deniz-049",
+   "catalogId": "tablo-deniz",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    43.057,
+    4.85,
+    7.572
+   ],
+   "rotation": -126.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ekran-050",
+   "catalogId": "ekran",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    38.233,
+    1.6,
+    11.207
+   ],
+   "rotation": -160.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-051",
+   "catalogId": "orkide",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    25.507,
+    0.42,
+    9.213
+   ],
+   "rotation": 80.4,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-052",
+   "catalogId": "orkide",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    23.287,
+    0.42,
+    5.208
+   ],
+   "rotation": 225.9,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-053",
+   "catalogId": "orkide",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    22.729,
+    0.42,
+    0.663
+   ],
+   "rotation": 341.2,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-054",
+   "catalogId": "orkide",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    44.992,
+    0.42,
+    -2.658
+   ],
+   "rotation": 207.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-055",
+   "catalogId": "orkide",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    45.631,
+    0.42,
+    -0.427
+   ],
+   "rotation": 142.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-056",
+   "catalogId": "orkide",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    26.983,
+    0.765,
+    6.1
+   ],
+   "rotation": 351.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-057",
+   "catalogId": "orkide",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    25.951,
+    0.765,
+    -0.413
+   ],
+   "rotation": 16.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cicek-kase-058",
+   "catalogId": "cicek-kase",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    28.482,
+    1.05,
+    5.694
+   ],
+   "rotation": 309.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cicek-kase-059",
+   "catalogId": "cicek-kase",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    27.273,
+    1.05,
+    2.544
+   ],
+   "rotation": 104.3,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cicek-kase-060",
+   "catalogId": "cicek-kase",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    27.567,
+    1.05,
+    -0.818
+   ],
+   "rotation": 51.9,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "tablo-mavi-061",
+   "catalogId": "tablo-mavi",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    39.2,
+    5.25,
+    -7.58
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-062",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    25.711,
+    0.0,
+    13.005
+   ],
+   "rotation": 10.6,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-063",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    20.242,
+    0.0,
+    3.532
+   ],
+   "rotation": 27.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-064",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    21.005,
+    0.0,
+    -2.95
+   ],
+   "rotation": 73.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-065",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    24.731,
+    0.0,
+    -3.149
+   ],
+   "rotation": 16.3,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-066",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    29.84,
+    0.0,
+    11.923
+   ],
+   "rotation": 52.3,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-067",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    47.171,
+    0.0,
+    -5.7
+   ],
+   "rotation": 57.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-068",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    46.87,
+    0.0,
+    0.649
+   ],
+   "rotation": 33.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-069",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    29.825,
+    0.0,
+    9.302
+   ],
+   "rotation": 49.3,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-070",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    33.726,
+    0.0,
+    -5.432
+   ],
+   "rotation": 5.7,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-071",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    23.363,
+    0.0,
+    11.013
+   ],
+   "rotation": 5.4,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-072",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    19.936,
+    0.0,
+    0.468
+   ],
+   "rotation": 18.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-073",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    23.336,
+    0.0,
+    -5.601
+   ],
+   "rotation": 61.2,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-074",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    48.126,
+    0.0,
+    -2.098
+   ],
+   "rotation": 38.5,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-075",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    43.721,
+    0.0,
+    4.783
+   ],
+   "rotation": 28.3,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-076",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    39.55,
+    0.0,
+    9.9
+   ],
+   "rotation": 52.7,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-077",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    33.35,
+    0.0,
+    11.106
+   ],
+   "rotation": 40.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "saksi-bitki-078",
+   "catalogId": "saksi-bitki",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    36.149,
+    0.0,
+    -3.909
+   ],
+   "rotation": 27.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "zeytin-agaci-079",
+   "catalogId": "zeytin-agaci",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    28.41,
+    0.0,
+    -5.486
+   ],
+   "rotation": 286.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "zeytin-agaci-080",
+   "catalogId": "zeytin-agaci",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    35.301,
+    0.0,
+    -5.374
+   ],
+   "rotation": 251.6,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "zeytin-agaci-081",
+   "catalogId": "zeytin-agaci",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    29.331,
+    0.0,
+    4.6
+   ],
+   "rotation": 87.9,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "zeytin-agaci-082",
+   "catalogId": "zeytin-agaci",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    28.409,
+    0.0,
+    13.331
+   ],
+   "rotation": 206.8,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "zeytin-agaci-083",
+   "catalogId": "zeytin-agaci",
+   "spaceId": "lounge",
+   "floorId": "giris",
+   "position": [
+    43.81,
+    0.0,
+    0.22
+   ],
+   "rotation": 189.1,
+   "evidence": "gorsel_yorum"
+  }
+ ],
+ "zones": [
+  {
+   "id": "landside",
+   "name": "Landside",
+   "kind": "landside",
+   "spaceIds": [
+    "lounge",
+    "dutyfree-dogu"
+   ]
+  },
+  {
+   "id": "personel",
+   "name": "Personel ve servis",
+   "kind": "personel",
+   "spaceIds": [
+    "servis-dogu"
+   ]
+  }
+ ],
+ "staff": [],
+ "navigation": {
+  "nodes": [],
+  "edges": []
+ },
+ "scenarios": [],
+ "slabs": [
+  {
+   "id": "asma-kat-dogu",
+   "floorId": "asma",
+   "center": [
+    34.7,
+    1.5
+   ],
+   "inner": 9.6,
+   "outer": 16.8,
+   "start": -12,
+   "end": 176,
+   "elevation": 5.5,
+   "thickness": 0.35,
+   "railing": "cam_korkuluk",
+   "evidence": "gorsel_yorum",
+   "source": "sunum s.16 doğu asma kat yayı; video 00:55 cam korkuluklu üst kat"
+  }
+ ]
+}
