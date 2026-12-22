@@ -8,7 +8,24 @@ export type RoofMode = 'kesit' | 'gizli' | 'tam'
 export type Mode = 'maket' | 'dis'
 export type FloorId = 'giris' | 'asma'
 
+export interface Place { id: string; label: string; group: string; mode: Mode; roof: RoofMode; p: [number, number, number]; t: [number, number, number] }
+export const PLACES: Place[] = [
+  { id: 'dis', label: 'Dış görünüm', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [0, 4.2, 112], t: [0, 7.5, 16] },
+  { id: 'kus', label: 'Kuşbakışı', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [-75, 85, 120], t: [0, 0, 0] },
+  { id: 'giris', label: 'Giriş ve araçlar', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [14, 3.2, 46], t: [0, 1.6, 27] },
+  { id: 'apron', label: 'Apron', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [-34, 5, -56], t: [4, 1.5, -84] },
+  { id: 'karsilama', label: 'Karşılama', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [2.5, 1.65, 5], t: [-4.6, 1.2, 15] },
+  { id: 'checkin', label: 'Check-in', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-3, 1.65, -2], t: [4, 1.0, 7] },
+  { id: 'bekleme', label: 'Bekleme salonu', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [4, 1.65, 3], t: [-9, 0.9, -6] },
+  { id: 'lounge', label: 'Lounge', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [41, 1.65, 9], t: [30, 1.0, -3] },
+  { id: 'alacarte', label: 'A la Carte ve bar', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-37, 1.65, 3], t: [-29, 0.9, -10] },
+  { id: 'maket', label: 'Kesit maket', group: 'Plan', mode: 'maket', roof: 'kesit', p: [-30, 120, 150], t: [0, 0, 0] },
+]
+
 interface AppState {
+  inside: boolean
+  place: string
+  goPlace: (id: string) => void
   mode: Mode
   setMode: (m: Mode) => void
   roof: RoofMode
@@ -32,8 +49,14 @@ interface AppState {
 }
 
 export const useApp = create<AppState>((set) => ({
+  place: 'dis',
+  inside: false,
+  goPlace: (id) => set((st) => {
+    const pl = PLACES.find((x) => x.id === id)!
+    return { place: id, inside: pl.group === 'İçerisi', mode: pl.mode, roof: pl.roof, view: '3b', camGoal: { p: pl.p, t: pl.t, n: (st.camGoal?.n ?? 0) + 1 } }
+  }),
   mode: 'dis',
-  setMode: (mode) => set((st) => ({ mode, roof: mode === 'dis' ? 'tam' : 'kesit', camGoal: { p: mode === 'dis' ? [0, 4.2, 112] : [-30, 120, 150], t: mode === 'dis' ? [0, 7.5, 16] : [0, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),
+  setMode: (mode) => set((st) => ({ mode, inside: false, roof: mode === 'dis' ? 'tam' : 'kesit', camGoal: { p: mode === 'dis' ? [0, 4.2, 112] : [-30, 120, 150], t: mode === 'dis' ? [0, 7.5, 16] : [0, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),
   roof: 'tam',
   setRoof: (roof) => set({ roof }),
   camGoal: null,

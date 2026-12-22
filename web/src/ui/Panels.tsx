@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { catalogById, evidenceCounts, fmtDate, fmtNum, itemById, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
 import { EVIDENCE_TR } from '../data/types'
-import type { FloorId, LightPreset, Mode, Quality, RoofMode, View } from '../store'
-import { useApp } from '../store'
+import type { LightPreset, RoofMode, View } from '../store'
+import { PLACES, useApp } from '../store'
 
 const panel = 'rounded-xl border border-white/10 bg-[#16130f]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
 
@@ -19,41 +19,74 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
   )
 }
 
+function useClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t) }, [])
+  return now
+}
+
+/** Üst şerit: başlık, saat ve canlı sayaçlar (sayaçlar 5. aşamada simülasyondan beslenecek). */
 export function TopBar() {
-  const { light, setLight, quality, setQuality, view, setView, floor, setFloor, goTo, roof, setRoof, mode, setMode } = useApp()
+  const now = useClock()
+  const p2 = (n: number) => String(n).padStart(2, '0')
+  const stats: [string, string][] = [
+    ['Gelen misafir', '–'], ['İçeride', '–'], ['Personel', '–'], ['Bekleyen araç', '–'],
+  ]
   return (
-    <div className={`pointer-events-auto flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${panel}`}>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="pl-1 pr-2">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v4 · 3. aşama</div>
+    <div className={`pointer-events-auto flex items-center justify-between gap-4 px-4 py-2 ${panel}`}>
+      <div className="flex items-center gap-4">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v5</div>
           <div className="text-[15px] font-semibold text-white">Terminal</div>
         </div>
-        <Seg<Mode> value={mode} onChange={(m) => { setMode(m); setView('3b') }} options={[
-          { id: 'maket', label: 'Maket' },
-          { id: 'dis', label: 'Dış görünüm' },
-        ]} />
-        {mode === 'maket' && <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />}
-        {mode === 'maket' && <Seg<FloorId> value={floor} onChange={setFloor} options={[{ id: 'giris', label: 'Giriş katı' }, { id: 'asma', label: 'Asma kat' }]} />}
-        {view === '3b' && mode === 'maket' && (
-          <Seg value={'' as string} onChange={(v) => {
-            if (v === 'tum') goTo([-30, 120, 150], [0, 0, 0])
-            if (v === 'bati') goTo([-62, 40, 42], [-34.7, 2, -1])
-            if (v === 'orta') goTo([-14, 44, 62], [0, 2, 0])
-            if (v === 'lounge') goTo([46, 9, 15], [34, 1.5, -1])
-          }} options={[{ id: 'tum', label: 'Tümü' }, { id: 'bati', label: 'Batı' }, { id: 'orta', label: 'Orta' }, { id: 'lounge', label: 'Lounge' }]} />
-        )}
-        {view === '3b' && (
-          <Seg<RoofMode> value={roof} onChange={setRoof} options={[{ id: 'kesit', label: 'Kesit' }, { id: 'gizli', label: 'Çatısız' }, { id: 'tam', label: 'Çatılı' }]} />
-        )}
+        <div className="h-8 w-px bg-white/10" />
+        <div>
+          <div className="text-[22px] font-semibold tabular-nums leading-none text-white">{p2(now.getHours())}:{p2(now.getMinutes())}</div>
+          <div className="mt-1 text-[11px] text-white/50">{p2(now.getDate())}.{p2(now.getMonth() + 1)}.{now.getFullYear()}</div>
+        </div>
       </div>
-      <div className="flex items-center gap-3">
-        <Seg<LightPreset> value={light} onChange={setLight} options={[
-          { id: 'gunduz', label: 'Gündüz' }, { id: 'gunbatimi', label: 'Gün batımı' }, { id: 'gece', label: 'Gece' },
-        ]} />
-        <Seg<Quality> value={quality} onChange={setQuality} options={[
-          { id: 'dusuk', label: 'Düşük' }, { id: 'orta', label: 'Orta' }, { id: 'yuksek', label: 'Yük.' },
-        ]} />
+      <div className="flex items-center gap-1">
+        {stats.map(([k, v]) => (
+          <div key={k} className="min-w-[96px] rounded-lg bg-black/25 px-3 py-1.5">
+            <div className="text-[11px] text-white/50">{k}</div>
+            <div className="text-[17px] font-semibold tabular-nums text-white">{v}</div>
+          </div>
+        ))}
       </div>
+    </div>
+  )
+}
+
+/** Sol liste: gitmek istenen yer. */
+export function Places() {
+  const place = useApp((s) => s.place)
+  const goPlace = useApp((s) => s.goPlace)
+  const groups = [...new Set(PLACES.map((p) => p.group))]
+  return (
+    <div className={`pointer-events-auto w-[200px] p-2 ${panel}`}>
+      {groups.map((g) => (
+        <div key={g} className="mb-1">
+          <div className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">{g}</div>
+          {PLACES.filter((p) => p.group === g).map((p) => (
+            <button key={p.id} onClick={() => goPlace(p.id)}
+              className={`block w-full rounded-lg px-3 py-1.5 text-left text-[13.5px] transition ${place === p.id ? 'bg-[#b9683a] text-white' : 'text-white/80 hover:bg-white/10'}`}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Alt köşe: çatı ve ışık. */
+export function ViewControls() {
+  const { light, setLight, roof, setRoof, mode, view, setView } = useApp()
+  return (
+    <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${panel}`}>
+      <Seg<RoofMode> value={roof} onChange={setRoof} options={[{ id: 'tam', label: 'Çatılı' }, { id: 'kesit', label: 'Kesit' }, { id: 'gizli', label: 'Çatısız' }]} />
+      <Seg<LightPreset> value={light} onChange={setLight} options={[{ id: 'gunduz', label: 'Gündüz' }, { id: 'gunbatimi', label: 'Gün batımı' }, { id: 'gece', label: 'Gece' }]} />
+      {mode === 'maket' && <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />}
     </div>
   )
 }
@@ -111,6 +144,7 @@ export function Details() {
       <p className="mt-3 text-[12px] leading-snug text-white/45">Sınırlar plan çiziminden oranla okundu; kesin ölçü değildir.</p>
     </div>
   )
+  if (!it) return null
   return (
     <div className={`pointer-events-auto w-[270px] p-4 ${panel}`}>
       <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">{it ? 'Seçili öğe' : 'Salon'}</div>
@@ -121,7 +155,7 @@ export function Details() {
           <Row k="Ölçü" v={`${fmtNum(c.dims.w)} × ${fmtNum(c.dims.d)} × ${fmtNum(c.dims.h)} m`} />
           <Row k="Konum" v={`x ${fmtNum(it.position[0], 1)} · z ${fmtNum(it.position[2], 1)}`} />
           <Row k="Dönüş" v={`${Math.round(((it.rotation % 360) + 360) % 360)}°`} />
-          <Row k="Alan" v={lounge.name} />
+          <Row k="Alan" v={(it.spaceId && spaceById.get(it.spaceId)?.name) || "Dış alan"} />
           <Row k="Kanıt" v={EVIDENCE_TR[it.evidence ?? 'varsayim']} />
           {c.note && <Row k="Kaynak" v={c.note} />}
         </dl>
@@ -149,7 +183,7 @@ export function Summary() {
   const cells = [
     ['Kat', floor === 'asma' ? 'Asma kat' : 'Giriş katı'],
     ['Alan sayısı / toplam', `${fl.length} · ${fmtNum(fl.reduce((a, s) => a + polygonArea(s.polygon), 0), 0)} m²`],
-    ['Eşya (lounge)', String(terminal.items.length)],
+    ['Eşya', String(terminal.items.length)],
     ['Varsayım / görsel yorum', `${ev.varsayim} / ${ev.gorsel_yorum}`],
     ['Veri güncelleme', '22.12.2026'],
     ['Şu an', fmtDate(now)],

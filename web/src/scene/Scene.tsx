@@ -28,6 +28,7 @@ const SHADOW_SIZE = { dusuk: 1024, orta: 2048, yuksek: 4096 } as const
 function SceneBackground() {
   const light = useApp((s) => s.light)
   const mode = useApp((s) => s.mode)
+  const inside = useApp((s) => s.inside)
   const { scene, camera } = useThree()
   useEffect(() => {
     const p = PRESETS[light]
@@ -35,11 +36,12 @@ function SceneBackground() {
     scene.fog = mode === 'dis' ? new THREE.Fog('#bcd3e6', 320, 1300) : new THREE.Fog(p.fog, 140, 420)
     applyEmissive(light)
     const g = mats().cam_cephe
-    if (mode === 'dis') { g.color.set('#22383b'); g.opacity = 0.8; g.envMapIntensity = 1.8 }
+    if (mode === 'dis' && inside) { g.color.set('#a9c2c4'); g.opacity = 0.18; g.envMapIntensity = 1.2 }
+    else if (mode === 'dis') { g.color.set('#22383b'); g.opacity = 0.8; g.envMapIntensity = 1.8 }
     else { g.color.set('#bcd3d4'); g.opacity = 0.22; g.envMapIntensity = 1.6 }
     const cam = camera as THREE.PerspectiveCamera
-    cam.fov = mode === 'dis' ? 38 : 28; cam.updateProjectionMatrix()
-  }, [light, scene, mode, camera])
+    cam.fov = mode === 'dis' ? (inside ? 50 : 38) : 28; cam.updateProjectionMatrix()
+  }, [light, scene, mode, camera, inside])
   return null
 }
 
@@ -65,7 +67,8 @@ function ExteriorLights() {
 
 function Lights() {
   const mode = useApp((s) => s.mode)
-  if (mode === 'dis') return <ExteriorLights />
+  const inside = useApp((s) => s.inside)
+  if (mode === 'dis' && !inside) return <ExteriorLights />
   return <InteriorLights />
 }
 
@@ -102,7 +105,8 @@ function InteriorLights() {
 
 function Env() {
   const mode = useApp((s) => s.mode)
-  if (mode === 'dis') return null
+  const inside = useApp((s) => s.inside)
+  if (mode === 'dis' && !inside) return null
   return <InteriorEnv />
 }
 

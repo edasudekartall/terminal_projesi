@@ -1,5 +1,5 @@
 import { Scene } from './scene/Scene'
-import { Catalog, Details, Summary, TopBar } from './ui/Panels'
+import { Details, Places, TopBar, ViewControls } from './ui/Panels'
 import { Plan2D } from './ui/Plan2D'
 import { useApp } from './store'
 
@@ -12,10 +12,10 @@ export default function App() {
       <div className="pointer-events-none absolute inset-0 flex flex-col gap-3 p-3">
         <TopBar />
         <div className="flex min-h-0 flex-1 items-start justify-between gap-3">
-          <Catalog />
+          <Places />
           <Details />
         </div>
-        <Summary />
+        <div className="flex justify-start"><ViewControls /></div>
       </div>
     </div>
   )

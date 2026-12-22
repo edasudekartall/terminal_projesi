@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { eastLobe, lobes, lounge, nearestLobe, terminal } from '../data/terminal'
+import { lobes, nearestLobe, spaceById, terminal } from '../data/terminal'
 import { useApp } from '../store'
 import type { P2, Wall } from '../data/types'
 import { arcBandShape, extrudeUp, floorGeometry, hashRand, wallGeometry } from './geometry'
@@ -12,7 +12,6 @@ import { mats } from './materials'
 // duvara asılı eşyalar (tablo, ekran) bu oranı okur.
 export const wallCut = new Map<string, number>()
 
-const [CX, CZ] = eastLobe.center
 const LOW = 1.05 // alçaltılmış duvar yüksekliği (m)
 
 function wallFacesCamera(mid: P2, cam: THREE.Vector3) {
@@ -61,7 +60,7 @@ function Floors() {
   const m = mats()
   const selectSpace = useApp((st) => st.selectSpace)
   const floors = useMemo(() => terminal.spaces.map((s) => {
-    const y = (s.floorId === 'asma' ? 5.5 : 0) + (s.id === 'lounge' ? 0.004 : s.type === 'terrace' && s.floorId === 'giris' ? -0.05 : 0.003)
+    const y = (s.floorId === 'asma' ? 5.5 : 0) + (s.id === 'lounge' ? 0.022 : s.type === 'terrace' && s.floorId === 'giris' ? -0.05 : 0.02)
     return { s, g: floorGeometry(s.polygon, y) }
   }), [])
   const finish = (f?: string) => (f && f in m ? (m as unknown as Record<string, THREE.Material>)[f] : m.mermer_krem)
@@ -86,8 +85,8 @@ function FloorInlays() {
   const ref = useRef<THREE.InstancedMesh>(null)
   const pts = useMemo(() => {
     const r = hashRand('inlay')
-    const poly = lounge.polygon
-    const inside = (x: number, z: number) => {
+    const polys = ['lounge', 'karsilama', 'check-in', 'bekleme-orta', 'bekleme-bati'].map((id) => spaceById.get(id)?.polygon).filter(Boolean) as [number, number][][]
+    const inside = (poly: [number, number][], x: number, z: number) => {
       let c = false
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
         const [xi, zi] = poly[i], [xj, zj] = poly[j]
@@ -96,12 +95,18 @@ function FloorInlays() {
       return c
     }
     const out: [number, number][] = []
-    let guard = 0
-    while (out.length < 170 && guard++ < 8000) {
-      const x = CX - 16 + r() * 32, z = CZ - 16 + r() * 32
-      if (!inside(x, z)) continue
-      if (out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.35)) continue
-      out.push([x, z])
+    for (const poly of polys) {
+      const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1])
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs)
+      const area = Math.abs(poly.reduce((a, p, i) => { const q = poly[(i + 1) % poly.length]; return a + p[0] * q[1] - q[0] * p[1] }, 0)) / 2
+      const want = Math.round(area / 3.2)
+      let got = 0, guard = 0
+      while (got < want && guard++ < 20000) {
+        const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0)
+        if (!inside(poly, x, z)) continue
+        if (out.some(([a, b]) => Math.hypot(a - x, b - z) < 1.35)) continue
+        out.push([x, z]); got++
+      }
     }
     return out
   }, [])
@@ -109,7 +114,7 @@ function FloorInlays() {
   const mat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: '#8c6d4f', roughness: 0.25, clearcoat: 0.6 }), [])
   useLayoutEffect(() => {
     const o = new THREE.Object3D()
-    pts.forEach(([x, z], i) => { o.position.set(x, 0.006, z); o.updateMatrix(); ref.current!.setMatrixAt(i, o.matrix) })
+    pts.forEach(([x, z], i) => { o.position.set(x, 0.026, z); o.updateMatrix(); ref.current!.setMatrixAt(i, o.matrix) })
     ref.current!.instanceMatrix.needsUpdate = true
   }, [pts])
   return <instancedMesh ref={ref} args={[geo, mat, pts.length]} receiveShadow />
@@ -246,7 +251,7 @@ function LitPanel({ wall }: { wall: Wall }) {
   })
   return (
     <group ref={group}>
-      <mesh geometry={geo} material={m.oniks_isikli} />
+      <mesh geometry={geo} material={(m as Record<string, THREE.Material>)[wall.material === 'cam_yesil_isikli' ? 'cam_yesil_isikli' : 'oniks_isikli']} />
       <mesh geometry={base} material={m.altin} />
     </group>
   )

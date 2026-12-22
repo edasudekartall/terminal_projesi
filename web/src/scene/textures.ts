@@ -330,3 +330,43 @@ export const bluePaintingTexture = () => memo('bluePainting', () => {
     return [255 * clamp01(b * 0.25 + vein * 0.85), 255 * clamp01(b * 0.45 + vein * 0.9), 255 * clamp01(b * 1.2 + vein * 0.95)]
   })
 })
+
+/** Kök ceviz kaplama (gerçek fotoğraftaki banko ön yüzü): girdaplı damar, 1 tekrar = 1,2 m. */
+export const burlTexture = () => memo('burl', () => {
+  const n = makeNoise(91, 4), n2 = makeNoise(93, 8), n3 = makeNoise(97, 32)
+  return pixelTexture(1024, (u, v) => {
+    const w = fbm(n, u * 4, v * 4, 3)
+    const sw = fbm(n2, u * 8 + w * 3, v * 8 + w * 3, 4)
+    const ring = 0.5 + 0.5 * Math.sin((sw * 14 + w * 6) * Math.PI)
+    const fine = fbm(n3, u * 32 + sw * 4, v * 32, 2)
+    const eye = Math.pow(Math.max(0, fbm(n3, u * 32, v * 32 + 7, 2) - 0.55) * 2.2, 2)
+    const k = Math.min(1, Math.max(0, 0.35 + ring * 0.45 + fine * 0.2 - eye * 0.6))
+    return [mix(58, 176, k), mix(26, 92, k), mix(14, 52, k)]
+  })
+})
+
+/** Yeşil ışıklı buzlu cam: dikey buzlanma, yumuşak dalga. */
+export const greenGlassTexture = () => memo('greenGlass', () => {
+  const n = makeNoise(101, 16)
+  return pixelTexture(512, (u, v) => {
+    const t = fbm(n, u * 16, v * 4, 3)
+    const streak = 0.92 + 0.08 * Math.sin((u * 26 + t * 2) * Math.PI)
+    const joint = Math.min(Math.abs(u - 0.5), u, 1 - u) < 0.004 ? 0.75 : 1
+    const k = streak * (0.9 + t * 0.1) * joint
+    return [255 * 0.70 * k, 255 * 0.86 * k, 255 * 0.72 * k]
+  })
+})
+
+/** Yuvarlak yeşil halı: merkezden dalgalanan halkalar. */
+export const greenRugTexture = () => memo('greenRug', () => {
+  const n = makeNoise(111, 32), n2 = makeNoise(113, 128)
+  return pixelTexture(1024, (u, v) => {
+    const dx = u - 0.5, dy = v - 0.5, r = Math.sqrt(dx * dx + dy * dy)
+    const t = fbm(n, u * 32, v * 32, 3)
+    const ring = 0.5 + 0.5 * Math.sin((r * 22 + t * 2.5) * Math.PI)
+    const pile = fbm(n2, u * 128, v * 128, 2)
+    const edge = r > 0.47 ? 0.72 : 1
+    const k = (0.7 + ring * 0.22 + pile * 0.12) * edge
+    return [mix(40, 120, k * 0.8), mix(62, 150, k * 0.85), mix(44, 112, k * 0.75)]
+  }, 1)
+})

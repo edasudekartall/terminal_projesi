@@ -192,14 +192,14 @@ export function glassRoom(): Part[] {
 // --- parametreli tekil modeller -------------------------------------------
 
 /** Kavisli alçak banko; merkez lob merkezi, yay a0..a1. */
-export function curvedCounter(cx: number, cz: number, radius: number, depth: number, a0: number, a1: number): Part[] {
+export function curvedCounter(cx: number, cz: number, radius: number, depth: number, a0: number, a1: number, finish: MatName = 'ahsap_cita'): Part[] {
   const r0 = radius - depth / 2, r1 = radius + depth / 2
   const path: [number, number][] = []
   for (let i = 0; i <= 64; i++) { const a = (a0 + ((a1 - a0) * i) / 64) * D2R; path.push([cx + radius * Math.cos(a), cz + radius * Math.sin(a)]) }
   const body = wallGeometry(path, 0.1, 0.9, depth - 0.04, 1 / 2.4)
   const top = extrudeUp(arcBandShape(cx, cz, r0 - 0.03, r1 + 0.03, a0 - 0.3, a1 + 0.3, 96), 1.0, 0.05, 0.012)
   const kick = extrudeUp(arcBandShape(cx, cz, r0 + 0.07, r1 - 0.07, a0 + 0.3, a1 - 0.3, 96), 0, 0.1)
-  return [{ geo: body, mat: 'ahsap_cita', shadow: true }, { geo: top, mat: 'krem_tas', shadow: true }, { geo: kick, mat: 'altin' }]
+  return [{ geo: body, mat: finish, shadow: true }, { geo: top, mat: finish === 'kok_ceviz' ? 'koyu_tas' : 'krem_tas', shadow: true }, { geo: kick, mat: 'altin' }]
 }
 
 /** Kavisli kanepe; yay merkezi önde (+z) R mesafede. */
@@ -268,7 +268,7 @@ export function organicRug(seed: string, w: number, d: number): Part[] {
   g.rotateX(-Math.PI / 2)
   const pos = g.attributes.position, uv = g.attributes.uv
   for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 3, pos.getZ(i) / 3)
-  g.translate(0, 0.012, 0)
+  g.translate(0, 0.03, 0)
   return [{ geo: g, mat: 'hali_desen' }]
 }
 
@@ -326,6 +326,110 @@ export function flowerBowl(): Part[] {
   ]
 }
 
+
+// --- 4. aşama: gerçek fotoğraflardan modeller --------------------------------
+
+/** Koyu kumaş berjer (karşılama fotoğrafı): yuvarlatılmış gövde, kollar, ceviz ayaklar. */
+export function armchair(): Part[] {
+  const rb = (w: number, h: number, d: number, r = 0.06) => new RoundedBoxGeometry(w, h, d, 4, r)
+  const seat = at(rb(0.78, 0.2, 0.72), 0, 0.3, 0.02)
+  const cushion = at(rb(0.58, 0.12, 0.6, 0.05), 0, 0.45, 0.06)
+  const back = at(rb(0.78, 0.5, 0.16, 0.07), 0, 0.6, -0.31, 0, -0.12)
+  const armL = at(rb(0.12, 0.3, 0.72, 0.05), -0.34, 0.5, 0.02)
+  const armR = at(rb(0.12, 0.3, 0.72, 0.05), 0.34, 0.5, 0.02)
+  const legs = merge([[-0.32, -0.28], [0.32, -0.28], [-0.32, 0.3], [0.32, 0.3]].map(([x, z]) => at(new THREE.CylinderGeometry(0.022, 0.016, 0.2, 10), x, 0.1, z)))
+  return [{ geo: merge([seat, cushion, back, armL, armR]), mat: 'kumas_koyu', shadow: true }, { geo: legs, mat: 'ceviz', shadow: true }]
+}
+
+/** Yuvarlak yeşil halı. */
+export function roundRug(): Part[] {
+  const g = new THREE.CircleGeometry(1.7, 96)
+  g.rotateX(-Math.PI / 2)
+  const pos = g.attributes.position, uv = g.attributes.uv
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 3.4 + 0.5, pos.getZ(i) / 3.4 + 0.5)
+  g.translate(0, 0.032, 0)
+  return [{ geo: g, mat: 'hali_yesil', shadow: false }]
+}
+
+/** Koyu taş yan sehpa üstünde pirinç ayaklı mantar lamba. */
+export function sideTableLamp(): Part[] {
+  const table = lathe(roundedCylProfile(0.27, 0, 0.55, 0.02, 2), 40)
+  const stem = at(new THREE.CylinderGeometry(0.012, 0.018, 0.3, 12), 0, 0.7, 0)
+  const shade = lathe([[0, 0.98], [0.06, 0.975], [0.15, 0.93], [0.17, 0.86], [0.16, 0.85], [0.05, 0.9], [0, 0.9]], 40)
+  return [{ geo: table, mat: 'koyu_tas', shadow: true }, { geo: stem, mat: 'pirinc', shadow: true }, { geo: shade, mat: 'lamba_isik', shadow: true }]
+}
+
+/** Pirinç bagaj arabası (Bell Attendant fotoğrafı): halı kaplı tabla, kemerli tutamak, bavullar. */
+export function bellCart(): Part[] {
+  const brass: THREE.BufferGeometry[] = [], deck: THREE.BufferGeometry[] = [], cases: THREE.BufferGeometry[] = [], tan: THREE.BufferGeometry[] = [], wheels: THREE.BufferGeometry[] = []
+  deck.push(at(new RoundedBoxGeometry(1.08, 0.06, 0.62, 3, 0.02), 0, 0.2, 0))
+  brass.push(at(new RoundedBoxGeometry(1.12, 0.05, 0.66, 3, 0.02), 0, 0.15, 0))
+  for (const x of [-0.5, 0.5]) for (const z of [-0.26, 0.26]) {
+    const up = new THREE.CylinderGeometry(0.016, 0.016, 1.62, 12); brass.push(at(up, x, 1.0, z))
+    const w = new THREE.CylinderGeometry(0.05, 0.05, 0.035, 18); w.rotateX(Math.PI / 2); wheels.push(at(w, x, 0.06, z))
+  }
+  for (const x of [-0.5, 0.5]) {
+    const arc = new THREE.TorusGeometry(0.26, 0.016, 10, 32, Math.PI); arc.rotateY(Math.PI / 2); brass.push(at(arc, x, 1.81, 0))
+    const bar = new THREE.CylinderGeometry(0.014, 0.014, 0.52, 10); bar.rotateX(Math.PI / 2); brass.push(at(bar, x, 0.75, 0))
+  }
+  const top = new THREE.CylinderGeometry(0.016, 0.016, 1.0, 12); top.rotateZ(Math.PI / 2); brass.push(at(top, 0, 2.07, 0))
+  cases.push(at(new RoundedBoxGeometry(0.46, 0.68, 0.26, 4, 0.04), -0.22, 0.57, 0.04))
+  cases.push(at(new RoundedBoxGeometry(0.4, 0.56, 0.24, 4, 0.04), 0.24, 0.51, -0.06))
+  tan.push(at(new RoundedBoxGeometry(0.5, 0.22, 0.3, 4, 0.06), 0.1, 0.34 + 0.6, 0.0, 0.3))
+  const handle = new THREE.TorusGeometry(0.08, 0.012, 8, 20, Math.PI); tan.push(at(handle, 0.1, 1.05, 0, 0.3))
+  return [
+    { geo: merge(brass), mat: 'pirinc', shadow: true }, { geo: merge(deck), mat: 'kadife_yesil', shadow: true },
+    { geo: merge(cases), mat: 'aluminyum', shadow: true }, { geo: merge(tan), mat: 'deri_taba', shadow: true },
+    { geo: merge(wheels), mat: 'lastik' },
+  ]
+}
+
+const sideProfile = (pts: [number, number][], depth: number, bevel: number) => {
+  const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 24 })
+  g.translate(0, 0, -depth / 2)
+  g.rotateY(-Math.PI / 2) // uzunluk +z, genişlik x
+  return g
+}
+
+/** Uzun şasi siyah lüks sedan; logosuz, krom dikey ızgara. Ön yüz +z. */
+export function sedan(): Part[] {
+  const curve = (p: [number, number][], n = 8): [number, number][] => {
+    const c = new THREE.CatmullRomCurve3(p.map(([x, y]) => new THREE.Vector3(x, y, 0)))
+    return c.getPoints(p.length * n).map((v) => [v.x, v.y])
+  }
+  const body = sideProfile(curve([
+    [-2.66, 0.34], [-2.72, 0.62], [-2.62, 0.92], [-2.2, 1.0], [-1.85, 1.02], [1.3, 1.0], [2.2, 0.93], [2.66, 0.82], [2.72, 0.6], [2.66, 0.34],
+    [2.2, 0.24], [-2.2, 0.24],
+  ]), 1.82, 0.07)
+  const cabin = sideProfile(curve([[-1.92, 0.98], [-1.55, 1.3], [-1.05, 1.47], [0.45, 1.49], [0.95, 1.32], [1.4, 0.98]]), 1.66, 0.04)
+  const roof = sideProfile(curve([[-1.0, 1.44], [0.42, 1.46], [0.44, 1.52], [-1.02, 1.51]], 4), 1.5, 0.03)
+  const pillar = sideProfile([[-0.32, 1.0], [-0.24, 1.0], [-0.24, 1.47], [-0.32, 1.47]], 1.7, 0.01)
+  const chrome: THREE.BufferGeometry[] = []
+  // ızgara: çerçeve ve dikey çubuklar
+  chrome.push(at(new RoundedBoxGeometry(0.62, 0.36, 0.05, 3, 0.02), 0, 0.64, 2.75))
+  const bars: THREE.BufferGeometry[] = []
+  for (let k = -6; k <= 6; k++) bars.push(at(new THREE.BoxGeometry(0.016, 0.3, 0.03), k * 0.042, 0.64, 2.78))
+  // yan krom pencere çizgisi ve eşik
+  for (const s of [-1, 1]) {
+    chrome.push(at(new THREE.BoxGeometry(0.02, 0.02, 3.3), s * 0.84, 1.0, -0.25))
+    chrome.push(at(new THREE.BoxGeometry(0.02, 0.05, 3.6), s * 0.96, 0.33, -0.05))
+  }
+  chrome.push(at(new THREE.BoxGeometry(1.5, 0.05, 0.04), 0, 0.42, -2.76))
+  const lights = [at(new RoundedBoxGeometry(0.42, 0.1, 0.06, 2, 0.02), -0.62, 0.8, 2.72), at(new RoundedBoxGeometry(0.42, 0.1, 0.06, 2, 0.02), 0.62, 0.8, 2.72)]
+  const tails = [at(new RoundedBoxGeometry(0.4, 0.09, 0.05, 2, 0.02), -0.6, 0.86, -2.74), at(new RoundedBoxGeometry(0.4, 0.09, 0.05, 2, 0.02), 0.6, 0.86, -2.74)]
+  const tyres: THREE.BufferGeometry[] = [], rims: THREE.BufferGeometry[] = []
+  for (const z of [-1.62, 1.72]) for (const s of [-1, 1]) {
+    const t = new THREE.CylinderGeometry(0.37, 0.37, 0.26, 32); t.rotateZ(Math.PI / 2); tyres.push(at(t, s * 0.84, 0.37, z))
+    const r = new THREE.CylinderGeometry(0.25, 0.25, 0.02, 32); r.rotateZ(Math.PI / 2); rims.push(at(r, s * 0.975, 0.37, z))
+  }
+  return [
+    { geo: merge([body, roof, pillar]), mat: 'arac_siyah', shadow: true }, { geo: cabin, mat: 'arac_cam', shadow: true },
+    { geo: merge([...chrome, ...bars]), mat: 'krom', shadow: true }, { geo: merge(lights), mat: 'far' }, { geo: merge(tails), mat: 'stop' },
+    { geo: merge(tyres), mat: 'lastik', shadow: true }, { geo: merge(rims), mat: 'jant' },
+  ]
+}
+
 export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:tub_chair': tubChair,
   'proc:coffee_table': coffeeTable,
@@ -341,4 +445,9 @@ export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:glass_room': glassRoom,
   'proc:orchid': orchid,
   'proc:flower_bowl': flowerBowl,
+  'proc:armchair': armchair,
+  'proc:round_rug': roundRug,
+  'proc:side_table_lamp': sideTableLamp,
+  'proc:bell_cart': bellCart,
+  'proc:sedan': sedan,
 }

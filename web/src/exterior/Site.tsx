@@ -494,15 +494,13 @@ export function Site() {
       <mesh position={[0, 0.0, -115]} rotation={[-Math.PI / 2, 0, 0]} material={m.apron} receiveShadow>
         <planeGeometry args={[480, 180]} />
       </mesh>
-      <Flat shape={plaza} y={0.012} mat={m.paving} />
+      <Flat shape={plaza} y={0.002} mat={m.paving} />
       <Roads />
       <Bollards />
       <Planting />
       <SignMonolith />
       <EntrancePortal />
       <EntranceFurniture />
-      <Car p={[44, 0.02, 22.5]} r={-Math.PI / 2 + 0.15} suv />
-      <Car p={[-6, 0.02, 28.6]} r={Math.PI / 2} color="#101113" />
       <ParkedCars />
       {/* otoparkın kuzeyindeki gölgelikli yapı */}
       <mesh position={[-94, 2.4, -10]} material={m.darkWall} castShadow>

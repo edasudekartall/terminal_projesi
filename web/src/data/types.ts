@@ -21,7 +21,7 @@ export interface CatalogEntry {
 export interface Item {
   id: string; catalogId: string; spaceId?: string; floorId: string
   position: [number, number, number]; rotation: number
-  params?: Record<string, number>; evidence?: Evidence
+  params?: Record<string, any>; evidence?: Evidence
 }
 export interface Slab {
   id: string; floorId: string; center: P2; inner: number; outer: number; start: number; end: number

@@ -389,6 +389,89 @@ data["zones"] = [
   {"id": "personel", "name": "Personel", "kind": "personel", "spaceIds": ["crew-lounge", "cabin-crew"]},
 ]
 
+
+# =============================================================================
+# 4. aşama: diğer alanların eşyaları (gerçek fotoğraflar referans)
+# =============================================================================
+data["meta"]["phase"] = 4
+cat("karsilama-bankosu", "Karşılama bankosu, kök ceviz ön yüz", "banko", 0.8, 0.8, 1.08, "proc:curved_counter", ["kok_ceviz", "krem_tas"], "Gerçek fotoğraf: karşılama")
+cat("hali-yuvarlak", "Yuvarlak yeşil halı", "zemin", 3.4, 3.4, 0.015, "proc:round_rug", ["hali_yesil"], "Gerçek fotoğraf: karşılama")
+cat("koyu-berjer", "Berjer, koyu kumaş", "oturma", 0.82, 0.8, 0.82, "proc:armchair", ["kumas_koyu", "ceviz"], "Gerçek fotoğraf: karşılama")
+cat("yan-sehpa-lamba", "Yan sehpa ve mantar lamba", "masa", 0.6, 0.6, 0.95, "proc:side_table_lamp", ["koyu_tas", "lamba_isik"])
+cat("bagaj-arabasi", "Bagaj arabası, pirinç, bavullu", "ekipman", 1.1, 0.65, 1.95, "proc:bell_cart", ["pirinc", "aluminyum"], "Gerçek fotoğraf: Bell Attendant")
+cat("sedan-uzun", "Uzun şasi siyah sedan", "arac", 2.0, 5.45, 1.5, "proc:sedan", ["arac_siyah", "krom", "arac_cam"], "GE transfer aracı (logosuz)")
+
+def oitem(catalogId, lid, r, a, rot=None, y=0.0, space=None, floor="giris", **params):
+    x, z = lp(lid, r, a)
+    if rot is None:
+        cxl, czl, _ = LOBE[lid]; rot = toward(x, z, cxl, czl)
+    n["i"] += 1
+    it = {"id": f"{catalogId}-{n['i']:03d}", "catalogId": catalogId, "spaceId": space, "floorId": floor,
+          "position": [round(x, 3), round(y, 3), round(z, 3)], "rotation": round(rot, 1), "evidence": "gorsel_yorum"}
+    if params: it["params"] = params
+    I.append(it)
+
+# Karşılama: kavisli kök ceviz banko, arkasında ışıklı yeşil cam duvar, önünde yuvarlak halı
+I.append({"id": "karsilama-bankosu-ana", "catalogId": "karsilama-bankosu", "spaceId": "karsilama", "floorId": "giris",
+          "position": [0, 0, 0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 15.6, "depth": 0.8, "start": 96, "end": 120, "finish": "kok_ceviz"}})
+W.append({"id": "isikli-panel-karsilama", "kind": "isikli_panel", "floorId": "giris", "path": [lp("orta", 17.6, 92 + k * 1.5) for k in range(21)],
+          "height": 3.2, "thickness": 0.08, "material": "cam_yesil_isikli", "evidence": "gorsel_yorum", "note": "Gerçek fotoğraf: bankonun arkasındaki ışıklı cam duvar"})
+W.append({"id": "duvar-karsilama-arka", "kind": "ic_duvar", "floorId": "giris", "path": [lp("orta", 17.85, 88 + k * 2) for k in range(18)],
+          "height": 4.4, "thickness": 0.35, "material": "beyaz_tas", "evidence": "gorsel_yorum", "note": "Gerçek fotoğraf: ışıklı camı çevreleyen krem taş duvar"})
+for a in (100, 108, 116):
+    oitem("masa-lambasi", "orta", 15.75, a + 3, y=1.06, space="karsilama")
+oitem("hali-yuvarlak", "orta", 12.6, 108, 0, space="karsilama")
+for a in (98, 116):
+    oitem("koyu-berjer", "orta", 12.2, a + (-6 if a < 108 else 6), space="karsilama")
+oitem("yan-sehpa-lamba", "orta", 12.0, 122, space="karsilama")
+oitem("bagaj-arabasi", "orta", 13.6, 128, space="karsilama")
+oitem("saksi-bitki", "orta", 17.0, 89, space="karsilama")
+oitem("saksi-bitki", "orta", 17.0, 124, space="karsilama")
+for a in (98, 118):
+    oitem("cicek-kase", "orta", 15.6, a, y=1.06, space="karsilama")
+# Check-in: iki kavisli banko
+I.append({"id": "checkin-bankosu", "catalogId": "karsilama-bankosu", "spaceId": "check-in", "floorId": "giris",
+          "position": [0, 0, 0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 8.2, "depth": 0.8, "start": 48, "end": 72, "finish": "kok_ceviz"}})
+for a in (50, 70):
+    oitem("koyu-berjer", "orta", 10.4, a, space="check-in")
+oitem("hali-yuvarlak", "orta", 10.2, 60, 0, space="check-in")
+# Bekleme ve dolaşım (orta): oturma grupları
+for a in (200, 222, 244):
+    cx_, cz_ = lp("orta", 12.5, a)
+    n["i"] += 1
+    I.append({"id": f"orta-sehpa-{n['i']:03d}", "catalogId": "orta-sehpa", "spaceId": "bekleme-orta", "floorId": "giris",
+              "position": [cx_, 0, cz_], "rotation": 0, "evidence": "gorsel_yorum"})
+    for off in (0, 120, 240):
+        ang = math.radians(off + a)
+        px, pz = cx_ + 1.0 * math.cos(ang), cz_ + 1.0 * math.sin(ang)
+        n["i"] += 1
+        I.append({"id": f"tub-koltuk-{n['i']:03d}", "catalogId": "tub-koltuk", "spaceId": "bekleme-orta", "floorId": "giris",
+                  "position": [round(px, 3), 0, round(pz, 3)], "rotation": round(toward(px, pz, cx_, cz_), 1), "evidence": "gorsel_yorum"})
+    oitem("orkide", "orta", 12.5, a, 0, y=0.42, space="bekleme-orta")
+for a in (190, 233, 256):
+    oitem("zeytin-agaci", "orta", 16.5, a, space="bekleme-orta")
+# Batı bekleme alanı: berjerler ve sehpalar
+for a in (25, 45, 62):
+    oitem("koyu-berjer", "bati", 11.5, a - 4, space="bekleme-bati")
+    oitem("koyu-berjer", "bati", 11.5, a + 4, space="bekleme-bati")
+    oitem("yan-sehpa-lamba", "bati", 12.4, a, space="bekleme-bati")
+# A la Carte ve bar (batı): kademeli masalar ve tabureler
+for k, a in enumerate((300, 318, 336)):
+    x, z = lp("bati", 11.0, a)
+    n["i"] += 1
+    I.append({"id": f"kademeli-masa-{n['i']:03d}", "catalogId": "kademeli-masa", "spaceId": "alacarte-bar", "floorId": "giris",
+              "position": [x, 0, z], "rotation": k * 40, "evidence": "gorsel_yorum"})
+    for s_ in range(4):
+        ang = math.radians(45 + s_ * 90)
+        px, pz = x + 1.22 * math.cos(ang), z + 1.22 * math.sin(ang)
+        n["i"] += 1
+        I.append({"id": f"yuksek-tabure-{n['i']:03d}", "catalogId": "yuksek-tabure", "spaceId": "alacarte-bar", "floorId": "giris",
+                  "position": [round(px, 3), 0, round(pz, 3)], "rotation": round(toward(px, pz, x, z), 1), "evidence": "gorsel_yorum"})
+# Araçlar: giriş önünde ve apronda uzun şasi siyah sedan
+for (x, z, rot) in ((-6.0, 27.0, 90), (6.5, 27.0, 90), (-11.0, -73.0, 25), (32.0, -89.0, -35)):
+    n["i"] += 1
+    I.append({"id": f"sedan-uzun-{n['i']:03d}", "catalogId": "sedan-uzun", "spaceId": None, "floorId": "giris",
+              "position": [x, 0, z], "rotation": rot, "evidence": "varsayim"})
 data["meta"]["counts"] = {"items": len(I), "catalog": len(C), "walls": len(W)}
 data["spaces"][0]["area"] = round(area(poly), 1)
 
