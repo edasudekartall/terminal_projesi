@@ -137,11 +137,10 @@ function signTexture() {
   const ctx = c.getContext('2d')!
   ctx.fillStyle = '#7a3f22'
   ctx.fillRect(0, 0, 512, 192)
-  ctx.fillStyle = '#f3e7d8'
-  ctx.font = 'bold 96px Helvetica, Arial, sans-serif'
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('TERMINAL', 256, 100)
+  // yazısız tabela: yalnızca ince kenar çizgisi
+  ctx.strokeStyle = '#5e2f18'
+  ctx.lineWidth = 6
+  ctx.strokeRect(14, 14, 484, 164)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   return t
@@ -206,6 +205,12 @@ function build() {
     jet: new THREE.MeshStandardMaterial({ color: '#f2f2f0', metalness: 0.3, roughness: 0.35 }),
     hangar: new THREE.MeshStandardMaterial({ color: '#8c5a3e', metalness: 0.6, roughness: 0.45 }),
   }
+}
+
+/** Gece: kaldırım kenarlarındaki sıcak ışık şeritleri. */
+export function setSiteNight(k: number) {
+  const m = materials()
+  m.curb.emissive.set('#ffae5c'); m.curb.emissiveIntensity = 1.4 * k
 }
 
 export function materials() {

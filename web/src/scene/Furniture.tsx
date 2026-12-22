@@ -66,7 +66,7 @@ function SingleItem({ it }: { it: Item }) {
   const parts = useMemo<Part[]>(() => {
     const p = it.params ?? {}
     switch (entry.model) {
-      case 'proc:curved_counter': return curvedCounter(0, 0, p.radius, p.depth, p.start, p.end, p.finish)
+      case 'proc:curved_counter': return curvedCounter(0, 0, p.radius, p.depth, p.start, p.end, p.finish, p.top)
       case 'proc:curved_sofa': return curvedSofa(p.radius ?? 2.4, entry.dims.w)
       case 'proc:wave_chandelier': return waveChandelier(it.id)
       case 'proc:organic_rug': return organicRug(it.id, entry.dims.w, entry.dims.d)

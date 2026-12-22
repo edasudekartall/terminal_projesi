@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {
   boucleBump, leafTexture, woodCeilingTexture, woodSlatTexture, marbleRoughness, marbleTexture, onyxTexture, paintingTexture,
-  bluePaintingTexture, petalTexture, burlTexture, greenGlassTexture, greenRugTexture, rugTexture, starWallTexture, screenTexture, stonePanelTexture, velvetBump,
+  bluePaintingTexture, petalTexture, burlTexture, marblePlainTexture, greenGlassTexture, greenRugTexture, rugTexture, starWallTexture, screenTexture, stonePanelTexture, velvetBump,
 } from './textures'
 
 // Fiziksel tabanlı malzemeler. Adlar terminal.json içindeki "materials" alanıyla aynı.
@@ -19,8 +19,8 @@ function build() {
       map: marble, roughnessMap: marbleRoughness(), roughness: 0.16, metalness: 0,
       clearcoat: 0.6, clearcoatRoughness: 0.08, color: '#eadcc5',
     }),
-    tas_acik: new THREE.MeshStandardMaterial({ color: '#cdbda4', roughness: 0.6 }),
-    doseme_kenar: new THREE.MeshStandardMaterial({ color: '#c9c0b0', roughness: 0.8 }),
+    tas_acik: new THREE.MeshPhysicalMaterial({ map: (() => { const t = marblePlainTexture().clone(); t.repeat.set(0.25, 0.25); t.needsUpdate = true; return t })(), roughness: 0.18, clearcoat: 0.5, color: '#ebe1d2' }),
+    doseme_kenar: new THREE.MeshPhysicalMaterial({ map: (() => { const t = marblePlainTexture().clone(); t.repeat.set(0.25, 0.25); t.needsUpdate = true; return t })(), roughness: 0.18, clearcoat: 0.5, color: '#efe5d6' }),
     tas_ici: new THREE.MeshStandardMaterial({ color: '#cfc6b6', roughness: 0.85 }),
     ahsap_cita: new THREE.MeshPhysicalMaterial({ map: woodSlatTexture(), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
     ahsap_tavan: new THREE.MeshStandardMaterial({ map: woodCeilingTexture(), roughness: 0.6, side: THREE.DoubleSide }),
@@ -84,7 +84,7 @@ function build() {
     kumas_koyu: new THREE.MeshPhysicalMaterial({ color: '#2b2a2c', roughness: 0.85, sheen: 0.6, sheenColor: new THREE.Color('#6a6870'), sheenRoughness: 0.6 }),
     aluminyum: new THREE.MeshStandardMaterial({ color: '#bfc3c7', roughness: 0.3, metalness: 0.9 }),
     bavul_koyu: new THREE.MeshPhysicalMaterial({ color: '#22252a', roughness: 0.35, clearcoat: 0.6 }),
-    deri_taba: new THREE.MeshStandardMaterial({ color: '#7a4a2a', roughness: 0.55 }),
+    deri_taba: new THREE.MeshPhysicalMaterial({ color: '#a86a3a', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.5 }),
     arac_siyah: new THREE.MeshPhysicalMaterial({ color: '#08090b', roughness: 0.18, metalness: 0.6, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.5 }),
     krom: new THREE.MeshStandardMaterial({ color: '#e8eaec', roughness: 0.08, metalness: 1, envMapIntensity: 2 }),
     arac_cam: new THREE.MeshPhysicalMaterial({ color: '#0d1114', roughness: 0.05, metalness: 0.3, clearcoat: 1, envMapIntensity: 1.6 }),
@@ -92,6 +92,15 @@ function build() {
     jant: new THREE.MeshStandardMaterial({ color: '#9aa0a6', roughness: 0.25, metalness: 0.95 }),
     stop: new THREE.MeshStandardMaterial({ color: '#5a0a0a', emissive: '#7a0b0b', emissiveIntensity: 0.4, roughness: 0.3 }),
     far: new THREE.MeshStandardMaterial({ color: '#dfe8ef', emissive: '#cfe0ff', emissiveIntensity: 0.3, roughness: 0.1, metalness: 0.4 }),
+    beyaz_kumas: new THREE.MeshPhysicalMaterial({ color: '#f6f3ec', roughness: 0.85, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') }),
+    kadife_bordo: new THREE.MeshPhysicalMaterial({ color: '#5e1a22', roughness: 0.8, bumpMap: velvet, bumpScale: 0.6, sheen: 1, sheenColor: new THREE.Color('#b0505a'), sheenRoughness: 0.45 }),
+    mermer_beyaz: new THREE.MeshPhysicalMaterial({ map: marble, color: '#ffffff', roughness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.08 }),
+    cam_ic: new THREE.MeshPhysicalMaterial({ color: '#e8f0ee', roughness: 0.03, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.4 }),
+    cicek_sari: new THREE.MeshStandardMaterial({ map: petalTexture('sari'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.7 }),
+    mermer_yesil: new THREE.MeshPhysicalMaterial({ map: marble, color: '#4f7a62', roughness: 0.14, clearcoat: 0.8, clearcoatRoughness: 0.06 }),
+    ayna: new THREE.MeshStandardMaterial({ color: '#d6dde0', roughness: 0.04, metalness: 1, envMapIntensity: 1.6 }),
+    koyu_seramik: new THREE.MeshPhysicalMaterial({ color: '#3b3530', roughness: 0.55, clearcoat: 0.3 }),
+    mermer_sade: (() => { const t = marblePlainTexture(); t.repeat.set(0.25, 0.25); return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.12, clearcoat: 0.7, clearcoatRoughness: 0.06, color: '#f4ece0' }) })(),
     zemin_yesil: new THREE.MeshStandardMaterial({ color: '#1d3a2b', roughness: 0.95 }),
   }
   return m

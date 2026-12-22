@@ -192,14 +192,14 @@ export function glassRoom(): Part[] {
 // --- parametreli tekil modeller -------------------------------------------
 
 /** Kavisli alçak banko; merkez lob merkezi, yay a0..a1. */
-export function curvedCounter(cx: number, cz: number, radius: number, depth: number, a0: number, a1: number, finish: MatName = 'ahsap_cita'): Part[] {
+export function curvedCounter(cx: number, cz: number, radius: number, depth: number, a0: number, a1: number, finish: MatName = 'ahsap_cita', topMat?: MatName): Part[] {
   const r0 = radius - depth / 2, r1 = radius + depth / 2
   const path: [number, number][] = []
   for (let i = 0; i <= 64; i++) { const a = (a0 + ((a1 - a0) * i) / 64) * D2R; path.push([cx + radius * Math.cos(a), cz + radius * Math.sin(a)]) }
   const body = wallGeometry(path, 0.1, 0.9, depth - 0.04, 1 / 2.4)
   const top = extrudeUp(arcBandShape(cx, cz, r0 - 0.03, r1 + 0.03, a0 - 0.3, a1 + 0.3, 96), 1.0, 0.05, 0.012)
   const kick = extrudeUp(arcBandShape(cx, cz, r0 + 0.07, r1 - 0.07, a0 + 0.3, a1 - 0.3, 96), 0, 0.1)
-  return [{ geo: body, mat: finish, shadow: true }, { geo: top, mat: finish === 'kok_ceviz' ? 'koyu_tas' : 'krem_tas', shadow: true }, { geo: kick, mat: 'altin' }]
+  return [{ geo: body, mat: finish, shadow: true }, { geo: top, mat: topMat ?? (finish === 'kok_ceviz' ? 'koyu_tas' : 'krem_tas'), shadow: true }, { geo: kick, mat: 'altin' }]
 }
 
 /** Kavisli kanepe; yay merkezi önde (+z) R mesafede. */
@@ -430,6 +430,79 @@ export function sedan(): Part[] {
   ]
 }
 
+/** Yuvarlak cam butik: cam silindir, üstte krem bant (yazısız), pirinç taban, içte raflar. */
+export function boutique(): Part[] {
+  const R = 4.5, H = 3.4
+  const glass = new THREE.CylinderGeometry(R, R, H - 0.75, 72, 1, true); glass.translate(0, 0.15 + (H - 0.75) / 2, 0)
+  const band = lathe([[R - 0.15, H - 0.6], [R + 0.08, H - 0.6], [R + 0.1, H], [R - 0.15, H]], 96)
+  const base = lathe([[R - 0.1, 0], [R + 0.06, 0], [R + 0.06, 0.15], [R - 0.1, 0.15]], 96)
+  const roof = new THREE.CircleGeometry(R - 0.1, 72); roof.rotateX(Math.PI / 2); roof.translate(0, H - 0.02, 0)
+  const shelves: THREE.BufferGeometry[] = [], goods: THREE.BufferGeometry[] = []
+  const r = hashRand('butik')
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * Math.PI * 2
+    const x = Math.cos(a) * (R - 0.7), z = Math.sin(a) * (R - 0.7)
+    shelves.push(at(new THREE.BoxGeometry(1.6, 2.1, 0.4), x, 1.05, z, -a + Math.PI / 2))
+    for (let j = 0; j < 4; j++) goods.push(at(new THREE.BoxGeometry(0.18 + r() * 0.2, 0.22 + r() * 0.2, 0.15), x + Math.cos(a) * -0.25 + (r() - 0.5) * 1.0, 0.5 + j * 0.45, z + Math.sin(a) * -0.25, -a))
+  }
+  const island = lathe(roundedCylProfile(1.3, 0, 0.95, 0.03, 2), 48)
+  return [
+    { geo: glass, mat: 'cam_ic' }, { geo: merge([band, roof]), mat: 'krem_tas', shadow: true }, { geo: base, mat: 'pirinc' },
+    { geo: merge([...shelves, island]), mat: 'ahsap_cita', shadow: true }, { geo: merge(goods), mat: 'sampanya_ust' },
+  ]
+}
+
+/** Beyaz örtülü yuvarlak yemek masası. */
+export function clothTable(): Part[] {
+  const cloth = lathe([[0, 0.76], [0.55, 0.76], [0.57, 0.74], [0.6, 0.45], [0.59, 0.44], [0, 0.44]], 48)
+  const ped = lathe([[0, 0], [0.26, 0], [0.26, 0.02], [0.06, 0.06], [0.05, 0.44], [0, 0.44]], 24)
+  return [{ geo: cloth, mat: 'beyaz_kumas', shadow: true }, { geo: ped, mat: 'pirinc', shadow: true }]
+}
+
+/** Taba deri koltuk (kova form, ince). */
+export function camelChair(): Part[] {
+  const base = lathe(roundedCylProfile(0.29, 0.04, 0.44, 0.05), 36)
+  const back = extrudeUp(arcBandShape(0, 0, 0.21, 0.3, 270 - 105, 270 + 105, 32), 0.42, 0.36, 0.04)
+  const legs = merge([0, 1, 2, 3].map((k) => { const a = (45 + k * 90) * D2R; return at(new THREE.CylinderGeometry(0.014, 0.012, 0.06, 8), Math.cos(a) * 0.2, 0.03, Math.sin(a) * 0.2) }))
+  return [{ geo: merge([base, back]), mat: 'deri_taba', shadow: true }, { geo: legs, mat: 'pirinc' }]
+}
+
+/** Bordo kadife bar taburesi, pirinç ayaklı. */
+export function barStoolBordo(): Part[] {
+  return barStool().map((p) => ({ ...p, mat: p.mat === 'kadife_yesil' ? 'kadife_bordo' : 'pirinc' }))
+}
+
+/** Giriş çiçek kaideleri: ayna panelli açık ahşap kutular, koyu seramik vazolar, sarı krizantem, sarkan sarmaşık, dal. */
+export function flowerPedestal(): Part[] {
+  const r = hashRand('kaide')
+  const boxes: THREE.BufferGeometry[] = [], mirrors: THREE.BufferGeometry[] = [], vases: THREE.BufferGeometry[] = [], heads: THREE.Vector3[] = [], stems: THREE.BufferGeometry[] = []
+  const spec: [number, number, number, number][] = [[-0.62, 0.1, 0.42, 0.45], [-0.15, -0.12, 1.1, 0.4], [0.32, 0.12, 0.7, 0.42], [0.72, -0.08, 0.36, 0.4]]
+  const ivy: THREE.BufferGeometry[] = []
+  for (const [x, z, h, w] of spec) {
+    boxes.push(at(new THREE.BoxGeometry(w, h, w), x, h / 2, z))
+    for (const s of [-1, 1]) mirrors.push(at(new THREE.BoxGeometry(w * 0.72, h * 0.8, 0.01), x, h / 2, z + s * (w / 2 + 0.004)))
+    const vs = 0.7 + r() * 0.5
+    const v = lathe([[0, 0], [0.09, 0], [0.16, 0.08], [0.17, 0.2], [0.1, 0.32], [0.09, 0.36], [0, 0.35]], 24)
+    v.scale(vs, vs, vs); vases.push(at(v, x, h, z))
+    const top = h + 0.36 * vs
+    for (let k = 0; k < 30; k++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.3; heads.push(new THREE.Vector3(x + Math.cos(a) * d, top + 0.1 + (0.28 - d) * 0.5 + r() * 0.08, z + Math.sin(a) * d)) }
+    ivy.push(leafCluster('ivy' + x, 26, 0.06, 0.08, (rr) => {
+      const a = rr() * Math.PI * 2
+      return { p: new THREE.Vector3(x + Math.cos(a) * 0.15, top - rr() * (h + 0.3), z + Math.sin(a) * 0.2), dir: new THREE.Vector3(Math.cos(a), -0.3, Math.sin(a)) }
+    }))
+    if (h > 0.6) for (let k = 0; k < 9; k++) {
+      const a = r() * Math.PI * 2, lean = 0.15 + r() * 0.3
+      const c = new THREE.CatmullRomCurve3([new THREE.Vector3(x, top, z), new THREE.Vector3(x + Math.cos(a) * lean * 0.5, top + 0.6, z + Math.sin(a) * lean * 0.5), new THREE.Vector3(x + Math.cos(a) * lean, top + 1.1 + r() * 0.3, z + Math.sin(a) * lean)])
+      stems.push(new THREE.TubeGeometry(c, 8, 0.006, 4, false))
+      for (let j = 0; j < 5; j++) heads.push(c.getPoint(0.5 + j * 0.1))
+    }
+  }
+  return [
+    { geo: merge(boxes), mat: 'ahsap_saksi', shadow: true }, { geo: merge(mirrors), mat: 'ayna' }, { geo: merge(vases), mat: 'koyu_seramik', shadow: true },
+    { geo: flowerHeads('kaide-h', heads, 0.14), mat: 'cicek_sari' }, { geo: merge(ivy), mat: 'yaprak' }, { geo: merge(stems), mat: 'govde' },
+  ]
+}
+
 export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:tub_chair': tubChair,
   'proc:coffee_table': coffeeTable,
@@ -450,4 +523,9 @@ export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:side_table_lamp': sideTableLamp,
   'proc:bell_cart': bellCart,
   'proc:sedan': sedan,
+  'proc:boutique': boutique,
+  'proc:flower_pedestal': flowerPedestal,
+  'proc:cloth_table': clothTable,
+  'proc:camel_chair': camelChair,
+  'proc:bar_stool_bordo': barStoolBordo,
 }

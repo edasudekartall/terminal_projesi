@@ -33,6 +33,17 @@ const roofMats = (() => {
   return () => (m ??= make())
 })()
 
+/** Gece ve gün batımında çatı altının sıcak parıltısı (0 = kapalı). */
+export function setRoofGlow(k: number) {
+  const m = roofMats()
+  m.soffit.emissive.set('#ff8a34'); m.soffit.emissiveIntensity = 0.55 * k
+  m.edge.emissive.set('#ff9a48'); m.edge.emissiveIntensity = 0.5 * k
+  m.copper.emissive.set('#5a2408'); m.copper.emissiveIntensity = 0.25 * k
+  m.funnelCopper.emissive.set('#ff8a34'); m.funnelCopper.emissiveIntensity = 0.35 * k
+  m.wood.emissive.set('#ffb070'); m.wood.emissiveIntensity = 0.12 * k
+  m.funnelWood.emissive.set('#ffb070'); m.funnelWood.emissiveIntensity = 0.15 * k
+}
+
 function roofGeometries(lobe: Lobe, index: number) {
   const seg = 240, rings = 60
   const top: number[] = [], bot: number[] = [], uv: number[] = [], own: number[] = []

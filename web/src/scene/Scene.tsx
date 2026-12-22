@@ -11,7 +11,10 @@ import { Architecture } from './Architecture'
 import { Furniture } from './Furniture'
 import { ShellRoof } from './ShellRoof'
 import { Site } from '../exterior/Site'
+import { setSiteNight } from '../exterior/materials'
 import { applyEmissive, mats } from './materials'
+import { NightLights } from './NightLights'
+import { setRoofGlow } from './ShellRoof'
 
 
 const PRESETS: Record<LightPreset, {
@@ -32,12 +35,20 @@ function SceneBackground() {
   const { scene, camera } = useThree()
   useEffect(() => {
     const p = PRESETS[light]
-    scene.background = new THREE.Color(mode === 'dis' ? '#9cc3e6' : p.bg)
-    scene.fog = mode === 'dis' ? new THREE.Fog('#bcd3e6', 320, 1300) : new THREE.Fog(p.fog, 140, 420)
+    const e = EXT[light]
+    skyColors.current = e.sky
+    scene.background = new THREE.Color(mode === 'dis' ? e.sky[2] : p.bg)
+    scene.fog = mode === 'dis' ? new THREE.Fog(e.fog, light === 'gece' ? 200 : 320, 1300) : new THREE.Fog(p.fog, 140, 420)
+    setRoofGlow(mode === 'dis' ? e.glow : 0)
+    setSiteNight(light === 'gece' ? 1 : light === 'gunbatimi' ? 0.25 : 0)
     applyEmissive(light)
     const g = mats().cam_cephe
-    if (mode === 'dis' && inside) { g.color.set('#a9c2c4'); g.opacity = 0.18; g.envMapIntensity = 1.2 }
-    else if (mode === 'dis') { g.color.set('#22383b'); g.opacity = 0.8; g.envMapIntensity = 1.8 }
+    g.emissive.set('#000000'); g.emissiveIntensity = 0
+    if (mode === 'dis' && inside) { g.color.set('#a9c2c4'); g.opacity = light === 'gece' ? 0.4 : 0.18; g.envMapIntensity = 1.2 }
+    else if (mode === 'dis') {
+      g.color.set(e.glow > 0 ? '#2a2016' : '#22383b'); g.opacity = 0.82; g.envMapIntensity = e.glow > 0 ? 0.6 : 1.8
+      g.emissive.set('#ffae5a'); g.emissiveIntensity = 0.3 * e.glow
+    }
     else { g.color.set('#bcd3d4'); g.opacity = 0.22; g.envMapIntensity = 1.6 }
     const cam = camera as THREE.PerspectiveCamera
     cam.fov = mode === 'dis' ? (inside ? 50 : 38) : 28; cam.updateProjectionMatrix()
@@ -47,20 +58,34 @@ function SceneBackground() {
 
 const SUN: [number, number, number] = [130, 120, 95]
 
+const EXT: Record<LightPreset, {
+  sun: [number, number, number]; sunColor: string; sunI: number; hemi: [string, string, number]
+  sky: [string, string, string]; fog: string; env: number; glow: number
+}> = {
+  gunduz: { sun: SUN, sunColor: '#fff4e4', sunI: 3.0, hemi: ['#dbe9f7', '#7d7a62', 0.6], sky: ['#2f78c8', '#6aa6dc', '#cfe2ef'], fog: '#bcd3e6', env: 1, glow: 0 },
+  gunbatimi: { sun: [-170, 22, 40], sunColor: '#ff9d55', sunI: 2.4, hemi: ['#e9b08a', '#3d3028', 0.42], sky: ['#2b3f74', '#b8706a', '#ffb878'], fog: '#d89a78', env: 0.55, glow: 0.45 },
+  gece: { sun: [90, 140, -80], sunColor: '#9fb4e0', sunI: 0.35, hemi: ['#2a3a5c', '#1a140e', 0.32], sky: ['#060a18', '#142040', '#3a3a52'], fog: '#141a2c', env: 0.22, glow: 1 },
+}
+export const skyColors = { current: EXT.gunduz.sky }
+
 function ExteriorLights() {
   const quality = useApp((s) => s.quality)
+  const light = useApp((s) => s.light)
+  const e = EXT[light]
   const size = SHADOW_SIZE[quality]
+  const night = light === 'gece'
   return (
     <>
-      <hemisphereLight args={['#dbe9f7', '#7d7a62', 0.6]} />
-      <directionalLight key={size} position={SUN} intensity={3.0} color="#fff4e4" castShadow shadow-mapSize={[size, size]}
+      <hemisphereLight args={e.hemi} />
+      <directionalLight key={size + light} position={e.sun} intensity={e.sunI} color={e.sunColor} castShadow={!night} shadow-mapSize={[size, size]}
         shadow-camera-left={-110} shadow-camera-right={110} shadow-camera-top={110} shadow-camera-bottom={-80}
-        shadow-camera-far={500} shadow-bias={-0.0003} shadow-normalBias={0.04} />
-      <Environment resolution={256} background={false} frames={1}>
-        <Sky distance={4500} sunPosition={SUN} turbidity={1.6} rayleigh={2.2} mieCoefficient={0.002} />
-        <Lightformer form="rect" intensity={1.2} position={[0, -6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[400, 400, 1]} color="#8a9a6a" />
-        <Lightformer form="rect" intensity={2.0} position={[0, 40, 120]} scale={[200, 40, 1]} color="#fff6ea" />
+        shadow-camera-far={600} shadow-bias={-0.0003} shadow-normalBias={0.04} />
+      <Environment resolution={256} background={false} frames={1} key={light} environmentIntensity={e.env}>
+        {night ? <color attach="background" args={['#0b1222']} /> : <Sky distance={4500} sunPosition={e.sun} turbidity={light === 'gunbatimi' ? 6 : 1.6} rayleigh={light === 'gunbatimi' ? 3 : 2.2} mieCoefficient={light === 'gunbatimi' ? 0.01 : 0.002} />}
+        <Lightformer form="rect" intensity={night ? 0.15 : 1.2} position={[0, -6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[400, 400, 1]} color="#8a9a6a" />
+        <Lightformer form="rect" intensity={night ? 0.6 : 2.0} position={[0, 40, 120]} scale={[200, 40, 1]} color={night ? '#ffb064' : '#fff6ea'} />
       </Environment>
+      <NightLights preset={light} />
     </>
   )
 }
@@ -126,12 +151,14 @@ function InteriorEnv() {
 }
 
 function SkyDome() {
+  const light = useApp((s) => s.light)
   const mat = useMemo(() => new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color('#2f78c8') }, mid: { value: new THREE.Color('#6aa6dc') }, hor: { value: new THREE.Color('#cfe2ef') } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(vP.y,0.0,1.0); vec3 c = mix(hor, mid, smoothstep(0.0,0.12,h)); c = mix(c, top, smoothstep(0.12,0.6,h)); gl_FragColor = vec4(c,1.0); }',
   }), [])
+  useEffect(() => { const c = EXT[light].sky; mat.uniforms.top.value.set(c[0]); mat.uniforms.mid.value.set(c[1]); mat.uniforms.hor.value.set(c[2]) }, [light, mat])
   return <mesh material={mat} renderOrder={-1}><sphereGeometry args={[1400, 32, 16]} /></mesh>
 }
 

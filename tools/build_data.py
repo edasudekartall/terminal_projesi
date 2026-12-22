@@ -331,23 +331,23 @@ room("wc-dogu", "WC", "wc", "giris", "dogu", SERV_R, None, 55, 80, 4.2, sides=(F
 room("mescit-giris", "Mescit", "prayer", "giris", "dogu", SERV_R, None, 80, SERV_A1, 4.2, sides=(False, False), inner=False)
 
 # --- orta hacim (giriş katı) ---
-space("karsilama", "Karşılama masası ve giriş", "reception", "giris", sector("orta", 11.5, None, 70, 135))
+space("karsilama", "Karşılama masası ve giriş", "reception", "giris", sector("orta", 11.5, None, 35, 135), finish="mermer_sade")
 space("pasaport-gidis", "Pasaport kontrol (gidiş)", "passport", "giris", sector("orta", 5.5, 11.5, 105, 145), finish="tas_acik")
 space("guvenlik", "Güvenlik kontrol", "security", "giris", sector("orta", 6.0, 13.0, 145, 178), finish="tas_acik")
 space("gumruk", "Gümrük", "customs", "giris", sector("orta", 13.0, None, 135, 178), finish="tas_acik")
-space("check-in", "Check-in", "checkin", "giris", sector("orta", 5.5, 11.5, 30, 105))
-space("dutyfree-orta", "Duty Free (dairesel mağaza)", "dutyfree", "giris", sector("orta", 0.0, 5.0, 0, 360, 6), source="sunum s.15 ve s.6 renderı")
-space("bekleme-orta", "Bekleme ve dolaşım", "waiting", "giris", sector("orta", 5.5, None, 185, 255), evidence="varsayim", source="planda etiketsiz alan")
-space("gidis-cikisi", "Gidiş çıkışı (apron)", "gate", "giris", sector("orta", 12.0, None, 262, 298), finish="tas_acik", source="sunum s.15 kırmızı gidiş okları")
-space("dutyfree-orta-dogu", "Duty Free (doğu)", "dutyfree", "giris", sector("orta", 9.0, None, 300, 350))
+space("check-in", "Check-in", "checkin", "giris", sector("orta", 5.5, 11.5, 15, 105), finish="mermer_sade")
+space("dutyfree-orta", "Duty Free (dairesel mağaza)", "dutyfree", "giris", sector("orta", 0.0, 5.0, 0, 360, 6), source="sunum s.15 ve s.6 renderı", finish="mermer_sade")
+space("bekleme-orta", "Bekleme salonu", "waiting", "giris", sector("orta", 5.5, None, 240, 300), evidence="gorsel_yorum", source="Eda: girişin tam karşısında", finish="mermer_sade")
+space("gidis-cikisi", "Gidiş çıkışı (apron)", "gate", "giris", sector("orta", 12.0, None, 205, 240), finish="tas_acik", source="sunum s.15 kırmızı gidiş okları; konum Eda'nın tarifiyle kaydırıldı")
+space("dutyfree-orta-dogu", "Duty Free (doğu)", "dutyfree", "giris", sector("orta", 9.0, None, 300, 350), finish="mermer_sade")
 # --- batı lobu (giriş katı) ---
 room("puro-sarap", "Puro ve şarap deneyim alanı", "cigar", "giris", "bati", 7.0, None, 222, 262, 4.2, finish="ahsap_zemin", source="sunum s.15 ve s.7 renderı")
-space("alacarte-bar", "A la Carte ve bar", "bar", "giris", sector("bati", 5.0, None, 285, 350), source="sunum s.15 ve s.4 renderı")
+space("alacarte-bar", "A la Carte ve bar", "bar", "giris", sector("bati", 5.0, None, 285, 350), source="sunum s.15 ve s.4 renderı", finish="mermer_sade")
 space("transfer-giris", "Transfer yolcu girişi", "transfer", "giris", sector("bati", 4.5, 10.0, 192, 222), finish="tas_acik")
 space("pasaport-gelis", "Pasaport kontrol (geliş)", "passport", "giris", sector("bati", 9.0, None, 145, 192), finish="tas_acik")
-space("dutyfree-gelis", "Duty Free (geliş)", "dutyfree", "giris", sector("bati", 8.0, None, 112, 145))
+space("dutyfree-gelis", "Duty Free (geliş)", "dutyfree", "giris", sector("bati", 8.0, None, 112, 145), finish="mermer_sade")
 room("dus-wc-bati", "Duş ve WC", "wc", "giris", "bati", 9.5, None, 70, 112, 3.4)
-space("bekleme-bati", "Bekleme alanı", "waiting", "giris", sector("bati", 5.0, None, 12, 70))
+space("bekleme-bati", "Bekleme alanı", "waiting", "giris", sector("bati", 5.0, None, 12, 70), finish="mermer_sade")
 space("merdiven-bati", "Dairesel merdiven", "stair", "giris", sector("bati", 0.0, 4.2, 0, 360, 8), finish="tas_acik", source="sunum s.15 plan sembolü, s.8 renderı")
 # --- dış teraslar ---
 def terrace(id, lid, a0, a1, r0, r1):
@@ -399,6 +399,11 @@ cat("hali-yuvarlak", "Yuvarlak yeşil halı", "zemin", 3.4, 3.4, 0.015, "proc:ro
 cat("koyu-berjer", "Berjer, koyu kumaş", "oturma", 0.82, 0.8, 0.82, "proc:armchair", ["kumas_koyu", "ceviz"], "Gerçek fotoğraf: karşılama")
 cat("yan-sehpa-lamba", "Yan sehpa ve mantar lamba", "masa", 0.6, 0.6, 0.95, "proc:side_table_lamp", ["koyu_tas", "lamba_isik"])
 cat("bagaj-arabasi", "Bagaj arabası, pirinç, bavullu", "ekipman", 1.1, 0.65, 1.95, "proc:bell_cart", ["pirinc", "aluminyum"], "Gerçek fotoğraf: Bell Attendant")
+cat("cam-butik", "Yuvarlak cam butik", "yapi", 9.2, 9.2, 3.4, "proc:boutique", ["cam_cephe", "krem_tas", "pirinc"], "Gerçek fotoğraf: koridor ve butik")
+cat("ortulu-masa", "Beyaz örtülü yuvarlak masa", "masa", 1.1, 1.1, 0.76, "proc:cloth_table", ["beyaz_kumas"], "Gerçek fotoğraf: A la Carte")
+cat("taba-koltuk", "Taba deri koltuk", "oturma", 0.62, 0.62, 0.8, "proc:camel_chair", ["deri_taba"], "Gerçek fotoğraf: A la Carte")
+cat("bordo-tabure", "Bordo kadife bar taburesi", "oturma", 0.45, 0.45, 1.0, "proc:bar_stool_bordo", ["kadife_bordo", "pirinc"], "Gerçek fotoğraf: bar")
+cat("cicek-kaide", "Çiçek kaideleri, sarı çiçek ve sarmaşık", "ekipman", 1.8, 0.8, 2.2, "proc:flower_pedestal", ["ahsap_saksi", "ayna", "koyu_seramik", "cicek_sari"], "Gerçek fotoğraf: giriş")
 cat("sedan-uzun", "Uzun şasi siyah sedan", "arac", 2.0, 5.45, 1.5, "proc:sedan", ["arac_siyah", "krom", "arac_cam"], "GE transfer aracı (logosuz)")
 
 def oitem(catalogId, lid, r, a, rot=None, y=0.0, space=None, floor="giris", **params):
@@ -411,32 +416,45 @@ def oitem(catalogId, lid, r, a, rot=None, y=0.0, space=None, floor="giris", **pa
     if params: it["params"] = params
     I.append(it)
 
-# Karşılama: kavisli kök ceviz banko, arkasında ışıklı yeşil cam duvar, önünde yuvarlak halı
+# Karşılama: girişin solunda, cepheye yaslanan geniş kavisli kök ceviz banko; arkasında ışıklı yeşil cam ve krem taş duvar.
+# Banko içeriye, giriş holüne bakar; giriş kapısı (90°) açık kalır.
 I.append({"id": "karsilama-bankosu-ana", "catalogId": "karsilama-bankosu", "spaceId": "karsilama", "floorId": "giris",
-          "position": [0, 0, 0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 15.6, "depth": 0.8, "start": 96, "end": 120, "finish": "kok_ceviz"}})
-W.append({"id": "isikli-panel-karsilama", "kind": "isikli_panel", "floorId": "giris", "path": [lp("orta", 17.6, 92 + k * 1.5) for k in range(21)],
-          "height": 3.2, "thickness": 0.08, "material": "cam_yesil_isikli", "evidence": "gorsel_yorum", "note": "Gerçek fotoğraf: bankonun arkasındaki ışıklı cam duvar"})
-W.append({"id": "duvar-karsilama-arka", "kind": "ic_duvar", "floorId": "giris", "path": [lp("orta", 17.85, 88 + k * 2) for k in range(18)],
-          "height": 4.4, "thickness": 0.35, "material": "beyaz_tas", "evidence": "gorsel_yorum", "note": "Gerçek fotoğraf: ışıklı camı çevreleyen krem taş duvar"})
-for a in (100, 108, 116):
-    oitem("masa-lambasi", "orta", 15.75, a + 3, y=1.06, space="karsilama")
-oitem("hali-yuvarlak", "orta", 12.6, 108, 0, space="karsilama")
-for a in (98, 116):
-    oitem("koyu-berjer", "orta", 12.2, a + (-6 if a < 108 else 6), space="karsilama")
-oitem("yan-sehpa-lamba", "orta", 12.0, 122, space="karsilama")
-oitem("bagaj-arabasi", "orta", 13.6, 128, space="karsilama")
-oitem("saksi-bitki", "orta", 17.0, 89, space="karsilama")
-oitem("saksi-bitki", "orta", 17.0, 124, space="karsilama")
-for a in (98, 118):
-    oitem("cicek-kase", "orta", 15.6, a, y=1.06, space="karsilama")
-# Check-in: iki kavisli banko
+          "position": [0, 0, 0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 15.8, "depth": 0.85, "start": 44, "end": 80, "finish": "kok_ceviz", "top": "mermer_yesil"}})
+W.append({"id": "isikli-panel-karsilama", "kind": "isikli_panel", "floorId": "giris", "path": [lp("orta", 17.7, 42 + k * 2) for k in range(21)],
+          "height": 3.3, "thickness": 0.08, "material": "cam_yesil_isikli", "evidence": "gorsel_yorum", "note": "Gerçek fotoğraf: bankonun arkasındaki ışıklı cam duvar"})
+W.append({"id": "duvar-karsilama-arka", "kind": "ic_duvar", "floorId": "giris", "path": [lp("orta", 17.95, 38 + k * 2) for k in range(23)],
+          "height": 4.6, "thickness": 0.35, "material": "beyaz_tas", "evidence": "gorsel_yorum", "note": "Gerçek fotoğraf: ışıklı camı çevreleyen krem taş duvar"})
+for a in (50, 62, 74):
+    oitem("masa-lambasi", "orta", 15.95, a, y=1.06, space="karsilama")
+for a in (47, 56, 68, 77):
+    oitem("cicek-kase", "orta", 15.8, a, y=1.06, space="karsilama")
+oitem("hali-yuvarlak", "orta", 12.9, 62, 0, space="karsilama")
+oitem("bagaj-arabasi", "orta", 13.8, 98, space="karsilama")
+# girişte çiçek kaideleri (gerçek fotoğraf: kapının iki yanında)
+for a in (84.5, 95.5):
+    oitem("cicek-kaide", "orta", 17.1, a, space="karsilama")
+for a in (39, 84):
+    oitem("saksi-bitki", "orta", 16.9, a, space="karsilama")
+# girişin sağında oturma köşesi: iki berjer grubu, yan sehpalar, yuvarlak halı
+for a in (106, 124):
+    oitem("hali-yuvarlak", "orta", 14.6, a, 0, space="karsilama")
+    oitem("koyu-berjer", "orta", 15.4, a - 4, space="karsilama")
+    oitem("koyu-berjer", "orta", 15.4, a + 4, space="karsilama")
+    oitem("yan-sehpa-lamba", "orta", 16.3, a, space="karsilama")
+    oitem("orta-sehpa", "orta", 14.2, a, 0, space="karsilama")
+oitem("zeytin-agaci", "orta", 16.8, 115, space="karsilama")
+oitem("zeytin-agaci", "orta", 16.8, 133, space="karsilama")
+# Check-in: iç halkada kavisli banko
 I.append({"id": "checkin-bankosu", "catalogId": "karsilama-bankosu", "spaceId": "check-in", "floorId": "giris",
-          "position": [0, 0, 0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 8.2, "depth": 0.8, "start": 48, "end": 72, "finish": "kok_ceviz"}})
-for a in (50, 70):
-    oitem("koyu-berjer", "orta", 10.4, a, space="check-in")
-oitem("hali-yuvarlak", "orta", 10.2, 60, 0, space="check-in")
+          "position": [0, 0, 0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 8.0, "depth": 0.8, "start": 22, "end": 46, "finish": "kok_ceviz"}})
+for a in (28, 40):
+    oitem("koyu-berjer", "orta", 10.3, a, space="check-in")
+    oitem("masa-lambasi", "orta", 8.15, a, y=1.06, space="check-in")
+# Duty Free (orta): yuvarlak cam butik, krem bant (yazısız), pirinç taban
+I.append({"id": "butik-orta", "catalogId": "cam-butik", "spaceId": "dutyfree-orta", "floorId": "giris",
+          "position": [0, 0, 0], "rotation": 0, "evidence": "gorsel_yorum"})
 # Bekleme ve dolaşım (orta): oturma grupları
-for a in (200, 222, 244):
+for a in (252, 270, 288):
     cx_, cz_ = lp("orta", 12.5, a)
     n["i"] += 1
     I.append({"id": f"orta-sehpa-{n['i']:03d}", "catalogId": "orta-sehpa", "spaceId": "bekleme-orta", "floorId": "giris",
@@ -448,25 +466,30 @@ for a in (200, 222, 244):
         I.append({"id": f"tub-koltuk-{n['i']:03d}", "catalogId": "tub-koltuk", "spaceId": "bekleme-orta", "floorId": "giris",
                   "position": [round(px, 3), 0, round(pz, 3)], "rotation": round(toward(px, pz, cx_, cz_), 1), "evidence": "gorsel_yorum"})
     oitem("orkide", "orta", 12.5, a, 0, y=0.42, space="bekleme-orta")
-for a in (190, 233, 256):
-    oitem("zeytin-agaci", "orta", 16.5, a, space="bekleme-orta")
+for a in (244, 261, 279, 296):
+    oitem("zeytin-agaci", "orta", 16.6, a, space="bekleme-orta")
 # Batı bekleme alanı: berjerler ve sehpalar
 for a in (25, 45, 62):
     oitem("koyu-berjer", "bati", 11.5, a - 4, space="bekleme-bati")
     oitem("koyu-berjer", "bati", 11.5, a + 4, space="bekleme-bati")
     oitem("yan-sehpa-lamba", "bati", 12.4, a, space="bekleme-bati")
-# A la Carte ve bar (batı): kademeli masalar ve tabureler
-for k, a in enumerate((300, 318, 336)):
-    x, z = lp("bati", 11.0, a)
+# A la Carte ve bar (batı): beyaz örtülü yuvarlak masalar, taba deri koltuklar, beyaz mermer üstlü uzun bar
+I.append({"id": "bar-bati", "catalogId": "karsilama-bankosu", "spaceId": "alacarte-bar", "floorId": "giris",
+          "position": [-34.7, 0, -1.0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 6.4, "depth": 0.8, "start": 292, "end": 340, "finish": "ahsap_cita", "top": "mermer_beyaz"}})
+for a in range(296, 340, 6):
+    oitem("bordo-tabure", "bati", 7.3, a, space="alacarte-bar")
+for (r, a) in ((10.0, 298), (10.0, 316), (10.0, 334), (13.6, 290), (13.6, 307), (13.6, 324), (13.6, 341)):
+    x, z = lp("bati", r, a)
     n["i"] += 1
-    I.append({"id": f"kademeli-masa-{n['i']:03d}", "catalogId": "kademeli-masa", "spaceId": "alacarte-bar", "floorId": "giris",
-              "position": [x, 0, z], "rotation": k * 40, "evidence": "gorsel_yorum"})
+    I.append({"id": f"ortulu-masa-{n['i']:03d}", "catalogId": "ortulu-masa", "spaceId": "alacarte-bar", "floorId": "giris",
+              "position": [x, 0, z], "rotation": 0, "evidence": "gorsel_yorum"})
     for s_ in range(4):
-        ang = math.radians(45 + s_ * 90)
-        px, pz = x + 1.22 * math.cos(ang), z + 1.22 * math.sin(ang)
+        ang = math.radians(a + 45 + s_ * 90)
+        px, pz = x + 0.95 * math.cos(ang), z + 0.95 * math.sin(ang)
         n["i"] += 1
-        I.append({"id": f"yuksek-tabure-{n['i']:03d}", "catalogId": "yuksek-tabure", "spaceId": "alacarte-bar", "floorId": "giris",
+        I.append({"id": f"taba-koltuk-{n['i']:03d}", "catalogId": "taba-koltuk", "spaceId": "alacarte-bar", "floorId": "giris",
                   "position": [round(px, 3), 0, round(pz, 3)], "rotation": round(toward(px, pz, x, z), 1), "evidence": "gorsel_yorum"})
+    oitem("masa-lambasi", "bati", r, a, 0, y=0.76, space="alacarte-bar")
 # Araçlar: giriş önünde ve apronda uzun şasi siyah sedan
 for (x, z, rot) in ((-6.0, 27.0, 90), (6.5, 27.0, 90), (-11.0, -73.0, 25), (32.0, -89.0, -35)):
     n["i"] += 1

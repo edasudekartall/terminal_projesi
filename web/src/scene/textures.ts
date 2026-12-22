@@ -89,6 +89,20 @@ export const marbleTexture = () => memo('marble', () => {
   })
 })
 
+/** Sade krem mermer (giriş ve bekleme): çok hafif bulut ve ince damar, büyük levha derzleri. 1 tekrar = 4 m. */
+export const marblePlainTexture = () => memo('marblePlain', () => {
+  const n = makeNoise(13, 16), n2 = makeNoise(31, 64)
+  return pixelTexture(1024, (u, v) => {
+    const t = fbm(n, u * 16, v * 16, 5)
+    const fine = Math.abs(Math.sin((u * 2 - v * 5 + t * 5) * Math.PI))
+    const d = Math.pow(1 - fine, 40) * 0.25
+    const cloud = fbm(n2, u * 64, v * 64, 3)
+    const joint = (Math.min(u % 0.5, 0.5 - (u % 0.5)) < 0.0012 || Math.min(v % 0.5, 0.5 - (v % 0.5)) < 0.0012) ? 0.93 : 1
+    const base = (0.93 + cloud * 0.04 + t * 0.02) * joint
+    return [255 * clamp01(base * 0.95 - d * 0.2), 255 * clamp01(base * 0.9 - d * 0.22), 255 * clamp01(base * 0.81 - d * 0.24)]
+  })
+})
+
 export const marbleRoughness = () => memo('marbleR', () => {
   const n = makeNoise(5, 32)
   return pixelTexture(256, (u, v) => {
@@ -276,19 +290,20 @@ export const screenTexture = () => memo('screen', () => {
 })
 
 /** Çiçek yaprağı (alfa kanallı, beş yapraklı). */
-export const petalTexture = (tone: 'beyaz' | 'pembe') => memo('petal' + tone, () => {
+export const petalTexture = (tone: 'beyaz' | 'pembe' | 'sari') => memo('petal' + tone, () => {
   const [c, g] = canvas(128)
   g.clearRect(0, 0, 128, 128)
-  const base = tone === 'beyaz' ? ['#ffffff', '#efe8f0'] : ['#f6d3d6', '#e7a9b3']
-  for (let k = 0; k < 5; k++) {
-    g.save(); g.translate(64, 64); g.rotate((k / 5) * Math.PI * 2)
+  const base = tone === 'beyaz' ? ['#ffffff', '#efe8f0'] : tone === 'sari' ? ['#ffe14a', '#e8a612'] : ['#f6d3d6', '#e7a9b3']
+  const petals = tone === 'sari' ? 14 : 5
+  for (let k = 0; k < petals; k++) {
+    g.save(); g.translate(64, 64); g.rotate((k / petals) * Math.PI * 2)
     const grad = g.createLinearGradient(0, 0, 0, -58)
     grad.addColorStop(0, base[1]); grad.addColorStop(1, base[0])
     g.fillStyle = grad
-    g.beginPath(); g.ellipse(0, -30, 20, 30, 0, 0, Math.PI * 2); g.fill()
+    g.beginPath(); g.ellipse(0, -30, tone === 'sari' ? 9 : 20, 30, 0, 0, Math.PI * 2); g.fill()
     g.restore()
   }
-  g.fillStyle = tone === 'beyaz' ? '#d9b44a' : '#c0485f'
+  g.fillStyle = tone === 'beyaz' ? '#d9b44a' : tone === 'sari' ? '#c98a0a' : '#c0485f'
   g.beginPath(); g.arc(64, 64, 8, 0, Math.PI * 2); g.fill()
   const t = toTexture(c)
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping
