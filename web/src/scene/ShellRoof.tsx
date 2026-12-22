@@ -6,7 +6,8 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { LOBES, type Lobe } from '../shell/building'
 import { FUNNELS, FUNNEL_R0, SHELL_THICKNESS, baseHeight, insideBuilding, owner, rimRadius, shellHeight } from '../shell/roof'
-import { woodCeilingTexture } from './textures'
+import { woodCeilingTexture, woodSlatTexture } from './textures'
+import { materials as extMats } from '../exterior/materials'
 import { useApp } from '../store'
 
 const PANEL = 1.7
@@ -21,12 +22,12 @@ const roofMats = (() => {
     wood.needsUpdate = true
     const clip = [cutPlane]
     return {
-      copper: new THREE.MeshStandardMaterial({ color: '#b56a3c', roughness: 0.45, metalness: 0.55, clippingPlanes: clip, clipShadows: true, side: THREE.DoubleSide }),
+      copper: (() => { const k = extMats().copper.clone(); k.clippingPlanes = clip; k.clipShadows = true; return k })(),
       wood: new THREE.MeshStandardMaterial({ map: wood, roughness: 0.62, clippingPlanes: clip, side: THREE.DoubleSide }),
-      soffit: new THREE.MeshStandardMaterial({ color: '#c47e52', roughness: 0.5, metalness: 0.4, clippingPlanes: clip, side: THREE.DoubleSide }),
-      edge: new THREE.MeshStandardMaterial({ color: '#cf8a5c', roughness: 0.4, metalness: 0.5, clippingPlanes: clip, side: THREE.DoubleSide }),
-      funnelCopper: new THREE.MeshStandardMaterial({ color: '#b56a3c', roughness: 0.45, metalness: 0.55, side: THREE.DoubleSide, clippingPlanes: clip }),
-      funnelWood: new THREE.MeshStandardMaterial({ map: wood, roughness: 0.62, side: THREE.BackSide }),
+      soffit: (() => { const k = extMats().copperSoffit.clone(); k.clippingPlanes = clip; k.side = THREE.DoubleSide; return k })(),
+      edge: (() => { const k = extMats().copperEdge.clone(); k.clippingPlanes = clip; return k })(),
+      funnelCopper: (() => { const k = extMats().copper.clone(); k.clippingPlanes = clip; k.side = THREE.FrontSide; return k })(),
+      funnelWood: (() => { const t = woodSlatTexture().clone(); t.repeat.set(0.7, 0.35); t.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.55, side: THREE.BackSide }) })(),
     }
   }
   return () => (m ??= make())
@@ -89,7 +90,7 @@ function Funnel({ x, z }: { x: number; z: number }) {
     const B = baseHeight(x, z)
     const pts: THREE.Vector2[] = [new THREE.Vector2(0, 0), new THREE.Vector2(FUNNEL_R0 + 0.12, 0)]
     for (let i = 0; i <= 40; i++) {
-      const y = (i / 40) * 0.97 * B
+      const y = (i / 40) * 0.62 * B
       pts.push(new THREE.Vector2(FUNNEL_R0 / Math.pow(1 - y / B, 1 / 1.25), Math.max(y, 0.04)))
     }
     const g = new THREE.LatheGeometry(pts, 72)
@@ -100,6 +101,7 @@ function Funnel({ x, z }: { x: number; z: number }) {
   return (
     <group position={[x, 0, z]}>
       <mesh geometry={geo} material={m.funnelCopper} castShadow receiveShadow />
+      <mesh geometry={geo} material={m.funnelWood} receiveShadow />
     </group>
   )
 }

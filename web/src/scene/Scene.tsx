@@ -1,4 +1,4 @@
-import { Environment, Grid, Lightformer, OrbitControls } from '@react-three/drei'
+import { Environment, Grid, Lightformer, OrbitControls, Sky } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
@@ -28,17 +28,48 @@ const SHADOW_SIZE = { dusuk: 1024, orta: 2048, yuksek: 4096 } as const
 function SceneBackground() {
   const light = useApp((s) => s.light)
   const mode = useApp((s) => s.mode)
-  const { scene } = useThree()
+  const { scene, camera } = useThree()
   useEffect(() => {
     const p = PRESETS[light]
     scene.background = new THREE.Color(mode === 'dis' ? '#9cc3e6' : p.bg)
     scene.fog = mode === 'dis' ? new THREE.Fog('#bcd3e6', 320, 1300) : new THREE.Fog(p.fog, 140, 420)
     applyEmissive(light)
-  }, [light, scene, mode])
+    const g = mats().cam_cephe
+    if (mode === 'dis') { g.color.set('#22383b'); g.opacity = 0.8; g.envMapIntensity = 1.8 }
+    else { g.color.set('#bcd3d4'); g.opacity = 0.22; g.envMapIntensity = 1.6 }
+    const cam = camera as THREE.PerspectiveCamera
+    cam.fov = mode === 'dis' ? 38 : 28; cam.updateProjectionMatrix()
+  }, [light, scene, mode, camera])
   return null
 }
 
+const SUN: [number, number, number] = [130, 120, 95]
+
+function ExteriorLights() {
+  const quality = useApp((s) => s.quality)
+  const size = SHADOW_SIZE[quality]
+  return (
+    <>
+      <hemisphereLight args={['#dbe9f7', '#7d7a62', 0.6]} />
+      <directionalLight key={size} position={SUN} intensity={3.0} color="#fff4e4" castShadow shadow-mapSize={[size, size]}
+        shadow-camera-left={-110} shadow-camera-right={110} shadow-camera-top={110} shadow-camera-bottom={-80}
+        shadow-camera-far={500} shadow-bias={-0.0003} shadow-normalBias={0.04} />
+      <Environment resolution={256} background={false} frames={1}>
+        <Sky distance={4500} sunPosition={SUN} turbidity={1.6} rayleigh={2.2} mieCoefficient={0.002} />
+        <Lightformer form="rect" intensity={1.2} position={[0, -6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[400, 400, 1]} color="#8a9a6a" />
+        <Lightformer form="rect" intensity={2.0} position={[0, 40, 120]} scale={[200, 40, 1]} color="#fff6ea" />
+      </Environment>
+    </>
+  )
+}
+
 function Lights() {
+  const mode = useApp((s) => s.mode)
+  if (mode === 'dis') return <ExteriorLights />
+  return <InteriorLights />
+}
+
+function InteriorLights() {
   const light = useApp((s) => s.light)
   const quality = useApp((s) => s.quality)
   const p = PRESETS[light]
@@ -70,6 +101,12 @@ function Lights() {
 }
 
 function Env() {
+  const mode = useApp((s) => s.mode)
+  if (mode === 'dis') return null
+  return <InteriorEnv />
+}
+
+function InteriorEnv() {
   const light = useApp((s) => s.light)
   const p = PRESETS[light]
   const warm = light === 'gunbatimi'
@@ -150,7 +187,7 @@ export function Scene() {
       shadows="soft"
       dpr={[1, 1.75]}
       gl={{ antialias: false, toneMapping: THREE.NoToneMapping, powerPreference: 'high-performance' }}
-      camera={{ fov: 28, near: 0.5, far: 3000, position: [-30, 120, 150] }}
+      camera={{ fov: 38, near: 0.3, far: 3000, position: [0, 4.2, 112] }}
       onPointerMissed={() => select(null)}
     >
       <SceneBackground />
@@ -162,7 +199,7 @@ export function Scene() {
       <Architecture />
       <ShellRoof />
       <Furniture />
-      <OrbitControls makeDefault target={[0, 0, 0]} enableDamping dampingFactor={0.08}
+      <OrbitControls makeDefault target={[0, 7.5, 16]} enableDamping dampingFactor={0.08}
         minDistance={8} maxDistance={600} maxPolarAngle={1.38} />
       <CameraBridge />
       <Effects />

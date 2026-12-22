@@ -32,9 +32,9 @@ interface AppState {
 }
 
 export const useApp = create<AppState>((set) => ({
-  mode: 'maket',
-  setMode: (mode) => set((st) => ({ mode, roof: mode === 'dis' ? 'tam' : 'kesit', camGoal: { p: mode === 'dis' ? [0, 3.4, 104] : [-30, 120, 150], t: mode === 'dis' ? [0, 7, 16] : [0, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),
-  roof: 'kesit',
+  mode: 'dis',
+  setMode: (mode) => set((st) => ({ mode, roof: mode === 'dis' ? 'tam' : 'kesit', camGoal: { p: mode === 'dis' ? [0, 4.2, 112] : [-30, 120, 150], t: mode === 'dis' ? [0, 7.5, 16] : [0, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),
+  roof: 'tam',
   setRoof: (roof) => set({ roof }),
   camGoal: null,
   goTo: (p, t) => set((st) => ({ camGoal: { p, t, n: (st.camGoal?.n ?? 0) + 1 } })),
