@@ -16,6 +16,7 @@ const [CX, CZ] = eastLobe.center
 const LOW = 1.05 // alçaltılmış duvar yüksekliği (m)
 
 function wallFacesCamera(mid: P2, cam: THREE.Vector3) {
+  if (useApp.getState().mode === 'dis') return false
   const l = nearestLobe(mid[0], mid[1])
   const nx = mid[0] - l.center[0], nz = mid[1] - l.center[1], nl = Math.hypot(nx, nz) || 1
   const vx = cam.x - mid[0], vz = cam.z - mid[1], vl = Math.hypot(vx, vz) || 1

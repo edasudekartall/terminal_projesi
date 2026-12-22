@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import { LOBES, type Lobe } from '../shell/building'
 import { FUNNELS, FUNNEL_R0, SHELL_THICKNESS, baseHeight, insideBuilding, owner, rimRadius, shellHeight } from '../shell/roof'
 import { woodCeilingTexture } from './textures'
+import { useApp } from '../store'
 
 const PANEL = 1.7
 export const cutPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0)
@@ -110,6 +111,7 @@ function CutUpdater() {
   useFrame(({ camera }) => {
     const t = (controls as unknown as { target?: THREE.Vector3 } | null)?.target
     const cx = t ? t.x : 0, cz = t ? t.z : 0
+    if (useApp.getState().roof === 'tam') { cutPlane.set(new THREE.Vector3(0, 1, 0), 1000); return }
     const dx = cx - camera.position.x, dz = cz - camera.position.z
     const l = Math.hypot(dx, dz) || 1
     const n = new THREE.Vector3(dx / l, 0, dz / l)
@@ -132,6 +134,8 @@ function LobeRoof({ lobe, index }: { lobe: Lobe; index: number }) {
 }
 
 export function ShellRoof() {
+  const roof = useApp((s) => s.roof)
+  if (roof === 'gizli') return <CutUpdater />
   return (
     <group>
       <CutUpdater />

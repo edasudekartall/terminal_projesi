@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { catalogById, evidenceCounts, fmtDate, fmtNum, itemById, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
 import { EVIDENCE_TR } from '../data/types'
-import type { FloorId, LightPreset, Quality, View } from '../store'
+import type { FloorId, LightPreset, Mode, Quality, RoofMode, View } from '../store'
 import { useApp } from '../store'
 
 const panel = 'rounded-xl border border-white/10 bg-[#16130f]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
@@ -20,7 +20,7 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
 }
 
 export function TopBar() {
-  const { light, setLight, quality, setQuality, view, setView, floor, setFloor, goTo } = useApp()
+  const { light, setLight, quality, setQuality, view, setView, floor, setFloor, goTo, roof, setRoof, mode, setMode } = useApp()
   return (
     <div className={`pointer-events-auto flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${panel}`}>
       <div className="flex flex-wrap items-center gap-3">
@@ -28,14 +28,13 @@ export function TopBar() {
           <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v4 · 3. aşama</div>
           <div className="text-[15px] font-semibold text-white">Terminal</div>
         </div>
-        <Seg value={'maket' as string} onChange={() => {}} options={[
+        <Seg<Mode> value={mode} onChange={(m) => { setMode(m); setView('3b') }} options={[
           { id: 'maket', label: 'Maket' },
-          { id: 'duzenle', label: 'Düzenle', disabled: true, hint: '4. aşamada' },
-          { id: 'sim', label: 'Simülasyon', disabled: true, hint: '5. aşamada' },
+          { id: 'dis', label: 'Dış görünüm' },
         ]} />
-        <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />
-        <Seg<FloorId> value={floor} onChange={setFloor} options={[{ id: 'giris', label: 'Giriş katı' }, { id: 'asma', label: 'Asma kat' }]} />
-        {view === '3b' && (
+        {mode === 'maket' && <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />}
+        {mode === 'maket' && <Seg<FloorId> value={floor} onChange={setFloor} options={[{ id: 'giris', label: 'Giriş katı' }, { id: 'asma', label: 'Asma kat' }]} />}
+        {view === '3b' && mode === 'maket' && (
           <Seg value={'' as string} onChange={(v) => {
             if (v === 'tum') goTo([-30, 120, 150], [0, 0, 0])
             if (v === 'bati') goTo([-62, 40, 42], [-34.7, 2, -1])
@@ -43,13 +42,16 @@ export function TopBar() {
             if (v === 'lounge') goTo([46, 9, 15], [34, 1.5, -1])
           }} options={[{ id: 'tum', label: 'Tümü' }, { id: 'bati', label: 'Batı' }, { id: 'orta', label: 'Orta' }, { id: 'lounge', label: 'Lounge' }]} />
         )}
+        {view === '3b' && (
+          <Seg<RoofMode> value={roof} onChange={setRoof} options={[{ id: 'kesit', label: 'Kesit' }, { id: 'gizli', label: 'Çatısız' }, { id: 'tam', label: 'Çatılı' }]} />
+        )}
       </div>
       <div className="flex items-center gap-3">
         <Seg<LightPreset> value={light} onChange={setLight} options={[
           { id: 'gunduz', label: 'Gündüz' }, { id: 'gunbatimi', label: 'Gün batımı' }, { id: 'gece', label: 'Gece' },
         ]} />
         <Seg<Quality> value={quality} onChange={setQuality} options={[
-          { id: 'dusuk', label: 'Düşük' }, { id: 'orta', label: 'Orta' }, { id: 'yuksek', label: 'Yüksek' },
+          { id: 'dusuk', label: 'Düşük' }, { id: 'orta', label: 'Orta' }, { id: 'yuksek', label: 'Yük.' },
         ]} />
       </div>
     </div>

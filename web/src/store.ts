@@ -4,9 +4,15 @@ export type LightPreset = 'gunduz' | 'gunbatimi' | 'gece'
 export type Quality = 'dusuk' | 'orta' | 'yuksek'
 
 export type View = '3b' | '2b'
+export type RoofMode = 'kesit' | 'gizli' | 'tam'
+export type Mode = 'maket' | 'dis'
 export type FloorId = 'giris' | 'asma'
 
 interface AppState {
+  mode: Mode
+  setMode: (m: Mode) => void
+  roof: RoofMode
+  setRoof: (r: RoofMode) => void
   camGoal: { p: [number, number, number]; t: [number, number, number]; n: number } | null
   goTo: (p: [number, number, number], t: [number, number, number]) => void
   view: View
@@ -26,6 +32,10 @@ interface AppState {
 }
 
 export const useApp = create<AppState>((set) => ({
+  mode: 'maket',
+  setMode: (mode) => set((st) => ({ mode, roof: mode === 'dis' ? 'tam' : 'kesit', camGoal: { p: mode === 'dis' ? [0, 3.4, 104] : [-30, 120, 150], t: mode === 'dis' ? [0, 7, 16] : [0, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),
+  roof: 'kesit',
+  setRoof: (roof) => set({ roof }),
   camGoal: null,
   goTo: (p, t) => set((st) => ({ camGoal: { p, t, n: (st.camGoal?.n ?? 0) + 1 } })),
   view: '3b',

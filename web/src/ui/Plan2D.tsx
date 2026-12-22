@@ -31,7 +31,7 @@ export function Plan2D() {
   const selected = useApp((s) => s.selected)
   const selectSpace = useApp((s) => s.selectSpace)
   const select = useApp((s) => s.select)
-  const [vb, setVb] = useState({ x: -58, y: -30, w: 116, h: 62 })
+  const [vb, setVb] = useState({ x: -78, y: -34, w: 156, h: 70 })
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null)
   const svg = useRef<SVGSVGElement>(null)
 
@@ -70,7 +70,10 @@ export function Plan2D() {
         </defs>
         <rect x={-200} y={-200} width={400} height={400} fill="url(#g5)" />
         {/* lob zeminleri */}
-        {terminal.envelope!.lobes.map((l) => <circle key={l.id} cx={l.center[0]} cy={l.center[1]} r={l.radius + 0.3} fill="#d8cfc0" />)}
+        {terminal.envelope!.lobes.map((l) => floor === 'giris'
+          ? <circle key={l.id} cx={l.center[0]} cy={l.center[1]} r={l.radius + 0.3} fill="#d8cfc0" />
+          : <circle key={l.id} cx={l.center[0]} cy={l.center[1]} r={l.radius + 0.3} fill="#22382c" stroke="#7c9a86" strokeWidth={0.12} strokeDasharray="0.8 0.5" />)}
+        {floor === 'asma' && <text x={0} y={0.4} fontSize={1.2} textAnchor="middle" fill="#9fbaa7" style={{ pointerEvents: 'none' }}>Galeri boşluğu (aşağısı giriş katı)</text>}
         {slabs.map((sl) => (
           <path key={sl.id} d={(() => {
             const pts: P2[] = []

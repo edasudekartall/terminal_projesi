@@ -10,6 +10,7 @@ import type { LightPreset } from '../store'
 import { Architecture } from './Architecture'
 import { Furniture } from './Furniture'
 import { ShellRoof } from './ShellRoof'
+import { Site } from '../exterior/Site'
 import { applyEmissive, mats } from './materials'
 
 
@@ -26,13 +27,14 @@ const SHADOW_SIZE = { dusuk: 1024, orta: 2048, yuksek: 4096 } as const
 
 function SceneBackground() {
   const light = useApp((s) => s.light)
+  const mode = useApp((s) => s.mode)
   const { scene } = useThree()
   useEffect(() => {
     const p = PRESETS[light]
-    scene.background = new THREE.Color(p.bg)
-    scene.fog = new THREE.Fog(p.fog, 140, 420)
+    scene.background = new THREE.Color(mode === 'dis' ? '#9cc3e6' : p.bg)
+    scene.fog = mode === 'dis' ? new THREE.Fog('#bcd3e6', 320, 1300) : new THREE.Fog(p.fog, 140, 420)
     applyEmissive(light)
-  }, [light, scene])
+  }, [light, scene, mode])
   return null
 }
 
@@ -82,8 +84,20 @@ function Env() {
   )
 }
 
+function SkyDome() {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color('#2f78c8') }, mid: { value: new THREE.Color('#6aa6dc') }, hor: { value: new THREE.Color('#cfe2ef') } },
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(vP.y,0.0,1.0); vec3 c = mix(hor, mid, smoothstep(0.0,0.12,h)); c = mix(c, top, smoothstep(0.12,0.6,h)); gl_FragColor = vec4(c,1.0); }',
+  }), [])
+  return <mesh material={mat} renderOrder={-1}><sphereGeometry args={[1400, 32, 16]} /></mesh>
+}
+
 function Ground() {
   const m = mats()
+  const mode = useApp((s) => s.mode)
+  if (mode === 'dis') return (<><SkyDome /><Site /></>)
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.36, 0]} material={m.zemin_yesil} receiveShadow>
@@ -136,7 +150,7 @@ export function Scene() {
       shadows="soft"
       dpr={[1, 1.75]}
       gl={{ antialias: false, toneMapping: THREE.NoToneMapping, powerPreference: 'high-performance' }}
-      camera={{ fov: 28, near: 0.5, far: 1600, position: [-30, 120, 150] }}
+      camera={{ fov: 28, near: 0.5, far: 3000, position: [-30, 120, 150] }}
       onPointerMissed={() => select(null)}
     >
       <SceneBackground />
@@ -149,7 +163,7 @@ export function Scene() {
       <ShellRoof />
       <Furniture />
       <OrbitControls makeDefault target={[0, 0, 0]} enableDamping dampingFactor={0.08}
-        minDistance={8} maxDistance={320} maxPolarAngle={1.38} />
+        minDistance={8} maxDistance={600} maxPolarAngle={1.38} />
       <CameraBridge />
       <Effects />
     </Canvas>
