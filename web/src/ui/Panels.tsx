@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { catalogById, evidenceCounts, fmtDate, fmtNum, itemById, lounge, terminal } from '../data/terminal'
+import { catalogById, evidenceCounts, fmtDate, fmtNum, itemById, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
 import { EVIDENCE_TR } from '../data/types'
-import type { LightPreset, Quality } from '../store'
+import type { FloorId, LightPreset, Quality, View } from '../store'
 import { useApp } from '../store'
 
 const panel = 'rounded-xl border border-white/10 bg-[#16130f]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
@@ -20,23 +20,29 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
 }
 
 export function TopBar() {
-  const { light, setLight, quality, setQuality } = useApp()
+  const { light, setLight, quality, setQuality, view, setView, floor, setFloor, goTo } = useApp()
   return (
     <div className={`pointer-events-auto flex flex-wrap items-center justify-between gap-3 px-3 py-2 ${panel}`}>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="pl-1 pr-2">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v3 · 2. aşama</div>
-          <div className="text-[15px] font-semibold text-white">JETEX İGA · Lounge</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v4 · 3. aşama</div>
+          <div className="text-[15px] font-semibold text-white">Terminal</div>
         </div>
         <Seg value={'maket' as string} onChange={() => {}} options={[
           { id: 'maket', label: 'Maket' },
-          { id: 'dis', label: 'Dış görünüm', disabled: true, hint: '3. aşamada' },
           { id: 'duzenle', label: 'Düzenle', disabled: true, hint: '4. aşamada' },
           { id: 'sim', label: 'Simülasyon', disabled: true, hint: '5. aşamada' },
         ]} />
-        <Seg value={'3b' as string} onChange={() => {}} options={[
-          { id: '3b', label: '3B' }, { id: '2b', label: '2B plan', disabled: true, hint: '3. aşamada' },
-        ]} />
+        <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />
+        <Seg<FloorId> value={floor} onChange={setFloor} options={[{ id: 'giris', label: 'Giriş katı' }, { id: 'asma', label: 'Asma kat' }]} />
+        {view === '3b' && (
+          <Seg value={'' as string} onChange={(v) => {
+            if (v === 'tum') goTo([-30, 120, 150], [0, 0, 0])
+            if (v === 'bati') goTo([-62, 40, 42], [-34.7, 2, -1])
+            if (v === 'orta') goTo([-14, 44, 62], [0, 2, 0])
+            if (v === 'lounge') goTo([46, 9, 15], [34, 1.5, -1])
+          }} options={[{ id: 'tum', label: 'Tümü' }, { id: 'bati', label: 'Batı' }, { id: 'orta', label: 'Orta' }, { id: 'lounge', label: 'Lounge' }]} />
+        )}
       </div>
       <div className="flex items-center gap-3">
         <Seg<LightPreset> value={light} onChange={setLight} options={[
@@ -84,8 +90,25 @@ function Row({ k, v }: { k: string; v: string }) {
 
 export function Details() {
   const selected = useApp((s) => s.selected)
+  const selectedSpace = useApp((s) => s.selectedSpace)
   const it = selected ? itemById.get(selected) : null
   const c = it ? catalogById.get(it.catalogId)! : null
+  const sp = selectedSpace ? spaceById.get(selectedSpace) : null
+  if (sp) return (
+    <div className={`pointer-events-auto w-[270px] p-4 ${panel}`}>
+      <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">Seçili alan</div>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+        <Row k="Ad" v={sp.name} />
+        <Row k="Tür" v={SPACE_TYPE_TR[sp.type] ?? sp.type} />
+        <Row k="Kat" v={sp.floorId === 'asma' ? 'Asma kat' : 'Giriş katı'} />
+        <Row k="Alan" v={`${fmtNum(polygonArea(sp.polygon), 0)} m²`} />
+        <Row k="Kanıt" v={EVIDENCE_TR[sp.evidence]} />
+        {sp.source && <Row k="Kaynak" v={sp.source} />}
+      </dl>
+      {sp.note && <p className="mt-3 text-[12px] leading-snug text-white/55">{sp.note}</p>}
+      <p className="mt-3 text-[12px] leading-snug text-white/45">Sınırlar plan çiziminden oranla okundu; kesin ölçü değildir.</p>
+    </div>
+  )
   return (
     <div className={`pointer-events-auto w-[270px] p-4 ${panel}`}>
       <div className="mb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">{it ? 'Seçili öğe' : 'Salon'}</div>
@@ -119,10 +142,12 @@ export function Summary() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t) }, [])
   const ev = useMemo(evidenceCounts, [])
+  const floor = useApp((s) => s.floor)
+  const fl = terminal.spaces.filter((s) => s.floorId === floor && s.type !== 'terrace')
   const cells = [
-    ['Kat', 'Giriş katı'],
-    ['Salon', `${lounge.name} · ${fmtNum(lounge.area ?? 0, 0)} m²`],
-    ['Eşya', String(terminal.items.length)],
+    ['Kat', floor === 'asma' ? 'Asma kat' : 'Giriş katı'],
+    ['Alan sayısı / toplam', `${fl.length} · ${fmtNum(fl.reduce((a, s) => a + polygonArea(s.polygon), 0), 0)} m²`],
+    ['Eşya (lounge)', String(terminal.items.length)],
     ['Varsayım / görsel yorum', `${ev.varsayim} / ${ev.gorsel_yorum}`],
     ['Veri güncelleme', '22.12.2026'],
     ['Şu an', fmtDate(now)],

@@ -24,7 +24,7 @@ export function Sidebar() {
     <nav className={`${panel} w-[232px] p-3`}>
       <div className="px-2 pb-3">
         <div className="text-[10px] uppercase tracking-[0.22em] text-[#d29a6c]">Dijital ikiz · prototip</div>
-        <div className="mt-1 text-[15px] font-semibold tracking-wide text-stone-100">JETEX İGA Terminali</div>
+        <div className="mt-1 text-[15px] font-semibold tracking-wide text-stone-100">Terminal</div>
         <div className="text-[11px] text-stone-500">İstanbul Havalimanı · Genel havacılık</div>
       </div>
       <ul className="space-y-0.5">

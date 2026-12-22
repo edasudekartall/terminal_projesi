@@ -1,6 +1,6 @@
 # Varsayımlar ve görsel yorumlar
 
-Belgede yazmayan her ölçü burada listelenir. Gerçek bilgi geldiğinde `data/jetex-iga.terminal.json` içindeki ilgili kayıt güncellenir ve `evidence` alanı değişir.
+Belgede yazmayan her ölçü burada listelenir. Gerçek bilgi geldiğinde `data/terminal.json` içindeki ilgili kayıt güncellenir ve `evidence` alanı değişir.
 
 | Konu | Kullanılan değer | Durum | Not |
 |---|---|---|---|

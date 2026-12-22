@@ -88,7 +88,7 @@ function Funnel({ x, z }: { x: number; z: number }) {
     const B = baseHeight(x, z)
     const pts: THREE.Vector2[] = [new THREE.Vector2(0, 0), new THREE.Vector2(FUNNEL_R0 + 0.12, 0)]
     for (let i = 0; i <= 40; i++) {
-      const y = (i / 40) * 0.8 * B
+      const y = (i / 40) * 0.97 * B
       pts.push(new THREE.Vector2(FUNNEL_R0 / Math.pow(1 - y / B, 1 / 1.25), Math.max(y, 0.04)))
     }
     const g = new THREE.LatheGeometry(pts, 72)
@@ -104,10 +104,12 @@ function Funnel({ x, z }: { x: number; z: number }) {
 }
 
 /** Kesit düzlemi: kameraya bakan yarıyı gizler, uzak yarı (ahşap tavan) arka plan olur. */
-function CutUpdater({ cx, cz }: { cx: number; cz: number }) {
-  const { gl } = useThree()
+function CutUpdater() {
+  const { gl, controls } = useThree()
   useEffect(() => { gl.localClippingEnabled = true }, [gl])
   useFrame(({ camera }) => {
+    const t = (controls as unknown as { target?: THREE.Vector3 } | null)?.target
+    const cx = t ? t.x : 0, cz = t ? t.z : 0
     const dx = cx - camera.position.x, dz = cz - camera.position.z
     const l = Math.hypot(dx, dz) || 1
     const n = new THREE.Vector3(dx / l, 0, dz / l)
@@ -117,19 +119,24 @@ function CutUpdater({ cx, cz }: { cx: number; cz: number }) {
   return null
 }
 
-export function ShellRoof() {
-  const lobe = LOBES.find((l) => l.id === 'east')!
-  const index = LOBES.indexOf(lobe)
+function LobeRoof({ lobe, index }: { lobe: Lobe; index: number }) {
   const g = useMemo(() => roofGeometries(lobe, index), [lobe, index])
   const m = roofMats()
-  const funnels = FUNNELS.filter(([fx, fz]) => Math.hypot(fx - lobe.x, fz - lobe.z) < lobe.r * 1.3)
   return (
     <group>
-      <CutUpdater cx={lobe.x} cz={lobe.z} />
       <mesh geometry={g.topGeo} material={m.copper} castShadow />
       <mesh geometry={g.botGeo} material={[m.wood, m.soffit]} receiveShadow />
       <mesh geometry={g.rimGeo} material={m.edge} />
-      {funnels.map(([x, z], i) => <Funnel key={i} x={x} z={z} />)}
+    </group>
+  )
+}
+
+export function ShellRoof() {
+  return (
+    <group>
+      <CutUpdater />
+      {LOBES.map((l, i) => <LobeRoof key={l.id} lobe={l} index={i} />)}
+      {FUNNELS.map(([x, z], i) => <Funnel key={i} x={x} z={z} />)}
     </group>
   )
 }

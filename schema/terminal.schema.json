@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "terminal.schema.json",
-  "title": "JETEX İGA terminal verisi",
+  "title": "Terminal verisi",
   "description": "Tek veri kaynağı. Tüm ölçüler metre. x doğu, z güney, y yukarı.",
   "type": "object",
   "required": ["schemaVersion", "meta", "floors", "spaces", "walls", "catalog", "items"],

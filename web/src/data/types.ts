@@ -11,7 +11,7 @@ export interface Space {
 export type WallKind = 'cam_cephe' | 'ic_duvar' | 'korkuluk' | 'isikli_panel'
 export interface Wall {
   id: string; kind: WallKind; floorId: string; path: P2[]; height: number; thickness: number
-  material?: string; topBand?: string; upper?: { from: number; material: string }; evidence?: Evidence; note?: string
+  material?: string; topBand?: string; upper?: { from: number; material: string }; baseY?: number; evidence?: Evidence; note?: string
 }
 export interface Opening { id: string; wallId: string; at: P2; width: number; height: number; kind: string; evidence?: Evidence }
 export interface CatalogEntry {

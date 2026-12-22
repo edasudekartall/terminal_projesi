@@ -4,7 +4,7 @@ import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/pos
 import { ToneMappingMode } from 'postprocessing'
 import { Suspense, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
-import { eastLobe, terminal } from '../data/terminal'
+import { terminal } from '../data/terminal'
 import { useApp } from '../store'
 import type { LightPreset } from '../store'
 import { Architecture } from './Architecture'
@@ -12,7 +12,6 @@ import { Furniture } from './Furniture'
 import { ShellRoof } from './ShellRoof'
 import { applyEmissive, mats } from './materials'
 
-const [CX, CZ] = eastLobe.center
 
 const PRESETS: Record<LightPreset, {
   sun: [number, number, number]; sunColor: string; sunI: number; hemiSky: string; hemiGround: string; hemiI: number
@@ -41,7 +40,7 @@ function Lights() {
   const light = useApp((s) => s.light)
   const quality = useApp((s) => s.quality)
   const p = PRESETS[light]
-  const sunTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(CX, 0, CZ); return o }, [])
+  const sunTarget = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0, 0); return o }, [])
   const chandeliers = terminal.items.filter((i) => i.catalogId === 'dalga-avize')
   const seating = terminal.items.filter((i) => i.catalogId === 'orta-sehpa' || i.catalogId === 'trompet-masa')
   const size = SHADOW_SIZE[quality]
@@ -50,11 +49,11 @@ function Lights() {
       <primitive object={sunTarget} />
       <directionalLight
         key={size}
-        position={[CX + p.sun[0], p.sun[1], CZ + p.sun[2]]} target={sunTarget}
+        position={[p.sun[0] * 1.6, p.sun[1] * 1.6, p.sun[2] * 1.6]} target={sunTarget}
         color={p.sunColor} intensity={p.sunI} castShadow
         shadow-mapSize={[size, size]} shadow-bias={-0.0004} shadow-normalBias={0.03}
-        shadow-camera-left={-24} shadow-camera-right={24} shadow-camera-top={24} shadow-camera-bottom={-24}
-        shadow-camera-near={1} shadow-camera-far={160} shadow-radius={4}
+        shadow-camera-left={-70} shadow-camera-right={70} shadow-camera-top={40} shadow-camera-bottom={-40}
+        shadow-camera-near={1} shadow-camera-far={300} shadow-radius={4}
       />
       <hemisphereLight args={[p.hemiSky, p.hemiGround, p.hemiI]} />
       {p.ambientLights && chandeliers.map((c) => (
@@ -87,12 +86,12 @@ function Ground() {
   const m = mats()
   return (
     <group>
-      <mesh rotation-x={-Math.PI / 2} position={[CX, -0.36, CZ]} material={m.zemin_yesil} receiveShadow>
+      <mesh rotation-x={-Math.PI / 2} position={[0, -0.36, 0]} material={m.zemin_yesil} receiveShadow>
         <planeGeometry args={[900, 900]} />
       </mesh>
-      <Grid position={[CX, -0.35, CZ]} args={[400, 400]} cellSize={1} sectionSize={5}
+      <Grid position={[0, -0.35, 0]} args={[400, 400]} cellSize={1} sectionSize={5}
         cellColor="#3f6b52" sectionColor="#6a9a7d" cellThickness={0.6} sectionThickness={1.1}
-        fadeDistance={150} fadeStrength={1.4} infiniteGrid={false} followCamera={false} />
+        fadeDistance={260} fadeStrength={1.4} infiniteGrid={false} followCamera={false} />
     </group>
   )
 }
@@ -100,6 +99,13 @@ function Ground() {
 /** Test ve ekran görüntüsü için kamera köprüsü. */
 function CameraBridge() {
   const { camera, controls } = useThree()
+  const goal = useApp((s) => s.camGoal)
+  useEffect(() => {
+    if (!goal) return
+    camera.position.set(...goal.p)
+    const c = controls as unknown as { target: THREE.Vector3; update: () => void } | null
+    if (c) { c.target.set(...goal.t); c.update() }
+  }, [goal, camera, controls])
   useEffect(() => {
     ;(window as unknown as { __view: (p: number[], t: number[]) => void }).__view = (p, t) => {
       camera.position.set(p[0], p[1], p[2])
@@ -130,7 +136,7 @@ export function Scene() {
       shadows="soft"
       dpr={[1, 1.75]}
       gl={{ antialias: false, toneMapping: THREE.NoToneMapping, powerPreference: 'high-performance' }}
-      camera={{ fov: 28, near: 0.5, far: 1200, position: [CX - 40, 44, CZ + 46] }}
+      camera={{ fov: 28, near: 0.5, far: 1600, position: [-30, 120, 150] }}
       onPointerMissed={() => select(null)}
     >
       <SceneBackground />
@@ -142,8 +148,8 @@ export function Scene() {
       <Architecture />
       <ShellRoof />
       <Furniture />
-      <OrbitControls makeDefault target={[CX, 0.6, CZ - 1]} enableDamping dampingFactor={0.08}
-        minDistance={10} maxDistance={140} maxPolarAngle={1.38} />
+      <OrbitControls makeDefault target={[0, 0, 0]} enableDamping dampingFactor={0.08}
+        minDistance={8} maxDistance={320} maxPolarAngle={1.38} />
       <CameraBridge />
       <Effects />
     </Canvas>

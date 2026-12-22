@@ -8,7 +8,7 @@ Kanıt durumu: dogrulanmis | gorsel_yorum | varsayim
 import json, math, random, os
 
 random.seed(7)
-OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'jetex-iga.terminal.json')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'terminal.json')
 
 CX, CZ, R = 34.7, 1.5, 16.5          # doğu lobu (merkez ve yarıçap: görsel yorum)
 FACADE_R = R
@@ -64,7 +64,7 @@ def area(pts):
 data = {
   "schemaVersion": "0.2.0",
   "meta": {
-    "name": "JETEX İGA Genel Havacılık (C-VIP) Terminali",
+    "name": "Genel Havacılık (C-VIP) Terminali",
     "units": "m",
     "axes": "x doğu, z güney (yol tarafı), y yukarı; orijin orta hacmin merkezi",
     "updated": "2026-12-22",
@@ -246,6 +246,148 @@ for a, r in ((128, 14.6), (172, 14.6), (198, 14.4), (205, 11.0), (115, 11.5), (3
 for a, r in ((228, 9.4), (275, 6.9), (150, 6.2), (118, 13.4), (352, 9.2)):
     x, z = pol(r, a)
     item("zeytin-agaci", x, z, random.uniform(0, 360))
+
+
+# =============================================================================
+# 3. aşama: terminalin tamamı (sunum s.15 giriş katı, s.16 asma kat)
+# Alan sınırları plan çiziminden oranla okunmuş halka dilimleridir (görsel yorum).
+# =============================================================================
+data["meta"]["phase"] = 3
+LOBE = {"bati": (-34.7, -1.0, 16.7), "orta": (0.0, 0.0, 19.0), "dogu": (CX, CZ, R)}
+
+def glass_r_l(lid, deg):
+    lx, lz, lr = LOBE[lid]
+    th = math.radians(deg); r = lr
+    for fx, fz in FUNNELS:
+        ft = math.atan2(fz - lz, fx - lx); fd = math.hypot(fx - lx, fz - lz)
+        if fd > lr * 1.14 + 1: continue
+        dt = math.atan2(math.sin(th - ft), math.cos(th - ft))
+        r += max(0, fd - lr - 1.4 * 0.9) * math.exp(-((dt / 0.2) ** 2))
+    return r
+
+def lp(lid, r, deg):
+    lx, lz, _ = LOBE[lid]; a = math.radians(deg)
+    return [round(lx + r * math.cos(a), 3), round(lz + r * math.sin(a), 3)]
+
+def inside_other(lid, x, z, pad=0.25):
+    for oid, (ox, oz, _) in LOBE.items():
+        if oid == lid: continue
+        th = math.degrees(math.atan2(z - oz, x - ox))
+        if math.hypot(x - ox, z - oz) < glass_r_l(oid, th) - pad: return True
+    return False
+
+def sector(lid, r0, r1, a0, a1, step=3.0):
+    """Halka dilimi. r1 = None ise dış kenar cam hattını izler."""
+    n = max(2, int(abs(a1 - a0) / step) + 1)
+    angs = [a0 + (a1 - a0) * i / (n - 1) for i in range(n)]
+    outer = [lp(lid, (glass_r_l(lid, a) - 0.2) if r1 is None else r1, a) for a in angs]
+    inner = [lp(lid, r0, a) for a in reversed(angs)] if r0 > 0.05 else [lp(lid, 0, 0)]
+    return outer + inner
+
+# --- cam cepheler: her lobun dış hattı, başka lobun içine düşen kısımlar hariç ---
+W[:] = [w for w in W if w["kind"] != "cam_cephe"]
+for lid in LOBE:
+    runs, cur = [], []
+    for i in range(0, 361, 2):
+        a = float(i)
+        p = lp(lid, glass_r_l(lid, a), a)
+        if inside_other(lid, p[0], p[1]):
+            if len(cur) > 1: runs.append(cur)
+            cur = []
+        else:
+            cur.append(p)
+    if len(cur) > 1: runs.append(cur)
+    # 0° ve 360° aynı noktada birleşiyorsa ilk ve son parçayı birleştir
+    if len(runs) > 1 and runs[0][0] == runs[-1][-1]:
+        runs[0] = runs[-1][:-1] + runs[0]; runs.pop()
+    for k, run in enumerate(runs):
+        W.append({"id": f"cephe-{lid}-{k+1}", "kind": "cam_cephe", "floorId": "giris", "path": run,
+                  "height": 7.0, "thickness": 0.12, "material": "cam_cephe", "evidence": "gorsel_yorum"})
+
+# --- doğu servis çekirdeği: dört oda (plan sırasıyla: bagaj, crew lounge, WC, mescit) ---
+data["spaces"] = [sp for sp in data["spaces"] if sp["id"] != "servis-dogu"]
+S = data["spaces"]
+def space(id, name, typ, floor, poly, finish="mermer_krem", evidence="gorsel_yorum", source="sunum s.15 (etiketli)", **kw):
+    S.append({"id": id, "name": name, "type": typ, "floorId": floor, "polygon": poly, "finish": finish,
+              "evidence": evidence, "source": source, **kw})
+
+room_walls = []   # (id, floor, path, height)
+def room(id, name, typ, floor, lid, r0, r1, a0, a1, h, finish="tas_acik", source="sunum s.15 (etiketli)", door=True, sides=(True, True), inner=True):
+    space(id, name, typ, floor, sector(lid, r0, r1, a0, a1), finish=finish, source=source)
+    y = 0.0 if floor == "giris" else 5.5
+    if inner and r0 > 0.05:
+        n = max(2, int(abs(a1 - a0) / 3) + 1)
+        room_walls.append((f"duvar-{id}-ic", floor, [lp(lid, r0, a0 + (a1 - a0) * i / (n - 1)) for i in range(n)], h, y))
+        if door:
+            O.append({"id": f"kapi-{id}", "wallId": f"duvar-{id}-ic", "at": lp(lid, r0, (a0 + a1) / 2), "width": 1.0, "height": 2.3,
+                      "kind": "kapi", "evidence": "varsayim"})
+    rr = lambda a: (glass_r_l(lid, a) - 0.2) if r1 is None else r1
+    if sides[0]: room_walls.append((f"duvar-{id}-a", floor, [lp(lid, r0, a0), lp(lid, rr(a0), a0)], h, y))
+    if sides[1]: room_walls.append((f"duvar-{id}-b", floor, [lp(lid, r0, a1), lp(lid, rr(a1), a1)], h, y))
+
+room("bagaj-tarama", "Bagaj tarama ve bekleme", "baggage", "giris", "dogu", SERV_R, None, 0, 25, 4.2, sides=(False, True), inner=False)
+room("crew-lounge", "Crew lounge", "crew", "giris", "dogu", SERV_R, None, 25, 55, 4.2, sides=(False, True), inner=False)
+room("wc-dogu", "WC", "wc", "giris", "dogu", SERV_R, None, 55, 80, 4.2, sides=(False, True), inner=False)
+room("mescit-giris", "Mescit", "prayer", "giris", "dogu", SERV_R, None, 80, SERV_A1, 4.2, sides=(False, False), inner=False)
+
+# --- orta hacim (giriş katı) ---
+space("karsilama", "Karşılama masası ve giriş", "reception", "giris", sector("orta", 11.5, None, 70, 135))
+space("pasaport-gidis", "Pasaport kontrol (gidiş)", "passport", "giris", sector("orta", 5.5, 11.5, 105, 145), finish="tas_acik")
+space("guvenlik", "Güvenlik kontrol", "security", "giris", sector("orta", 6.0, 13.0, 145, 178), finish="tas_acik")
+space("gumruk", "Gümrük", "customs", "giris", sector("orta", 13.0, None, 135, 178), finish="tas_acik")
+space("check-in", "Check-in", "checkin", "giris", sector("orta", 5.5, 11.5, 30, 105))
+space("dutyfree-orta", "Duty Free (dairesel mağaza)", "dutyfree", "giris", sector("orta", 0.0, 5.0, 0, 360, 6), source="sunum s.15 ve s.6 renderı")
+space("bekleme-orta", "Bekleme ve dolaşım", "waiting", "giris", sector("orta", 5.5, None, 185, 255), evidence="varsayim", source="planda etiketsiz alan")
+space("gidis-cikisi", "Gidiş çıkışı (apron)", "gate", "giris", sector("orta", 12.0, None, 262, 298), finish="tas_acik", source="sunum s.15 kırmızı gidiş okları")
+space("dutyfree-orta-dogu", "Duty Free (doğu)", "dutyfree", "giris", sector("orta", 9.0, None, 300, 350))
+# --- batı lobu (giriş katı) ---
+room("puro-sarap", "Puro ve şarap deneyim alanı", "cigar", "giris", "bati", 7.0, None, 222, 262, 4.2, finish="ahsap_zemin", source="sunum s.15 ve s.7 renderı")
+space("alacarte-bar", "A la Carte ve bar", "bar", "giris", sector("bati", 5.0, None, 285, 350), source="sunum s.15 ve s.4 renderı")
+space("transfer-giris", "Transfer yolcu girişi", "transfer", "giris", sector("bati", 4.5, 10.0, 192, 222), finish="tas_acik")
+space("pasaport-gelis", "Pasaport kontrol (geliş)", "passport", "giris", sector("bati", 9.0, None, 145, 192), finish="tas_acik")
+space("dutyfree-gelis", "Duty Free (geliş)", "dutyfree", "giris", sector("bati", 8.0, None, 112, 145))
+room("dus-wc-bati", "Duş ve WC", "wc", "giris", "bati", 9.5, None, 70, 112, 3.4)
+space("bekleme-bati", "Bekleme alanı", "waiting", "giris", sector("bati", 5.0, None, 12, 70))
+space("merdiven-bati", "Dairesel merdiven", "stair", "giris", sector("bati", 0.0, 4.2, 0, 360, 8), finish="tas_acik", source="sunum s.15 plan sembolü, s.8 renderı")
+# --- dış teraslar ---
+def terrace(id, lid, a0, a1, r0, r1):
+    space(id, "Sigara terası", "terrace", "giris", sector(lid, r0, r1, a0, a1), finish="ahsap_deck", source="sunum s.15 (etiketli)")
+terrace("teras-kuzeybati", "bati", 238, 292, 17.0, 20.5)
+terrace("teras-kuzey", "orta", 222, 252, 19.4, 22.5)
+terrace("teras-kuzeydogu", "dogu", 262, 312, 17.0, 20.0)
+
+# --- asma kat (sunum s.16) ---
+room("alacarte-asma", "Ücretli A la Carte", "restaurant", "asma", "bati", 4.6, None, 185, 240, 3.0, door=False, inner=False, sides=(True, False))
+room("bar-asma", "Bar", "bar", "asma", "bati", 4.6, None, 240, 272, 3.0, door=False, inner=False, sides=(False, False))
+room("mescit-asma", "Mescit", "prayer", "asma", "bati", 8.0, None, 272, 300, 3.0)
+room("spa", "SPA & Wellness", "spa", "asma", "bati", 8.0, None, 300, 345, 3.0, source="sunum s.16 ve s.8 renderı")
+room("cabin-crew", "Cabin crew", "crew", "asma", "bati", 8.0, None, 345, 420, 3.0)
+for k, (a0, a1) in enumerate([(130, 162), (100, 130), (78, 100), (60, 78)]):
+    room(f"suit-{k+1}", f"Suit {k+1}", "suite", "asma", "bati", 8.0, None, a0, a1, 3.0, finish="ahsap_zemin", source="sunum s.16 (etiketli)")
+space("koridor-asma-bati", "Asma kat dolaşım", "circulation", "asma", sector("bati", 4.6, 8.0, 272, 420), finish="mermer_krem", evidence="varsayim", source="plan okuması")
+space("teras-asma-bati", "Sigara terası (asma kat)", "terrace", "asma", sector("bati", 17.0, 20.0, 205, 238), finish="ahsap_deck")
+room("toplanti", "Toplantı odası", "meeting", "asma", "dogu", 11.2, None, 148, 176, 3.0, finish="ahsap_zemin", source="sunum s.16 ve s.10 renderı")
+for k, (a0, a1) in enumerate([(124, 148), (100, 124), (76, 100), (48, 76)]):
+    room(f"suit-{k+5}", f"Suit {k+5}", "suite", "asma", "dogu", 11.2, None, a0, a1, 3.0, finish="ahsap_zemin", source="sunum s.16 (etiketli)")
+space("merdiven-dogu", "Merdiven ve asansör", "stair", "asma", sector("dogu", 9.8, 13.5, 18, 46), finish="tas_acik", source="sunum s.16 plan sembolü")
+space("teras-asma-dogu", "Sigara terası (asma kat)", "terrace", "asma", sector("dogu", 13.5, None, -12, 18), finish="ahsap_deck")
+space("koridor-asma-dogu", "Asma kat dolaşım", "circulation", "asma", sector("dogu", 9.8, 11.2, 46, 176), finish="mermer_krem", evidence="varsayim", source="plan okuması")
+
+for (wid, floor, path, h, y) in room_walls:
+    W.append({"id": wid, "kind": "ic_duvar", "floorId": floor, "path": path, "height": h, "thickness": 0.18,
+              "material": "beyaz_tas", "baseY": y, "evidence": "varsayim"})
+
+# --- asma kat döşemeleri ---
+data["slabs"].append({"id": "asma-kat-bati", "floorId": "asma", "center": [-34.7, -1.0], "inner": 4.6, "outer": 16.9,
+    "start": 0, "end": 360, "elevation": 5.5, "thickness": 0.35, "railing": "cam_korkuluk", "evidence": "gorsel_yorum",
+    "source": "sunum s.16 batı lobu neredeyse tam asma kat, ortada dairesel merdiven boşluğu"})
+
+data["zones"] = [
+  {"id": "landside", "name": "Landside", "kind": "landside", "spaceIds": ["karsilama", "check-in", "lounge", "bekleme-orta", "dutyfree-dogu", "transfer-giris"]},
+  {"id": "kontrol", "name": "Kontrol noktaları", "kind": "kontrol", "spaceIds": ["pasaport-gidis", "guvenlik", "gumruk", "pasaport-gelis", "bagaj-tarama"]},
+  {"id": "airside", "name": "Airside", "kind": "airside", "spaceIds": ["gidis-cikisi", "dutyfree-orta", "dutyfree-orta-dogu", "dutyfree-gelis", "bekleme-bati", "alacarte-bar"]},
+  {"id": "personel", "name": "Personel", "kind": "personel", "spaceIds": ["crew-lounge", "cabin-crew"]},
+]
 
 data["meta"]["counts"] = {"items": len(I), "catalog": len(C), "walls": len(W)}
 data["spaces"][0]["area"] = round(area(poly), 1)

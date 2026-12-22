@@ -1,4 +1,4 @@
-//! JETEX İGA dijital ikiz — simülasyon motoru.
+//! Terminal dijital ikiz — simülasyon motoru.
 //!
 //! Bu aşamada motor, sunumdaki (C-VIP Terminal, s.13–14) giden ve gelen yolcu
 //! akışlarını yapılandırılmış veri olarak tutar ve basit bir zaman adımlı

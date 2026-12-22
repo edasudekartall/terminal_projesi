@@ -1,5 +1,5 @@
 // Çevre: güneyden gelen yaklaşım yolu, bina önündeki halka yol ve çiçekli ada, korten babalar,
-// JETEX tabelası, giriş portalı, peyzaj, otopark, apron, jetler ve arka plandaki tepeler.
+// terminal tabelası, giriş portalı, peyzaj, otopark, apron, jetler ve arka plandaki tepeler.
 // Yerleşim, binanın yoldan çekilmiş fotoğrafından ve sunum s.12, s.17'den görsel yorumdur.
 
 import { useMemo } from 'react'
@@ -297,7 +297,7 @@ function EntrancePortal() {
   )
 }
 
-/** Adanın önündeki korten JETEX tabelası (fotoğraf). */
+/** Adanın önündeki korten terminal tabelası (fotoğraf). */
 function SignMonolith() {
   const m = materials()
   return (

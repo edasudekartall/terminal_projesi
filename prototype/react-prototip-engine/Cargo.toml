@@ -1,8 +1,8 @@
 [package]
-name = "jetex-engine"
+name = "terminal-engine"
 version = "0.1.0"
 edition = "2024"
-description = "JETEX İGA dijital ikiz: yolcu ve personel simülasyon motoru"
+description = "Terminal dijital ikiz: yolcu ve personel simülasyon motoru"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

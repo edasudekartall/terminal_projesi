@@ -1,7 +1,8 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { eastLobe, lounge, terminal } from '../data/terminal'
+import { eastLobe, lobes, lounge, nearestLobe, terminal } from '../data/terminal'
+import { useApp } from '../store'
 import type { P2, Wall } from '../data/types'
 import { arcBandShape, extrudeUp, floorGeometry, hashRand, wallGeometry } from './geometry'
 import { cutPlane, SHELL_THICKNESS, shellHeight } from './ShellRoof'
@@ -15,7 +16,8 @@ const [CX, CZ] = eastLobe.center
 const LOW = 1.05 // alçaltılmış duvar yüksekliği (m)
 
 function wallFacesCamera(mid: P2, cam: THREE.Vector3) {
-  const nx = mid[0] - CX, nz = mid[1] - CZ, nl = Math.hypot(nx, nz) || 1
+  const l = nearestLobe(mid[0], mid[1])
+  const nx = mid[0] - l.center[0], nz = mid[1] - l.center[1], nl = Math.hypot(nx, nz) || 1
   const vx = cam.x - mid[0], vz = cam.z - mid[1], vl = Math.hypot(vx, vz) || 1
   const facing = (nx / nl) * (vx / vl) + (nz / nl) * (vz / vl)
   // kamera duvarın dış tarafında ve yeterince yatay bakıyorsa duvar alçalır
@@ -29,22 +31,39 @@ function mid(path: P2[]): P2 {
 function Slab() {
   const m = mats()
   const geo = useMemo(() => {
-    const pts: P2[] = []
-    for (const w of terminal.walls.filter((w) => w.kind === 'cam_cephe')) pts.push(...w.path)
-    pts.sort((a, b) => Math.atan2(a[1] - CZ, a[0] - CX) - Math.atan2(b[1] - CZ, b[0] - CX))
-    const grown = pts.map(([x, z]) => { const dx = x - CX, dz = z - CZ, l = Math.hypot(dx, dz); return [CX + dx * (l + 0.35) / l, CZ + dz * (l + 0.35) / l] as P2 })
-    const shape = new THREE.Shape()
-    grown.forEach(([x, z], i) => (i === 0 ? shape.moveTo(x, -z) : shape.lineTo(x, -z)))
-    const g = new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false, curveSegments: 4 })
-    g.rotateX(-Math.PI / 2); g.translate(0, -0.35, 0)
-    return g
+    const parts = lobes.map((l) => {
+      const shape = new THREE.Shape()
+      const N = 180
+      for (let i = 0; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2
+        // cam hattının en dış noktasına kadar (huni şişkinliği dahil)
+        let r = l.radius + 0.35
+        for (const w of terminal.walls) if (w.kind === 'cam_cephe' && nearestLobe(w.path[0][0], w.path[0][1]).id === l.id) {
+          for (const p of w.path) {
+            const pa = Math.atan2(p[1] - l.center[1], p[0] - l.center[0])
+            if (Math.abs(Math.atan2(Math.sin(pa - a), Math.cos(pa - a))) < 0.02) r = Math.max(r, Math.hypot(p[0] - l.center[0], p[1] - l.center[1]) + 0.35)
+          }
+        }
+        const x = l.center[0] + r * Math.cos(a), z = l.center[1] + r * Math.sin(a)
+        i === 0 ? shape.moveTo(x, -z) : shape.lineTo(x, -z)
+      }
+      const g = new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false })
+      g.rotateX(-Math.PI / 2); g.translate(0, -0.35, 0)
+      return g
+    })
+    return parts
   }, [])
-  return <mesh geometry={geo} material={m.doseme_kenar} receiveShadow />
+  return <>{geo.map((g, i) => <mesh key={i} geometry={g} material={m.doseme_kenar} receiveShadow />)}</>
 }
 
 function Floors() {
   const m = mats()
-  const floors = useMemo(() => terminal.spaces.map((s) => ({ s, g: floorGeometry(s.polygon, s.id === 'lounge' ? 0.004 : 0.002) })), [])
+  const selectSpace = useApp((st) => st.selectSpace)
+  const floors = useMemo(() => terminal.spaces.map((s) => {
+    const y = (s.floorId === 'asma' ? 5.5 : 0) + (s.id === 'lounge' ? 0.004 : s.type === 'terrace' && s.floorId === 'giris' ? -0.05 : 0.003)
+    return { s, g: floorGeometry(s.polygon, y) }
+  }), [])
+  const finish = (f?: string) => (f && f in m ? (m as unknown as Record<string, THREE.Material>)[f] : m.mermer_krem)
   useLayoutEffect(() => {
     // doku tekrarı: mermer 1 tekrar = 4 m
     m.mermer_krem.map!.repeat.set(0.25, 0.25)
@@ -53,7 +72,8 @@ function Floors() {
   return (
     <>
       {floors.map(({ s, g }) => (
-        <mesh key={s.id} geometry={g} material={s.finish === 'mermer_krem' ? m.mermer_krem : m.tas_acik} receiveShadow />
+        <mesh key={s.id} geometry={g} material={finish(s.finish)} receiveShadow
+          onClick={(e) => { if (e.delta > 4) return; e.stopPropagation(); selectSpace(s.id) }} />
       ))}
       <FloorInlays />
     </>
@@ -109,8 +129,8 @@ function SolidWall({ wall }: { wall: Wall }) {
     }
     const top = wall.topBand ? 0.55 : 0
     return {
-      body: wallGeometry(wall.path, 0, wall.height - top, wall.thickness, 1 / 2.4),
-      band: top ? wallGeometry(wall.path, wall.height - top, top, wall.thickness + 0.02, 1) : null,
+      body: wallGeometry(wall.path, wall.baseY ?? 0, wall.height - top, wall.thickness, 1 / 2.4),
+      band: top ? wallGeometry(wall.path, (wall.baseY ?? 0) + wall.height - top, top, wall.thickness + 0.02, 1) : null,
       upper: null,
     }
   }, [wall])
@@ -120,6 +140,7 @@ function SolidWall({ wall }: { wall: Wall }) {
     const target = wallFacesCamera(mp, camera.position) ? LOW / wall.height : 1
     const g = group.current!
     g.scale.y = THREE.MathUtils.damp(g.scale.y, target, 6, dt)
+    g.position.y = (wall.baseY ?? 0) * (1 - g.scale.y)
     wallCut.set(wall.id, g.scale.y)
   })
   return (
@@ -145,7 +166,7 @@ function Door({ wall, at, width, height, kind }: { wall: Wall; at: P2; width: nu
   const shop = kind === 'magaza_cephesi'
   const depth = wall.thickness + 0.04
   return (
-    <group position={[pos[0], 0, pos[1]]} rotation={[0, rot, 0]}>
+    <group position={[pos[0], wall.baseY ?? 0, pos[1]]} rotation={[0, rot, 0]}>
       <mesh position={[0, height / 2, 0]} material={shop ? m.koyu_cam : m.kapi}>
         <boxGeometry args={[width, height, depth]} />
       </mesh>
@@ -231,9 +252,8 @@ function LitPanel({ wall }: { wall: Wall }) {
 }
 
 /** Asma kat döşemesi: alt yüzü ahşap, kenarı krem, iç kenarında cam korkuluk ve pirinç küpeşte. */
-function Mezzanine() {
+function Mezzanine({ slab }: { slab: NonNullable<typeof terminal.slabs>[number] }) {
   const m = mats()
-  const slab = terminal.slabs?.[0]
   const g = useMemo(() => {
     if (!slab) return null
     const [cx, cz] = slab.center
@@ -273,7 +293,7 @@ export function Architecture() {
     <group>
       <Slab />
       <Floors />
-      <Mezzanine />
+      {(terminal.slabs ?? []).map((sl) => <Mezzanine key={sl.id} slab={sl} />)}
       {terminal.walls.map((w) =>
         w.kind === 'cam_cephe' ? <Facade key={w.id} wall={w} /> :
         w.kind === 'isikli_panel' ? <LitPanel key={w.id} wall={w} /> :

@@ -2,7 +2,7 @@
 name = "terminal-core"
 version = "0.2.0"
 edition = "2024"
-description = "JETEX İGA dijital ikiz: ortak veri modeli ve simülasyon çekirdeği (wasm bağımlılığı yok)"
+description = "Terminal dijital ikiz: ortak veri modeli ve simülasyon çekirdeği (wasm bağımlılığı yok)"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

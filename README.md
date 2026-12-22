@@ -1,12 +1,12 @@
-# JETEX İGA dijital ikiz
+# Terminal dijital ikiz
 
-JETEX İGA Genel Havacılık (C-VIP) terminalinin tarayıcıda gezilen 3B dijital ikizi. Sonraki aşamada yolcu ve personel akışı Rust ile simüle edilecek.
+Genel Havacılık (C-VIP) terminalinin tarayıcıda gezilen 3B dijital ikizi. Sonraki aşamada yolcu ve personel akışı Rust ile simüle edilecek.
 
 ## Yapı
 
 ```
 schema/terminal.schema.json   tek veri şeması (metre)
-data/jetex-iga.terminal.json  terminal verisi (tools/build_data.py üretir)
+data/terminal.json  terminal verisi (tools/build_data.py üretir)
 data/varsayimlar.md           belgede olmayan ölçüler ve yorumlar
 engine/core                   Rust: ortak veri modeli, doğrulama, ileride simülasyon
 web/                          React + TypeScript + Three.js arayüz ve 3B sahne

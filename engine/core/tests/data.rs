@@ -1,6 +1,6 @@
 use terminal_core::*;
 
-const JSON: &str = include_str!("../../../data/jetex-iga.terminal.json");
+const JSON: &str = include_str!("../../../data/terminal.json");
 
 #[test]
 fn terminal_json_loads_and_is_consistent() {

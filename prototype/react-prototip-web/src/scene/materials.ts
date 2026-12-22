@@ -141,7 +141,7 @@ function signTexture() {
   ctx.font = 'bold 96px Helvetica, Arial, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('JETEX', 256, 100)
+  ctx.fillText('TERMINAL', 256, 100)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   return t

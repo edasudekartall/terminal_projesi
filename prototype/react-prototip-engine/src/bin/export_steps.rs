@@ -2,7 +2,7 @@
 fn main() {
     println!(
         "{{\"departure\":{},\"arrival\":{}}}",
-        jetex_engine::journey_steps("departure"),
-        jetex_engine::journey_steps("arrival")
+        terminal_engine::journey_steps("departure"),
+        terminal_engine::journey_steps("arrival")
     );
 }

@@ -25,6 +25,8 @@ function build() {
     ahsap_cita: new THREE.MeshPhysicalMaterial({ map: woodSlatTexture(), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.4 }),
     ahsap_tavan: new THREE.MeshStandardMaterial({ map: woodCeilingTexture(), roughness: 0.6, side: THREE.DoubleSide }),
     bakir_cati: new THREE.MeshStandardMaterial({ color: '#b56a3c', roughness: 0.45, metalness: 0.55 }),
+    ahsap_zemin: new THREE.MeshPhysicalMaterial({ map: (() => { const t = woodSlatTexture().clone(); t.repeat.set(0.5, 0.5); t.rotation = Math.PI / 2; t.needsUpdate = true; return t })(), roughness: 0.4, clearcoat: 0.3 }),
+    ahsap_deck: new THREE.MeshStandardMaterial({ map: (() => { const t = woodSlatTexture().clone(); t.repeat.set(0.35, 0.35); t.needsUpdate = true; return t })(), roughness: 0.8, color: '#c9a888' }),
     krem_tas: new THREE.MeshPhysicalMaterial({ color: '#e9dcc4', roughness: 0.3, clearcoat: 0.4 }),
     ahsap_saksi: new THREE.MeshStandardMaterial({ map: (() => { const t = woodSlatTexture().clone(); t.repeat.set(0.4, 0.4); t.needsUpdate = true; return t })(), roughness: 0.55 }),
     beyaz_tas: new THREE.MeshStandardMaterial({ map: stone, roughness: 0.42, color: '#f3e6d0' }),
