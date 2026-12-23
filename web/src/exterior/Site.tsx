@@ -1,3 +1,5 @@
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 // Çevre: güneyden gelen yaklaşım yolu, bina önündeki halka yol ve çiçekli ada, korten babalar,
 // terminal tabelası, giriş portalı, peyzaj, otopark, apron, jetler ve arka plandaki tepeler.
 // Yerleşim, binanın yoldan çekilmiş fotoğrafından ve sunum s.12, s.17'den görsel yorumdur.
@@ -399,38 +401,62 @@ function ParkedCars() {
 
 // ---------- uçaklar ----------
 
+function jetGeometries() {
+  // gövde: x ekseni boyunca döner profil (burun +x)
+  const prof: [number, number][] = [[0.0, -9.6], [0.22, -9.5], [0.55, -8.4], [0.9, -6.6], [1.12, -4.2], [1.2, -2.0], [1.22, 2.5], [1.18, 4.8], [1.05, 6.4], [0.82, 7.7], [0.52, 8.7], [0.22, 9.35], [0.0, 9.6]]
+  const body = new THREE.LatheGeometry(prof.map(([r, x]) => new THREE.Vector2(r, x)), 48)
+  body.rotateZ(-Math.PI / 2); body.translate(0, 2.05, 0)
+  // kanatlar: ok açılı, uçlarda winglet
+  const wingShape = (sgn: number) => {
+    const sh = new THREE.Shape()
+    sh.moveTo(1.9, 0.8 * sgn); sh.lineTo(-1.9, 0.8 * sgn); sh.lineTo(-3.4, 10.2 * sgn); sh.lineTo(-2.1, 10.2 * sgn); sh.lineTo(1.9, 0.8 * sgn)
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 })
+    g.rotateX(Math.PI / 2); g.rotateX(0.07 * sgn); g.translate(0, 1.45, 0)
+    return g
+  }
+  // T kuyruk
+  const fin = new THREE.Shape(); fin.moveTo(-6.2, 0); fin.lineTo(-9.4, 0); fin.lineTo(-10.0, 3.6); fin.lineTo(-8.7, 3.6); fin.lineTo(-6.2, 0)
+  const finG = new THREE.ExtrudeGeometry(fin, { depth: 0.18, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 }); finG.translate(0, 2.7, -0.09)
+  const stab = new THREE.Shape(); stab.moveTo(-8.6, 0); stab.lineTo(-10.0, 0); stab.lineTo(-10.6, 3.4); stab.lineTo(-9.8, 3.4); stab.lineTo(-8.6, 0)
+  const stabs = [-1, 1].map((sgn) => { const g = new THREE.ExtrudeGeometry(stab, { depth: 0.12, bevelEnabled: false }); g.rotateX(Math.PI / 2 * sgn); g.translate(0, 6.25, 0); return g })
+  // arka motorlar ve pilonlar
+  const nac = new THREE.LatheGeometry([[0.0, -1.5], [0.42, -1.5], [0.6, -0.9], [0.66, 0.6], [0.6, 1.5], [0.5, 1.5], [0.5, 1.4], [0.0, 1.4]].map(([r, x]) => new THREE.Vector2(r, x)), 32)
+  nac.rotateZ(-Math.PI / 2)
+  const engines = [-1, 1].map((sgn) => { const g = nac.clone(); g.translate(-5.9, 2.75, 1.95 * sgn); return g })
+  const pylons = [-1, 1].map((sgn) => { const g = new THREE.BoxGeometry(1.6, 0.18, 0.9); g.translate(-5.9, 2.7, 1.2 * sgn); return g })
+  // pencereler ve kokpit camı
+  const wins: THREE.BufferGeometry[] = []
+  for (let k = 0; k < 9; k++) for (const sgn of [-1, 1]) {
+    const g = new RoundedBoxGeometry(0.42, 0.34, 0.06, 2, 0.1); g.translate(-3.0 + k * 0.85, 2.3, 1.19 * sgn); wins.push(g)
+  }
+  const ws = new THREE.SphereGeometry(1, 24, 12, -0.9, 1.8, 1.0, 0.55); ws.scale(1.0, 0.9, 1.0); ws.rotateZ(-Math.PI / 2); ws.rotateY(Math.PI / 2); ws.translate(7.3, 2.05, 0)
+  // iniş takımı
+  const gear: THREE.BufferGeometry[] = [], tyres: THREE.BufferGeometry[] = []
+  for (const [x, z] of [[6.6, 0], [-1.0, 1.7], [-1.0, -1.7]]) {
+    const st = new THREE.CylinderGeometry(0.07, 0.07, 1.3, 8); st.translate(x, 1.0, z); gear.push(st)
+    for (const dz of [-0.2, 0.2]) { const t = new THREE.CylinderGeometry(0.36, 0.36, 0.2, 18); t.rotateX(Math.PI / 2); t.translate(x, 0.36, z + dz); tyres.push(t) }
+  }
+  // açık kapı ve merdiven (sol ön)
+  const stairs: THREE.BufferGeometry[] = []
+  for (let i = 0; i < 6; i++) { const g = new THREE.BoxGeometry(0.85, 0.06, 0.32); g.translate(6.0, 1.55 - i * 0.27, 1.5 + i * 0.3); stairs.push(g) }
+  for (const dx of [-0.42, 0.42]) { const rail = new THREE.CylinderGeometry(0.025, 0.025, 2.2, 6); rail.rotateX(0.85); rail.translate(6.0 + dx, 1.6, 2.3); stairs.push(rail) }
+  const mg = (arr: THREE.BufferGeometry[]) => mergeGeometries(arr.map((g) => (g.index ? g.toNonIndexed() : g)), false)!
+  return {
+    paint: mg([body, wingShape(-1), wingShape(1), finG, ...stabs, ...engines, ...pylons, ...stairs]),
+    glass: mg([...wins, ws]), metal: mg(gear), tyre: mg(tyres),
+  }
+}
+
+/** İş jeti (logosuz, beyaz). Burun +x yönünde. */
 function Jet({ p, r = 0, s = 1 }: { p: [number, number, number]; r?: number; s?: number }) {
   const m = materials()
+  const g = useMemo(jetGeometries, [])
   return (
     <group position={p} rotation={[0, r, 0]} scale={s}>
-      <mesh position={[0, 1.9, 0]} rotation={[0, 0, Math.PI / 2]} material={m.jet} castShadow>
-        <capsuleGeometry args={[1.05, 15, 12, 24]} />
-      </mesh>
-      <mesh position={[7.4, 1.95, 0]} rotation={[0, 0, -Math.PI / 2]} material={m.jet} castShadow>
-        <coneGeometry args={[1.05, 2.6, 24]} />
-      </mesh>
-      <mesh position={[6.6, 2.35, 0]} material={m.carGlass}>
-        <boxGeometry args={[0.9, 0.4, 1.5]} />
-      </mesh>
-      <mesh position={[0.5, 1.35, 0]} rotation={[0, 0, 0.03]} material={m.jet} castShadow>
-        <boxGeometry args={[3.2, 0.16, 19]} />
-      </mesh>
-      <mesh position={[-7.6, 3.9, 0]} rotation={[0, 0, 0.35]} material={m.jet} castShadow>
-        <boxGeometry args={[2.6, 3.6, 0.22]} />
-      </mesh>
-      <mesh position={[-8.4, 5.6, 0]} material={m.jet}>
-        <boxGeometry args={[1.5, 0.15, 6.2]} />
-      </mesh>
-      {[-1.7, 1.7].map((dz) => (
-        <mesh key={dz} position={[-5.2, 2.6, dz]} rotation={[0, 0, Math.PI / 2]} material={m.steel} castShadow>
-          <cylinderGeometry args={[0.6, 0.6, 2.8, 20]} />
-        </mesh>
-      ))}
-      {[[5.5, 0], [-0.5, 1.4], [-0.5, -1.4]].map(([x, z], i) => (
-        <mesh key={i} position={[x, 0.4, z]} rotation={[Math.PI / 2, 0, 0]} material={m.tyre}>
-          <cylinderGeometry args={[0.4, 0.4, 0.3, 16]} />
-        </mesh>
-      ))}
+      <mesh geometry={g.paint} material={m.jet} castShadow receiveShadow />
+      <mesh geometry={g.glass} material={m.carGlass} />
+      <mesh geometry={g.metal} material={m.steel} castShadow />
+      <mesh geometry={g.tyre} material={m.tyre} castShadow />
     </group>
   )
 }

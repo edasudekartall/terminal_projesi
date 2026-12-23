@@ -203,7 +203,7 @@ function build() {
     tyre: new THREE.MeshStandardMaterial({ color: '#151515', roughness: 0.9 }),
     water: new THREE.MeshPhysicalMaterial({ color: '#7fb6bd', roughness: 0.05, metalness: 0.1, clearcoat: 1 }),
     jet: new THREE.MeshStandardMaterial({ color: '#f2f2f0', metalness: 0.3, roughness: 0.35 }),
-    hangar: new THREE.MeshStandardMaterial({ color: '#8c5a3e', metalness: 0.6, roughness: 0.45 }),
+    hangar: new THREE.MeshStandardMaterial({ color: '#a7adb2', metalness: 0.55, roughness: 0.4 }),
   }
 }
 
