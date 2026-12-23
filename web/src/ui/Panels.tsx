@@ -3,6 +3,8 @@ import { catalogById, evidenceCounts, fmtDate, fmtNum, itemById, lounge, polygon
 import { EVIDENCE_TR } from '../data/types'
 import type { LightPreset, RoofMode, View } from '../store'
 import { PLACES, useApp } from '../store'
+import { agentName, fmtClock, KIND_TR, live, useSim } from '../sim/simStore'
+import simData from '../../../data/terminal.json'
 
 const panel = 'rounded-xl border border-white/10 bg-[#16130f]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
 
@@ -29,20 +31,23 @@ function useClock() {
 export function TopBar() {
   const now = useClock()
   const p2 = (n: number) => String(n).padStart(2, '0')
+  const ready = useSim((s) => s.ready)
+  const simTime = useSim((s) => s.simTime)
+  const c = useSim((s) => s.counters)
   const stats: [string, string][] = [
-    ['Gelen misafir', '–'], ['İçeride', '–'], ['Personel', '–'], ['Bekleyen araç', '–'],
+    ['Gelen misafir', ready ? String(c[0]) : '–'], ['İçeride', ready ? String(c[1]) : '–'], ['Personel', ready ? String(c[2]) : '–'], ['Bekleyen araç', ready ? String(c[3]) : '–'],
   ]
   return (
     <div className={`pointer-events-auto flex items-center justify-between gap-4 px-4 py-2 ${panel}`}>
       <div className="flex items-center gap-4">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v9</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v10</div>
           <div className="text-[15px] font-semibold text-white">Terminal</div>
         </div>
         <div className="h-8 w-px bg-white/10" />
         <div>
-          <div className="text-[22px] font-semibold tabular-nums leading-none text-white">{p2(now.getHours())}:{p2(now.getMinutes())}</div>
-          <div className="mt-1 text-[11px] text-white/50">{p2(now.getDate())}.{p2(now.getMonth() + 1)}.{now.getFullYear()}</div>
+          <div className="text-[22px] font-semibold tabular-nums leading-none text-white">{ready ? fmtClock(simTime) : `${p2(now.getHours())}:${p2(now.getMinutes())}`}</div>
+          <div className="mt-1 text-[11px] text-white/50">{p2(now.getDate())}.{p2(now.getMonth() + 1)}.{now.getFullYear()}{ready ? ' · simülasyon' : ''}</div>
         </div>
       </div>
       <div className="flex items-center gap-1">
@@ -196,6 +201,65 @@ export function Summary() {
           <div className="text-[14px] font-medium text-white">{v}</div>
         </div>
       ))}
+    </div>
+  )
+}
+
+/** Alt orta: simülasyon denetimi (oynat, hız, yoğunluk, kişi seç). */
+export function SimBar() {
+  const { running, setRunning, speed, setSpeed, density, setDensity, follow, setFollow, ready } = useSim()
+  useSim((s) => s.simTime) // listeyi tazele
+  if (!ready) return null
+  const people = live.agents.filter((a) => (a.kind === 0 && a.party === a.id) || ((a.kind === 1 || a.kind === 2)))
+  return (
+    <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${panel}`}>
+      <button onClick={() => setRunning(!running)} className="rounded-full bg-[#b9683a] px-3 py-1.5 text-[13px] text-white">{running ? 'Duraklat' : 'Oynat'}</button>
+      <Seg<string> value={String(speed)} onChange={(v) => setSpeed(+v)} options={[{ id: '1', label: '1×' }, { id: '10', label: '10×' }, { id: '30', label: '30×' }, { id: '120', label: '120×' }]} />
+      <button onClick={() => setDensity(!density)} className={`rounded-full px-3 py-1.5 text-[13px] ${density ? 'bg-[#b9683a] text-white' : 'bg-black/30 text-white/75 hover:bg-white/10'}`}>Yoğunluk</button>
+      <select value={follow ?? ''} onChange={(e) => setFollow(e.target.value === '' ? null : +e.target.value)}
+        className="rounded-full bg-black/30 px-3 py-1.5 text-[13px] text-white outline-none">
+        <option value="">Kişi takip et…</option>
+        {people.map((a) => <option key={a.id} value={a.id}>{agentName(a)}{a.kind === 0 ? (a.journey === 1 ? ' · giden' : ' · gelen') : ''}</option>)}
+      </select>
+    </div>
+  )
+}
+
+const STEPS: Record<string, string[]> = {
+  dep: simData.sim.departureSteps, arr: simData.sim.arrivalSteps, bell: simData.sim.bellSteps, ge: simData.sim.geSteps,
+}
+
+/** Takip edilen kişinin yolculuk adımları (noktalı sıra). */
+export function FollowPanel() {
+  const follow = useSim((s) => s.follow)
+  const setFollow = useSim((s) => s.setFollow)
+  useSim((s) => s.simTime)
+  if (follow === null) return null
+  const a = live.byId.get(follow)
+  if (!a) return null
+  const lead = a.kind === 0 && a.party !== a.id ? live.byId.get(a.party) ?? a : a
+  const key = a.kind === 1 ? 'ge' : a.kind === 2 ? 'bell' : lead.journey === 2 ? 'arr' : 'dep'
+  const steps = STEPS[key]
+  const cur = Math.min(a.kind === 0 ? lead.step : a.step, steps.length - 1)
+  const title = a.kind === 0 ? (lead.journey === 2 ? 'Gelen yolcu deneyimi' : 'Giden yolcu deneyimi') : a.kind === 1 ? 'Yolcu hizmet memuru görevi' : 'Bagaj görevi'
+  return (
+    <div className={`pointer-events-auto mx-auto w-[min(760px,92vw)] px-4 py-3 ${panel}`}>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">{title}</div>
+          <div className="text-[15px] font-semibold text-white">{agentName(a)} <span className="text-[12px] font-normal text-white/50">· {KIND_TR[a.kind]}</span></div>
+        </div>
+        <button onClick={() => setFollow(null)} className="rounded-full bg-black/30 px-3 py-1.5 text-[12px] text-white/80 hover:bg-white/10">Takibi bırak</button>
+      </div>
+      <div className="mt-3 flex items-center">
+        {steps.map((s, i) => (
+          <div key={s} className="flex flex-1 items-center">
+            <div title={s} className={`h-3 w-3 shrink-0 rounded-full border ${i < cur ? 'border-[#d79a6c] bg-[#d79a6c]' : i === cur ? 'border-white bg-[#b9683a] ring-4 ring-[#b9683a]/30' : 'border-white/30 bg-transparent'}`} />
+            {i < steps.length - 1 && <div className={`h-px flex-1 ${i < cur ? 'bg-[#d79a6c]' : 'bg-white/20'}`} />}
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 text-[13px] text-white"><span className="text-white/50">{cur + 1}/{steps.length} · </span>{steps[cur]}</div>
     </div>
   )
 }

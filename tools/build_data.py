@@ -601,6 +601,64 @@ oitem("koyu-berjer", "bati", 12.5, 262, y=Y, space="bar-asma", floor="asma")
 oitem("yan-sehpa-lamba", "bati", 13.4, 256, y=Y, space="bar-asma", floor="asma")
 # lobi: beyaz kuyruklu piyano karşılamanın batı ucunda
 oitem("piyano", "orta", 13.0, 131, None, space="karsilama")
+
+# =============================================================================
+# 5. aşama: simülasyon verisi (yürüyüş ağı, durak noktaları, yolculuk adımları)
+# Kaynak: sunum s.13 (giden yolcu 10 adım) ve s.14 (gelen yolcu 6 adım). Konumlar görsel yorum.
+# =============================================================================
+NODES = {}
+EDGES = []
+def node(name, x, z, y=0.0):
+    NODES[name] = [round(x, 2), y, round(z, 2)]
+def edge(a, b):
+    EDGES.append([a, b])
+for k in range(12):
+    a = k * 30
+    node(f"C{a}", *lp("orta", 10.5, a)); node(f"W{a}", *lp("bati", 8.5, a))
+    edge(f"C{a}", f"C{(a + 30) % 360}"); edge(f"W{a}", f"W{(a + 30) % 360}")
+eang = [120, 150, 180, 210, 240, 270, 300, 330]
+for a in eang: node(f"E{a}", *lp("dogu", 8.0, a))
+for a, b in zip(eang, eang[1:]): edge(f"E{a}", f"E{b}")
+for a, b in (("C180", "W0"), ("C150", "W30"), ("C210", "W330"), ("C0", "E180"), ("C330", "E210"), ("C30", "E150")): edge(a, b)
+node("D_in", 0, 16.3); node("D_door", 0, 19.3); node("D_out", 0, 23.0)
+edge("D_in", "C90"); edge("D_in", "C60"); edge("D_in", "C120"); edge("D_in", "D_door"); edge("D_door", "D_out")
+node("curb_drop", -3.0, 29.2); node("curb_pick", 3.0, 29.2); edge("D_out", "curb_drop"); edge("D_out", "curb_pick")
+node("R", *lp("orta", 13.9, 62)); edge("R", "C60"); edge("R", "D_in")
+node("RE", *lp("orta", 15.9, 40)); node("G", *lp("orta", 16.75, 60)); edge("R", "RE"); edge("RE", "G")
+node("B", *lp("orta", 15.0, 99)); edge("B", "D_in")
+for i, a in enumerate((252, 270, 288)):
+    node(f"S{i}", *lp("orta", 11.2, a)); edge(f"S{i}", f"C{int(round(a / 30.0) * 30) % 360}")
+node("BT", *lp("orta", 5.5, 200)); edge("BT", "C210"); edge("BT", "C180")
+node("PD", *lp("orta", 8.4, 128)); edge("PD", "C120"); edge("PD", "C150")
+node("GI", *lp("orta", 17.6, 222)); node("GO", *lp("orta", 21.8, 222)); edge("GI", "C210"); edge("GI", "C240"); edge("GI", "GO")
+for i, a in enumerate((298, 316, 334)):
+    node(f"T{i}", *lp("bati", 11.9, a)); edge(f"T{i}", f"W{int(round(a / 30.0) * 30) % 360}")
+node("PA", *lp("bati", 12.6, 168)); edge("PA", "W150"); edge("PA", "W180")
+node("WGI", *lp("bati", 16.4, 212)); node("WGO", *lp("bati", 20.6, 212)); edge("WGI", "W210"); edge("WGI", "WGO")
+for i, a in enumerate((205, 240, 275)):
+    node(f"L{i}", *lp("dogu", 10.6, a)); edge(f"L{i}", f"E{int(round(a / 30.0) * 30)}")
+node("X", *lp("dogu", 11.6, 14)); edge("X", "E330"); edge("X", "C0")
+# araç yolları (ağ dışı, sıralı noktalar)
+ROUTES = {
+    "giris_yaklasma": [[2.0, 0, 118.0], [2.0, 0, 52.0], [33.0, 0, 45.0], [37.0, 0, 37.0], [32.0, 0, 29.6], [-3.0, 0, 29.2]],
+    "giris_alma": [[2.0, 0, 118.0], [2.0, 0, 52.0], [33.0, 0, 45.0], [37.0, 0, 37.0], [32.0, 0, 29.6], [3.0, 0, 29.2]],
+    "otoparka": [[-3.0, 0, 29.2], [-32.0, 0, 29.6], [-37.0, 0, 37.0], [-33.0, 0, 45.0], [-2.0, 0, 52.0], [-2.0, 0, 118.0]],
+    "cikis": [[3.0, 0, 29.2], [-32.0, 0, 29.6], [-37.0, 0, 37.0], [-33.0, 0, 45.0], [-2.0, 0, 52.0], [-2.0, 0, 118.0]],
+    "apron_gidis": [NODES["GO"], [-6.0, 0, -32.0], [-12.0, 0, -60.0], [-12.6, 0, -71.2]],
+    "apron_gelis": [[27.5, 0, -85.0], [8.0, 0, -38.0], [-30.0, 0, -31.0], NODES["WGO"]],
+}
+data["sim"] = {
+    "evidence": "varsayim",
+    "source": "sunum s.13 ve s.14 yolcu akışları; süreler varsayım",
+    "nodes": NODES, "edges": EDGES, "routes": ROUTES,
+    "jets": {"gidis": [-13.3, 0, -76.6], "gelis": [29.2, 0, -90.6]},
+    "departureSteps": ["Terminale gelir, aracını valeye bırakır", "Bekleme salonuna alınır", "Yolcu hizmet memuru atanır",
+                       "İçecek ikramı", "iPad ile menüden seçer", "Yemeğini yer", "Mağazaları gezer",
+                       "Uçuşa davet edilir", "Pasaport kontrolü", "Lüks araçla uçağa transfer"],
+    "arrivalSteps": ["Uçak kapısında karşılanır", "Lüks araçla terminale", "Pasaport işlemleri", "Lounge'a alınır", "İkramlar", "Aracına eşlik edilir"],
+    "bellSteps": ["Girişte bekler", "Bagajı araçtan alır", "Bagaj X-ray", "Bagaj bekleme odası", "Bagajı araca yükler", "Yerine döner"],
+    "geSteps": ["Karşılama bankosunda", "Misafire atanır", "Misafire eşlik eder", "Yerine döner"],
+}
 data["meta"]["counts"] = {"items": len(I), "catalog": len(C), "walls": len(W)}
 data["spaces"][0]["area"] = round(area(poly), 1)
 

@@ -15,6 +15,10 @@ import { setSiteNight } from '../exterior/materials'
 import { applyEmissive, mats } from './materials'
 import { NightLights } from './NightLights'
 import { setRoofGlow } from './ShellRoof'
+import { SimRunner } from '../sim/SimRunner'
+import { People } from '../sim/People'
+import { Density } from '../sim/Density'
+import { FollowCam } from '../sim/FollowCam'
 
 
 const PRESETS: Record<LightPreset, {
@@ -239,6 +243,10 @@ export function Scene() {
       <OrbitControls makeDefault target={CTRL_TARGET} enableDamping dampingFactor={0.08}
         minDistance={8} maxDistance={600} maxPolarAngle={1.38} />
       <CameraBridge />
+      <SimRunner />
+      <Suspense fallback={null}><People /></Suspense>
+      <Density />
+      <FollowCam />
       <Effects />
     </Canvas>
   )
