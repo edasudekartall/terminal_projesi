@@ -374,8 +374,9 @@ space("teras-asma-dogu", "Sigara terası (asma kat)", "terrace", "asma", sector(
 space("koridor-asma-dogu", "Asma kat dolaşım", "circulation", "asma", sector("dogu", 9.8, 11.2, 46, 176), finish="mermer_krem", evidence="varsayim", source="plan okuması")
 
 for (wid, floor, path, h, y) in room_walls:
+    mat = "duvar_kagidi" if wid.startswith("duvar-suit") else "beyaz_tas"
     W.append({"id": wid, "kind": "ic_duvar", "floorId": floor, "path": path, "height": h, "thickness": 0.18,
-              "material": "beyaz_tas", "baseY": y, "evidence": "varsayim"})
+              "material": mat, "baseY": y, "evidence": "varsayim"})
 
 # --- asma kat döşemeleri ---
 data["slabs"].append({"id": "asma-kat-bati", "floorId": "asma", "center": [-34.7, -1.0], "inner": 4.6, "outer": 16.9,
@@ -495,6 +496,75 @@ for (x, z, rot) in ((-6.0, 27.0, 90), (6.5, 27.0, 90), (-11.0, -73.0, 25), (32.0
     n["i"] += 1
     I.append({"id": f"sedan-uzun-{n['i']:03d}", "catalogId": "sedan-uzun", "spaceId": None, "floorId": "giris",
               "position": [x, 0, z], "rotation": rot, "evidence": "varsayim"})
+
+# =============================================================================
+# v7: süitler, mescit, spa ve cam asansör (gerçek fotoğraflar referans)
+# =============================================================================
+cat("yatak-cift", "Çift kişilik yatak, kapitone başlık", "oturma", 1.9, 2.15, 1.25, "proc:bed", ["beyaz_kumas", "bukle_krem"], "Gerçek fotoğraf: süit")
+cat("yumurta-koltuk", "Yumurta koltuk, adaçayı yeşili", "oturma", 0.85, 0.8, 1.05, "proc:egg_chair", ["kadife_adacayi", "siyah_metal"], "Gerçek fotoğraf: süit")
+cat("halka-avize", "Halka avize", "aydinlatma", 1.2, 1.2, 0.9, "proc:ring_chandelier", ["pirinc", "led"], "Gerçek fotoğraf: süit")
+cat("perde", "Boy perde, gri", "dekor", 3.0, 0.15, 3.0, "proc:drape", ["perde_gri"], "Gerçek fotoğraf: süit")
+cat("konsol-tv", "Mermer konsol ve televizyon", "masa", 1.8, 0.45, 1.9, "proc:console_tv", ["mermer_beyaz", "ekran_cerceve"], "Gerçek fotoğraf: süit")
+cat("beyaz-sehpa", "Beyaz yuvarlak sehpa", "masa", 0.8, 0.8, 0.4, "proc:white_table", ["beyaz_kompozit"])
+cat("hali-suit", "Krem halı, mavi ve vizon desen", "zemin", 3.2, 2.4, 0.015, "proc:suite_rug", ["hali_suit"], "Gerçek fotoğraf: süit")
+cat("seccade-alan", "Mescit halısı", "zemin", 5.0, 4.0, 0.015, "proc:prayer_carpet", ["hali_mescit"], "Gerçek fotoğraf: mescit")
+cat("abdest-unitesi", "Abdest ünitesi: taş duvar, bronz musluklar, taş oturak", "ekipman", 2.4, 0.8, 2.4, "proc:ablution", ["krem_tas", "bronz", "beyaz_tas"], "Gerçek fotoğraf: mescit")
+cat("makyaj-masasi", "Meşe makyaj masası, ampullü ayna", "masa", 0.9, 0.55, 2.0, "proc:vanity", ["ahsap_cita", "krem_tas", "lamba_isik"], "Gerçek fotoğraf: mescit")
+cat("cam-asansor", "Yuvarlak panoramik cam asansör", "yapi", 2.2, 2.2, 9.5, "proc:glass_elevator", ["cam_ic", "pirinc"], "Gerçek fotoğraf: spa girişi")
+cat("dairesel-merdiven", "Cam korkuluklu dairesel merdiven", "yapi", 7.6, 7.6, 5.6, "proc:spiral_stair", ["ahsap_zemin", "cam_ic", "pirinc"], "Gerçek fotoğraf: spa girişi")
+cat("mozaik-pano", "Mavi cam mozaik pano", "dekor", 2.2, 0.06, 2.6, "proc:mosaic_panel", ["mozaik_mavi", "pirinc"], "Gerçek fotoğraf: spa girişi")
+
+def suite(lid, a0, a1, r0, idx):
+    am = (a0 + a1) / 2
+    gr = glass_r_l(lid, am) - 0.4
+    span = a1 - a0
+    sid = f"suit-{idx}"
+    Y = 5.5
+    # yatak: iç duvara yaslı, başlık iç duvarda, cama bakar
+    x, z = lp(lid, r0 + 1.25, am - span * 0.2)
+    cxl, czl, _ = LOBE[lid]
+    face_out = toward(x, z, cxl, czl) + 180
+    n["i"] += 1
+    I.append({"id": f"yatak-{n['i']:03d}", "catalogId": "yatak-cift", "spaceId": sid, "floorId": "asma", "position": [x, Y, z], "rotation": round(face_out, 1), "evidence": "gorsel_yorum"})
+    # cam önü oturma: kanepe, iki yumurta koltuk, beyaz sehpa, halı
+    rm = (r0 + 2.6 + gr) / 2 + 0.6
+    oitem("hali-suit", lid, rm, am, round(face_out, 1), y=Y, space=sid, floor="asma")
+    oitem("beyaz-sehpa", lid, rm, am, 0, y=Y, space=sid, floor="asma")
+    oitem("yumurta-koltuk", lid, rm + 0.1, am - span * 0.22, None, y=Y, space=sid, floor="asma")
+    oitem("yumurta-koltuk", lid, rm + 0.1, am + span * 0.22, None, y=Y, space=sid, floor="asma")
+    xs, zs = lp(lid, rm - 0.95, am + span * 0.05)
+    n["i"] += 1
+    I.append({"id": f"kanepe-{n['i']:03d}", "catalogId": "kanepe-kavisli", "spaceId": sid, "floorId": "asma", "position": [xs, Y, zs], "rotation": round(face_out, 1), "evidence": "gorsel_yorum", "params": {"radius": 2.6}})
+    # perdeler camın iki kenarında, avize, konsol yan duvarda
+    for k in (-1, 1):
+        a = am + k * span * 0.36
+        oitem("perde", lid, glass_r_l(lid, a) - 0.35, a, None, y=Y, space=sid, floor="asma")
+    oitem("halka-avize", lid, rm, am, 0, y=Y + 2.95, space=sid, floor="asma")
+    xc, zc = lp(lid, (r0 + gr) / 2, a0 + 1.6)
+    n["i"] += 1
+    I.append({"id": f"konsol-tv-{n['i']:03d}", "catalogId": "konsol-tv", "spaceId": sid, "floorId": "asma", "position": [xc, Y, zc], "rotation": round(toward(xc, zc, *lp(lid, (r0 + gr) / 2, am)), 1), "evidence": "gorsel_yorum"})
+    oitem("cicek-kase", lid, (r0 + gr) / 2, a0 + 1.6, None, y=Y + 0.82, space=sid, floor="asma")
+
+for k, (a0, a1) in enumerate([(130, 162), (100, 130), (78, 100), (60, 78)]):
+    suite("bati", a0, a1, 8.0, k + 1)
+for k, (a0, a1) in enumerate([(124, 148), (100, 124), (76, 100), (48, 76)]):
+    suite("dogu", a0, a1, 11.2, k + 5)
+
+# Mescitler: halı ve abdest köşesi
+for sid, lid, r, a, floor, Y in (("mescit-giris", "dogu", 13.4, (80 + SERV_A1) / 2, "giris", 0.0), ("mescit-asma", "bati", 12.0, 286, "asma", 5.5)):
+    oitem("seccade-alan", lid, r, a, None, y=Y, space=sid, floor=floor)
+x, z = lp("dogu", SERV_R + 0.6, 84)
+n["i"] += 1
+I.append({"id": "abdest-giris", "catalogId": "abdest-unitesi", "spaceId": "mescit-giris", "floorId": "giris", "position": [x, 0, z], "rotation": round(toward(x, z, CX, CZ) + 180, 1), "evidence": "gorsel_yorum"})
+x, z = lp("dogu", SERV_R + 0.5, SERV_A1 - 3)
+n["i"] += 1
+I.append({"id": "makyaj-giris", "catalogId": "makyaj-masasi", "spaceId": "mescit-giris", "floorId": "giris", "position": [x, 0, z], "rotation": round(toward(x, z, CX, CZ) + 180, 1), "evidence": "gorsel_yorum"})
+
+# Batı lobu merkezi: cam asansör ve çevresinde dairesel merdiven
+I.append({"id": "asansor-bati", "catalogId": "cam-asansor", "spaceId": "merdiven-bati", "floorId": "giris", "position": [-34.7, 0, -1.0], "rotation": 0, "evidence": "gorsel_yorum"})
+I.append({"id": "merdiven-bati-spiral", "catalogId": "dairesel-merdiven", "spaceId": "merdiven-bati", "floorId": "giris", "position": [-34.7, 0, -1.0], "rotation": 0, "evidence": "gorsel_yorum"})
+# Spa girişi: mavi cam mozaik pano (spa iç duvarı)
+oitem("mozaik-pano", "bati", 7.85, 314, None, y=7.0, space="spa", floor="asma")
 data["meta"]["counts"] = {"items": len(I), "catalog": len(C), "walls": len(W)}
 data["spaces"][0]["area"] = round(area(poly), 1)
 

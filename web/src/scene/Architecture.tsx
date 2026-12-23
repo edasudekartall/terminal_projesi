@@ -151,7 +151,7 @@ function SolidWall({ wall }: { wall: Wall }) {
   })
   return (
     <group ref={group}>
-      <mesh geometry={geo.body} material={m.beyaz_tas} castShadow receiveShadow />
+      <mesh geometry={geo.body} material={(wall.material && wall.material in m ? (m as unknown as Record<string, THREE.Material>)[wall.material] : m.beyaz_tas)} castShadow receiveShadow />
       {geo.band && <mesh geometry={geo.band} material={wall.upper ? m.bronz : m.koyu_bant} castShadow />}
       {geo.upper && <mesh geometry={geo.upper} material={m.koyu_yildiz} castShadow receiveShadow />}
       {doors.map((o) => <Door key={o.id} wall={wall} at={o.at} width={o.width} height={o.height} kind={o.kind} />)}

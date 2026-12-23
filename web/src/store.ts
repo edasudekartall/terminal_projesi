@@ -20,6 +20,10 @@ export const PLACES: Place[] = [
   { id: 'bekleme', label: 'Bekleme salonu', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [12, 1.65, -3], t: [-4, 0.9, -13] },
   { id: 'lounge', label: 'Lounge', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [41, 1.65, 9], t: [30, 1.0, -3] },
   { id: 'alacarte', label: 'A la Carte ve bar', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-37, 1.65, 3], t: [-29, 0.9, -10] },
+  { id: 'suit', label: 'Süit', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [31.39, 7.3, 16.44], t: [28.69, 6.2, 12.35] },
+  { id: 'spa', label: 'Spa ve cam asansör', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [-29.63, 7.15, -2.85], t: [-31.5, 6.8, -5.8] },
+  { id: 'asansor', label: 'Asansör ve merdiven', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-29.5, 1.65, 4.5], t: [-34.7, 3.2, -1] },
+  { id: 'mescit', label: 'Mescit', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [36.6, 1.65, 16.9], t: [33.8, 0.8, 13.6] },
   { id: 'maket', label: 'Kesit maket', group: 'Plan', mode: 'maket', roof: 'kesit', p: [-30, 120, 150], t: [0, 0, 0] },
 ]
 
@@ -54,7 +58,7 @@ export const useApp = create<AppState>((set) => ({
   inside: false,
   goPlace: (id) => set((st) => {
     const pl = PLACES.find((x) => x.id === id)!
-    return { place: id, inside: pl.group === 'İçerisi', mode: pl.mode, roof: pl.roof, view: '3b', camGoal: { p: pl.p, t: pl.t, n: (st.camGoal?.n ?? 0) + 1 } }
+    return { place: id, inside: pl.group === 'İçerisi' || pl.group === 'Asma kat', mode: pl.mode, roof: pl.roof, view: '3b', camGoal: { p: pl.p, t: pl.t, n: (st.camGoal?.n ?? 0) + 1 } }
   }),
   mode: 'dis',
   setMode: (mode) => set((st) => ({ mode, inside: false, roof: mode === 'dis' ? 'tam' : 'kesit', camGoal: { p: mode === 'dis' ? [0, 4.2, 112] : [-30, 120, 150], t: mode === 'dis' ? [0, 7.5, 16] : [0, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),

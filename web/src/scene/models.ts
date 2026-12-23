@@ -503,6 +503,164 @@ export function flowerPedestal(): Part[] {
   ]
 }
 
+// --- v7: süit, mescit, spa ---------------------------------------------------
+
+/** Çift kişilik yatak: kapitone yüksek başlık (−z), beyaz nevresim, yastıklar. */
+export function bed(): Part[] {
+  const rb = (w: number, h: number, d: number, r = 0.05) => new RoundedBoxGeometry(w, h, d, 4, r)
+  const base = at(rb(1.9, 0.32, 2.05, 0.04), 0, 0.2, 0.05)
+  const matt = at(rb(1.84, 0.26, 2.0, 0.08), 0, 0.48, 0.06)
+  const head: THREE.BufferGeometry[] = [at(rb(2.1, 1.25, 0.14, 0.05), 0, 0.62, -1.02)]
+  for (let i = -3; i <= 3; i++) for (let j = 0; j < 3; j++) head.push(at(rb(0.27, 0.3, 0.06, 0.04), i * 0.29, 0.5 + j * 0.32, -0.93))
+  const pillows = [-0.45, 0.45].map((x) => at(rb(0.68, 0.18, 0.42, 0.08), x, 0.68, -0.68, 0, -0.35))
+  const throwB = at(rb(1.9, 0.04, 0.55, 0.02), 0, 0.62, 0.62)
+  return [
+    { geo: merge([matt, ...pillows]), mat: 'beyaz_kumas', shadow: true }, { geo: merge([base, ...head]), mat: 'bukle_krem', shadow: true },
+    { geo: throwB, mat: 'perde_gri', shadow: true },
+  ]
+}
+
+/** Yumurta koltuk: kabuk biçimli oturak, ince metal ayak. Ön yüz +z. */
+export function eggChair(): Part[] {
+  const shell = new THREE.SphereGeometry(0.46, 40, 24, Math.PI * 0.12, Math.PI * 1.76, 0, Math.PI * 0.62)
+  shell.scale(1, 1.25, 1); shell.rotateY(Math.PI / 2 + Math.PI); shell.translate(0, 0.42, -0.05)
+  const seat = at(new RoundedBoxGeometry(0.62, 0.12, 0.55, 3, 0.05), 0, 0.42, 0.06)
+  const ped = lathe([[0, 0], [0.32, 0], [0.32, 0.015], [0.03, 0.03], [0.025, 0.38], [0, 0.38]], 24)
+  return [{ geo: merge([shell, seat]), mat: 'kadife_adacayi', shadow: true }, { geo: ped, mat: 'siyah_metal', shadow: true }]
+}
+
+/** Heykelsi halka avize (asılı, origin = tavan bağlantısı). */
+export function ringChandelier(): Part[] {
+  const rings: THREE.BufferGeometry[] = [], leds: THREE.BufferGeometry[] = []
+  const specs: [number, number, number, number][] = [[0.55, -0.55, 0.3, 0.2], [0.42, -0.7, -0.4, 0.5], [0.3, -0.82, 0.6, -0.3]]
+  for (const [R, y, rx, rz] of specs) {
+    const t = new THREE.TorusGeometry(R, 0.022, 10, 64); t.rotateX(Math.PI / 2 + rx); t.rotateZ(rz); t.translate(0, y, 0); rings.push(t)
+    const l = new THREE.TorusGeometry(R - 0.02, 0.008, 6, 64); l.rotateX(Math.PI / 2 + rx); l.rotateZ(rz); l.translate(0, y - 0.015, 0); leds.push(l)
+  }
+  const rod = new THREE.CylinderGeometry(0.006, 0.006, 0.5, 6); rod.translate(0, -0.25, 0)
+  return [{ geo: merge([...rings, rod]), mat: 'pirinc', shadow: true }, { geo: merge(leds), mat: 'led' }]
+}
+
+/** Boy perde: dalgalı kumaş paneli (genişlik 1,2 m, yükseklik 2,9 m). */
+export function drape(): Part[] {
+  const g = new THREE.PlaneGeometry(1.2, 2.9, 40, 1)
+  const p = g.attributes.position
+  for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 18) * 0.05)
+  g.computeVertexNormals(); g.translate(0, 1.47, 0)
+  return [{ geo: g, mat: 'perde_gri', shadow: true }]
+}
+
+/** Mermer konsol ve duvarda televizyon. */
+export function consoleTv(): Part[] {
+  const top = at(new RoundedBoxGeometry(1.8, 0.06, 0.45, 2, 0.015), 0, 0.78, 0)
+  const legs = [-0.82, 0.82].map((x) => at(new THREE.BoxGeometry(0.06, 0.75, 0.4), x, 0.375, 0))
+  const tvf = at(new RoundedBoxGeometry(1.4, 0.82, 0.04, 2, 0.01), 0, 1.55, -0.2)
+  const tvs = at(new THREE.PlaneGeometry(1.36, 0.78), 0, 1.55, -0.178)
+  return [{ geo: merge([top, ...legs]), mat: 'mermer_beyaz', shadow: true }, { geo: tvf, mat: 'ekran_cerceve' }, { geo: tvs, mat: 'koyu_cam' }]
+}
+
+/** Beyaz yuvarlak alçak sehpa. */
+export function whiteTable(): Part[] {
+  return [{ geo: lathe(roundedCylProfile(0.4, 0, 0.4, 0.04, 3), 48), mat: 'beyaz_kompozit', shadow: true }]
+}
+
+/** Süit halısı. */
+export function suiteRug(): Part[] {
+  const g = new THREE.PlaneGeometry(3.2, 2.4); g.rotateX(-Math.PI / 2); g.translate(0, 0.012, 0)
+  return [{ geo: g, mat: 'hali_suit' }]
+}
+
+/** Mescit halısı: 5 × 4 m, seccade bölmeleri (1 × 1,25 m). */
+export function prayerCarpet(): Part[] {
+  const g = new THREE.PlaneGeometry(5, 4); g.rotateX(-Math.PI / 2)
+  const uv = g.attributes.uv
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 5, uv.getY(i) * 3.2)
+  g.translate(0, 0.03, 0)
+  return [{ geo: g, mat: 'hali_mescit' }]
+}
+
+/** Abdest ünitesi: krem taş duvar, üç bronz musluk, alçak taş oturaklar, bronz tutunma barı. Ön yüz +z. */
+export function ablution(): Part[] {
+  const wall = at(new THREE.BoxGeometry(2.4, 2.4, 0.2), 0, 1.2, -0.3)
+  const seats: THREE.BufferGeometry[] = [], bronze: THREE.BufferGeometry[] = []
+  for (const x of [-0.75, 0, 0.75]) {
+    seats.push(at(new RoundedBoxGeometry(0.42, 0.38, 0.38, 2, 0.03), x, 0.19, 0.25))
+    const tap = new THREE.CylinderGeometry(0.018, 0.018, 0.2, 10); tap.rotateX(Math.PI / 2); bronze.push(at(tap, x, 0.92, -0.1))
+    bronze.push(at(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 16), x, 0.92, -0.19, 0, Math.PI / 2))
+    const bar = new THREE.CylinderGeometry(0.014, 0.014, 0.42, 8); bar.rotateZ(Math.PI / 2); bronze.push(at(bar, x, 0.32, -0.12))
+  }
+  const trough = at(new THREE.BoxGeometry(2.3, 0.06, 0.32), 0, 0.03, -0.04)
+  return [
+    { geo: wall, mat: 'krem_tas', shadow: true }, { geo: merge([...seats, trough]), mat: 'beyaz_tas', shadow: true },
+    { geo: merge(bronze), mat: 'bronz', shadow: true },
+  ]
+}
+
+/** Meşe makyaj masası ve ampullü ayna. Ön yüz +z. */
+export function vanity(): Part[] {
+  const body = at(new RoundedBoxGeometry(0.9, 0.82, 0.5, 3, 0.06), 0, 0.41, 0)
+  const top = at(new RoundedBoxGeometry(0.94, 0.04, 0.54, 2, 0.015), 0, 0.84, 0)
+  const mirror = at(new THREE.PlaneGeometry(0.62, 0.86), 0, 1.5, -0.24)
+  const bulbs: THREE.BufferGeometry[] = []
+  for (const x of [-0.36, 0.36]) for (let j = 0; j < 4; j++) bulbs.push(at(new THREE.SphereGeometry(0.035, 12, 8), x, 1.15 + j * 0.24, -0.22))
+  return [
+    { geo: body, mat: 'ahsap_cita', shadow: true }, { geo: top, mat: 'krem_tas', shadow: true },
+    { geo: mirror, mat: 'ayna' }, { geo: merge(bulbs), mat: 'lamba_isik' },
+  ]
+}
+
+/** Yuvarlak panoramik cam asansör: pirinç halkalar, cam silindir, kabin. */
+export function glassElevator(): Part[] {
+  const R = 1.05, H = 9.4
+  const glass = new THREE.CylinderGeometry(R, R, H, 48, 1, true); glass.translate(0, H / 2, 0)
+  const rings: THREE.BufferGeometry[] = []
+  for (const y of [0.05, 2.6, 5.4, 5.75, 8.2, H]) { const t = new THREE.TorusGeometry(R, 0.035, 8, 48); t.rotateX(Math.PI / 2); t.translate(0, y, 0); rings.push(t) }
+  for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; rings.push(at(new THREE.CylinderGeometry(0.025, 0.025, H, 8), Math.cos(a) * R, H / 2, Math.sin(a) * R)) }
+  const cab = lathe(roundedCylProfile(0.9, 0.0, 0.08, 0.02, 2), 40)
+  return [{ geo: glass, mat: 'cam_ic' }, { geo: merge(rings), mat: 'pirinc', shadow: true }, { geo: cab, mat: 'koyu_tas' }]
+}
+
+/** Asansörü saran dairesel merdiven: ahşap basamaklar, cam korkuluk, pirinç küpeşte (0 → 5,5 m). */
+export function spiralStair(): Part[] {
+  const rIn = 1.5, rOut = 3.3, H = 5.5, steps = 32, turn = Math.PI * 1.7
+  const treads: THREE.BufferGeometry[] = []
+  for (let i = 0; i < steps; i++) {
+    const a0 = (i / steps) * turn, a1 = ((i + 1) / steps) * turn
+    const sh = new THREE.Shape()
+    sh.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn); sh.lineTo(Math.cos(a0) * rOut, Math.sin(a0) * rOut)
+    sh.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut); sh.lineTo(Math.cos(a1) * rIn, Math.sin(a1) * rIn)
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false }); g.rotateX(-Math.PI / 2)
+    g.translate(0, ((i + 1) / steps) * H - 0.06, 0)
+    treads.push(g)
+  }
+  // dış cam korkuluk: sarmal bant
+  const band = (r: number, h0: number, h1: number) => {
+    const pos: number[] = [], idx: number[] = []
+    const n = 120
+    for (let j = 0; j <= n; j++) {
+      const t = j / n, a = t * turn, y = t * H
+      pos.push(Math.cos(a) * r, y + h0, Math.sin(a) * r, Math.cos(a) * r, y + h1, Math.sin(a) * r)
+      if (j > 0) { const b = (j - 1) * 2; idx.push(b, b + 2, b + 3, b, b + 3, b + 1) }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals()
+    return g
+  }
+  const glass = band(rOut - 0.04, 0.05, 1.05)
+  const rail = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 60 }, (_, j) => { const t = j / 59, a = t * turn; return new THREE.Vector3(Math.cos(a) * (rOut - 0.04), t * H + 1.08, Math.sin(a) * (rOut - 0.04)) })), 120, 0.03, 8, false)
+  const stringer = band(rIn, -0.25, 0.02)
+  return [
+    { geo: merge(treads), mat: 'ahsap_zemin', shadow: true }, { geo: glass, mat: 'cam_ic' },
+    { geo: rail, mat: 'pirinc', shadow: true }, { geo: stringer, mat: 'beyaz_kompozit', shadow: true },
+  ]
+}
+
+/** Mavi cam mozaik pano (duvar üstü, merkezli). */
+export function mosaicPanel(): Part[] {
+  const panel = new THREE.PlaneGeometry(2.0, 2.4); panel.translate(0, 0, 0.03)
+  const frame = at(new THREE.BoxGeometry(2.1, 2.5, 0.03), 0, 0, 0.012)
+  return [{ geo: panel, mat: 'mozaik_mavi' }, { geo: frame, mat: 'pirinc' }]
+}
+
 export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:tub_chair': tubChair,
   'proc:coffee_table': coffeeTable,
@@ -524,6 +682,19 @@ export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:bell_cart': bellCart,
   'proc:sedan': sedan,
   'proc:boutique': boutique,
+  'proc:bed': bed,
+  'proc:egg_chair': eggChair,
+  'proc:ring_chandelier': ringChandelier,
+  'proc:drape': drape,
+  'proc:console_tv': consoleTv,
+  'proc:white_table': whiteTable,
+  'proc:suite_rug': suiteRug,
+  'proc:prayer_carpet': prayerCarpet,
+  'proc:ablution': ablution,
+  'proc:vanity': vanity,
+  'proc:glass_elevator': glassElevator,
+  'proc:spiral_stair': spiralStair,
+  'proc:mosaic_panel': mosaicPanel,
   'proc:flower_pedestal': flowerPedestal,
   'proc:cloth_table': clothTable,
   'proc:camel_chair': camelChair,

@@ -179,14 +179,20 @@ function Ground() {
 }
 
 /** Test ve ekran görüntüsü için kamera köprüsü. */
+const CTRL_TARGET = new THREE.Vector3(0, 7.5, 16)
+
 function CameraBridge() {
   const { camera, controls } = useThree()
   const goal = useApp((s) => s.camGoal)
   useEffect(() => {
     if (!goal) return
     camera.position.set(...goal.p)
-    const c = controls as unknown as { target: THREE.Vector3; update: () => void } | null
-    if (c) { c.target.set(...goal.t); c.update() }
+    const c = controls as unknown as { target: THREE.Vector3; update: () => void; minDistance: number; maxPolarAngle: number } | null
+    if (c) {
+      const inside = useApp.getState().inside
+      c.minDistance = inside ? 0.3 : 8; c.maxPolarAngle = inside ? 2.6 : 1.38
+      c.target.set(...goal.t); c.update()
+    }
   }, [goal, camera, controls])
   useEffect(() => {
     ;(window as unknown as { __view: (p: number[], t: number[]) => void }).__view = (p, t) => {
@@ -230,7 +236,7 @@ export function Scene() {
       <Architecture />
       <ShellRoof />
       <Furniture />
-      <OrbitControls makeDefault target={[0, 7.5, 16]} enableDamping dampingFactor={0.08}
+      <OrbitControls makeDefault target={CTRL_TARGET} enableDamping dampingFactor={0.08}
         minDistance={8} maxDistance={600} maxPolarAngle={1.38} />
       <CameraBridge />
       <Effects />

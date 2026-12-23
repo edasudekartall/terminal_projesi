@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {
   boucleBump, leafTexture, woodCeilingTexture, woodSlatTexture, marbleRoughness, marbleTexture, onyxTexture, paintingTexture,
-  bluePaintingTexture, petalTexture, burlTexture, marblePlainTexture, greenGlassTexture, greenRugTexture, rugTexture, starWallTexture, screenTexture, stonePanelTexture, velvetBump,
+  bluePaintingTexture, petalTexture, burlTexture, marblePlainTexture, suiteRugTexture, prayerRugTexture, mosaicTexture, wallpaperTexture, greenGlassTexture, greenRugTexture, rugTexture, starWallTexture, screenTexture, stonePanelTexture, velvetBump,
 } from './textures'
 
 // Fiziksel tabanlı malzemeler. Adlar terminal.json içindeki "materials" alanıyla aynı.
@@ -101,6 +101,12 @@ function build() {
     ayna: new THREE.MeshStandardMaterial({ color: '#d6dde0', roughness: 0.04, metalness: 1, envMapIntensity: 1.6 }),
     koyu_seramik: new THREE.MeshPhysicalMaterial({ color: '#3b3530', roughness: 0.55, clearcoat: 0.3 }),
     mermer_sade: (() => { const t = marblePlainTexture(); t.repeat.set(0.25, 0.25); return new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.12, clearcoat: 0.7, clearcoatRoughness: 0.06, color: '#f4ece0' }) })(),
+    hali_suit: new THREE.MeshStandardMaterial({ map: suiteRugTexture(), roughness: 1 }),
+    hali_mescit: new THREE.MeshStandardMaterial({ map: prayerRugTexture(), roughness: 1 }),
+    mozaik_mavi: new THREE.MeshPhysicalMaterial({ map: mosaicTexture(), roughness: 0.15, clearcoat: 0.8, emissiveMap: mosaicTexture(), emissive: '#ffffff', emissiveIntensity: 0.08 }),
+    duvar_kagidi: new THREE.MeshStandardMaterial({ map: (() => { const t = wallpaperTexture(); t.repeat.set(1 / 1.5, 1 / 1.5); return t })(), roughness: 0.75 }),
+    perde_gri: new THREE.MeshPhysicalMaterial({ color: '#9a9690', roughness: 0.9, sheen: 0.5, sheenColor: new THREE.Color('#d8d4cc'), side: THREE.DoubleSide }),
+    kadife_adacayi: new THREE.MeshPhysicalMaterial({ color: '#8fa38a', roughness: 0.8, bumpMap: velvet, bumpScale: 0.5, sheen: 1, sheenColor: new THREE.Color('#c9d8c0'), sheenRoughness: 0.5 }),
     zemin_yesil: new THREE.MeshStandardMaterial({ color: '#1d3a2b', roughness: 0.95 }),
   }
   return m

@@ -385,3 +385,61 @@ export const greenRugTexture = () => memo('greenRug', () => {
     return [mix(40, 120, k * 0.8), mix(62, 150, k * 0.85), mix(44, 112, k * 0.75)]
   }, 1)
 })
+
+/** Süit halısı: krem zemin üstünde mavi ve vizon soyut lekeler. */
+export const suiteRugTexture = () => memo('suiteRug', () => {
+  const n = makeNoise(121, 8), n2 = makeNoise(123, 64)
+  return pixelTexture(1024, (u, v) => {
+    const a = fbm(n, u * 8, v * 8, 4), b = fbm(n, u * 8 + 31, v * 8 + 17, 4)
+    const pile = fbm(n2, u * 64, v * 64, 2)
+    let c: [number, number, number] = [232, 224, 210]
+    const blue = Math.max(0, Math.min(1, (a - 0.6) * 9)), taupe = Math.max(0, Math.min(1, (b - 0.6) * 9))
+    c = [mix(c[0], 64, blue), mix(c[1], 92, blue), mix(c[2], 138, blue)]
+    c = [mix(c[0], 150, taupe * (1 - blue)), mix(c[1], 132, taupe * (1 - blue)), mix(c[2], 116, taupe * (1 - blue))]
+    const k = 0.92 + pile * 0.1
+    return [c[0] * k, c[1] * k, c[2] * k]
+  })
+})
+
+/** Mescit halısı: koyu yeşil zeminde sıra sıra kemer motifli seccade bölmeleri. 1 tekrar = 1 bölme. */
+export const prayerRugTexture = () => memo('prayerRug', () => {
+  const n2 = makeNoise(131, 64)
+  return pixelTexture(512, (u, v) => {
+    const pile = fbm(n2, u * 64, v * 64, 2)
+    const ux = Math.abs(u - 0.5) * 2
+    const arch = v < 0.25 ? (ux < Math.sqrt(Math.max(0, 1 - Math.pow((0.25 - v) / 0.17, 2))) * 0.72 ? 1 : 0) : (ux < 0.72 ? 1 : 0)
+    const border = (u < 0.06 || u > 0.94 || v < 0.04 || v > 0.96) ? 1 : 0
+    const inner = arch && !border
+    const line = Math.abs(ux - 0.72) < 0.02 && v > 0.08 ? 1 : 0
+    let c: [number, number, number] = inner ? [34, 88, 62] : [96, 30, 34]
+    if (line || border) c = [196, 160, 92]
+    const k = 0.88 + pile * 0.16
+    return [c[0] * k, c[1] * k, c[2] * k]
+  })
+})
+
+/** Mavi cam mozaik: küçük kareler, tonlar karışık. */
+export const mosaicTexture = () => memo('mosaic', () => {
+  const r = rng(141)
+  const N = 40
+  const cells = Array.from({ length: N * N }, () => r())
+  return pixelTexture(512, (u, v) => {
+    const i = Math.floor(u * N), j = Math.floor(v * N)
+    const fu = u * N - i, fv = v * N - j
+    const grout = fu < 0.08 || fv < 0.08
+    const t = cells[j * N + i]
+    const swirl = 0.5 + 0.5 * Math.sin((u * 3 + v * 2 + Math.sin(v * 6) * 0.4) * Math.PI * 2)
+    if (grout) return [210, 214, 216]
+    return [mix(20, 90, t * 0.6 + swirl * 0.3), mix(70, 170, t * 0.5 + swirl * 0.4), mix(130, 220, t * 0.4 + swirl * 0.5)]
+  })
+})
+
+/** Gümüş gri dokulu duvar kağıdı (süit): dikey kumaş lifleri. 1 tekrar = 1,5 m. */
+export const wallpaperTexture = () => memo('wallpaper', () => {
+  const n = makeNoise(151, 128), n2 = makeNoise(153, 16)
+  return pixelTexture(512, (u, v) => {
+    const fib = fbm(n, u * 128, v * 8, 2), cloud = fbm(n2, u * 16, v * 16, 3)
+    const k = 0.8 + fib * 0.14 + cloud * 0.08
+    return [196 * k, 192 * k, 186 * k]
+  })
+})
