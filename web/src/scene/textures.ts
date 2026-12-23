@@ -443,3 +443,36 @@ export const wallpaperTexture = () => memo('wallpaper', () => {
     return [196 * k, 192 * k, 186 * k]
   })
 })
+
+/** Restoran halısı: krem zemin, vizon organik dallanma deseni. 1 tekrar = 3 m. */
+export const restaurantCarpetTexture = () => memo('restCarpet', () => {
+  const n = makeNoise(161, 8), n2 = makeNoise(163, 128)
+  return pixelTexture(1024, (u, v) => {
+    const t = fbm(n, u * 8, v * 8, 4)
+    const line = Math.abs(Math.sin((t * 7 + u * 1.5) * Math.PI))
+    const vein = Math.pow(1 - line, 18)
+    const pile = fbm(n2, u * 128, v * 128, 2)
+    const k = 0.92 + pile * 0.1
+    return [mix(228, 150, vein) * k, mix(218, 128, vein) * k, mix(200, 104, vein) * k]
+  })
+})
+
+/** Renkli soyut çiçek sanat ekranı (yazısız). */
+export const artScreenTexture = () => memo('artScreen', () => {
+  const [c, g] = canvas(1024)
+  const grad = g.createLinearGradient(0, 0, 1024, 1024)
+  grad.addColorStop(0, '#ff3d8b'); grad.addColorStop(0.5, '#ff8a3d'); grad.addColorStop(1, '#7a3dff')
+  g.fillStyle = grad; g.fillRect(0, 0, 1024, 1024)
+  const r = rng(171)
+  const cols = ['#ffd23f', '#3dd6ff', '#ff4fa3', '#7cff6b', '#ffffff', '#ff6a3d', '#5a3dff']
+  for (let k = 0; k < 26; k++) {
+    const x = r() * 1024, y = r() * 1024, R = 60 + r() * 160, petals = 5 + Math.floor(r() * 4)
+    g.save(); g.translate(x, y); g.rotate(r() * Math.PI)
+    g.globalAlpha = 0.75
+    g.fillStyle = cols[k % cols.length]
+    for (let p = 0; p < petals; p++) { g.rotate((Math.PI * 2) / petals); g.beginPath(); g.ellipse(0, -R * 0.5, R * 0.22, R * 0.5, 0, 0, Math.PI * 2); g.fill() }
+    g.globalAlpha = 1; g.fillStyle = cols[(k + 3) % cols.length]; g.beginPath(); g.arc(0, 0, R * 0.14, 0, Math.PI * 2); g.fill()
+    g.restore()
+  }
+  return toTexture(c, 1)
+})

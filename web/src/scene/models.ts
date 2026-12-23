@@ -661,6 +661,55 @@ export function mosaicPanel(): Part[] {
   return [{ geo: panel, mat: 'mozaik_mavi' }, { geo: frame, mat: 'pirinc' }]
 }
 
+// --- v8: restoran, bar, lobi ---------------------------------------------------
+
+/** Büyük duvar ekranı (merkezli, ön yüz +z). */
+export function artScreen(): Part[] {
+  const scr = new THREE.PlaneGeometry(5.0, 2.4); scr.translate(0, 0, 0.05)
+  const fr = new RoundedBoxGeometry(5.12, 2.52, 0.08, 2, 0.02); fr.translate(0, 0, 0.0)
+  return [{ geo: scr, mat: 'ekran_sanat' }, { geo: fr, mat: 'ekran_cerceve' }]
+}
+
+/** Cam tüp sarkıt avize: farklı boylarda ince cam silindirler, uçlarında ışık (origin = tavan). */
+export function tubePendant(): Part[] {
+  const r = hashRand('tup')
+  const tubes: THREE.BufferGeometry[] = [], tips: THREE.BufferGeometry[] = [], wires: THREE.BufferGeometry[] = []
+  for (let k = 0; k < 18; k++) {
+    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.5, len = 0.35 + r() * 0.5, drop = 0.5 + r() * 0.7
+    const x = Math.cos(a) * d, z = Math.sin(a) * d
+    tubes.push(at(new THREE.CylinderGeometry(0.035, 0.035, len, 12, 1, true), x, -drop - len / 2, z))
+    tips.push(at(new THREE.CylinderGeometry(0.03, 0.03, 0.03, 10), x, -drop - len + 0.03, z))
+    wires.push(at(new THREE.CylinderGeometry(0.002, 0.002, drop, 4), x, -drop / 2, z))
+  }
+  const canopy = lathe([[0, 0], [0.55, 0], [0.55, -0.03], [0, -0.03]], 32)
+  return [{ geo: merge(tubes), mat: 'cam_ic' }, { geo: merge(tips), mat: 'led' }, { geo: merge([...wires, canopy]), mat: 'pirinc' }]
+}
+
+/** Beyaz kuyruklu piyano ve tabure. Klavye +z yönünde. */
+export function grandPiano(): Part[] {
+  const sh = new THREE.Shape()
+  sh.moveTo(-0.74, 0.0); sh.lineTo(0.74, 0.0); sh.lineTo(0.74, -0.9)
+  sh.bezierCurveTo(0.74, -1.5, 0.3, -1.55, 0.15, -1.75)
+  sh.bezierCurveTo(0.0, -1.95, -0.25, -2.05, -0.45, -2.0)
+  sh.bezierCurveTo(-0.7, -1.95, -0.74, -1.6, -0.74, -1.3); sh.lineTo(-0.74, 0)
+  const body = new THREE.ExtrudeGeometry(sh, { depth: 0.32, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 24 })
+  body.rotateX(Math.PI / 2); body.translate(0, 1.0, 0.05)
+  const lid = new THREE.ShapeGeometry(sh, 24); lid.rotateX(Math.PI / 2)
+  const lidM = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0).normalize(), 0)
+  lid.applyMatrix4(lidM); lid.translate(0, 1.0, 0.05)
+  // kapak: sağ kenardan menteşeli, 40° açık
+  lid.translate(-0.74, -1.0, 0); lid.applyMatrix4(new THREE.Matrix4().makeRotationZ(-0.7)); lid.translate(0.74, 1.02, 0)
+  const keybed = at(new THREE.BoxGeometry(1.48, 0.1, 0.3), 0, 0.72, 0.18)
+  const keys = at(new THREE.BoxGeometry(1.36, 0.02, 0.16), 0, 0.78, 0.22)
+  const legs = [[-0.62, 0.0], [0.62, 0.0], [-0.2, -1.75]].map(([x, z]) => at(new THREE.CylinderGeometry(0.05, 0.04, 0.68, 12), x, 0.34, z))
+  const bench = at(new RoundedBoxGeometry(0.75, 0.08, 0.36, 2, 0.02), 0, 0.5, 0.75)
+  const benchLegs = [[-0.32, 0.6], [0.32, 0.6], [-0.32, 0.9], [0.32, 0.9]].map(([x, z]) => at(new THREE.BoxGeometry(0.04, 0.46, 0.04), x, 0.23, z))
+  return [
+    { geo: merge([body, keybed, ...legs, bench, ...benchLegs]), mat: 'piyano_beyaz', shadow: true },
+    { geo: lid, mat: 'piyano_beyaz', shadow: true }, { geo: keys, mat: 'beyaz_kompozit' },
+  ]
+}
+
 export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:tub_chair': tubChair,
   'proc:coffee_table': coffeeTable,
@@ -682,6 +731,9 @@ export const INSTANCED_MODELS: Record<string, () => Part[]> = {
   'proc:bell_cart': bellCart,
   'proc:sedan': sedan,
   'proc:boutique': boutique,
+  'proc:art_screen': artScreen,
+  'proc:tube_pendant': tubePendant,
+  'proc:grand_piano': grandPiano,
   'proc:bed': bed,
   'proc:egg_chair': eggChair,
   'proc:ring_chandelier': ringChandelier,

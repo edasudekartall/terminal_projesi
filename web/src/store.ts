@@ -24,6 +24,9 @@ export const PLACES: Place[] = [
   { id: 'spa', label: 'Spa ve cam asansör', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [-29.63, 7.15, -2.85], t: [-31.5, 6.8, -5.8] },
   { id: 'asansor', label: 'Asansör ve merdiven', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-29.5, 1.65, 4.5], t: [-34.7, 3.2, -1] },
   { id: 'mescit', label: 'Mescit', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [36.6, 1.65, 16.9], t: [33.8, 0.8, 13.6] },
+  { id: 'restoran', label: 'Üst kat restoran', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [-40.01, 7.2, -8.88], t: [-45.59, 7.0, -2.53] },
+  { id: 'bar', label: 'Üst kat bar', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [-35.33, 7.2, -12.98], t: [-37.3, 6.5, -8.14] },
+  { id: 'piyano', label: 'Lobi ve piyano', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-2.63, 1.65, 8.08], t: [-8.53, 0.9, 9.81] },
   { id: 'maket', label: 'Kesit maket', group: 'Plan', mode: 'maket', roof: 'kesit', p: [-30, 120, 150], t: [0, 0, 0] },
 ]
 

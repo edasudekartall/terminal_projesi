@@ -19,8 +19,8 @@
    }
   ],
   "counts": {
-   "items": 293,
-   "catalog": 42,
+   "items": 361,
+   "catalog": 45,
    "walls": 58
   }
  },
@@ -4465,7 +4465,7 @@
      -1.401
     ]
    ],
-   "finish": "tas_acik",
+   "finish": "hali_restoran",
    "evidence": "gorsel_yorum",
    "source": "sunum s.15 (etiketli)"
   },
@@ -11920,6 +11920,55 @@
     "pirinc"
    ],
    "note": "Gerçek fotoğraf: spa girişi"
+  },
+  {
+   "id": "sanat-ekrani",
+   "name": "Büyük duvar ekranı, renkli soyut çiçek",
+   "category": "dekor",
+   "dims": {
+    "w": 5.2,
+    "d": 0.08,
+    "h": 2.6
+   },
+   "model": "proc:art_screen",
+   "materials": [
+    "ekran_sanat",
+    "ekran_cerceve"
+   ],
+   "note": "Gerçek fotoğraf: restoran"
+  },
+  {
+   "id": "cam-tup-avize",
+   "name": "Cam tüp sarkıt avize",
+   "category": "aydinlatma",
+   "dims": {
+    "w": 1.2,
+    "d": 1.2,
+    "h": 1.4
+   },
+   "model": "proc:tube_pendant",
+   "materials": [
+    "cam_ic",
+    "led",
+    "pirinc"
+   ],
+   "note": "Gerçek fotoğraf: bar"
+  },
+  {
+   "id": "piyano",
+   "name": "Beyaz kuyruklu piyano ve tabure",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.55,
+    "d": 2.1,
+    "h": 1.6
+   },
+   "model": "proc:grand_piano",
+   "materials": [
+    "piyano_beyaz",
+    "siyah_metal"
+   ],
+   "note": "Gerçek fotoğraf: lobi"
   }
  ],
  "items": [
@@ -15789,6 +15838,898 @@
     -6.647
    ],
    "rotation": -44.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-288",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -42.198,
+    5.5,
+    -3.15
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-289",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -42.659,
+    5.5,
+    -3.981
+   ],
+   "rotation": 29.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-290",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.367,
+    5.5,
+    -3.611
+   ],
+   "rotation": -61.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-291",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.737,
+    5.5,
+    -2.319
+   ],
+   "rotation": -151.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-292",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -43.029,
+    5.5,
+    -2.689
+   ],
+   "rotation": 119.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-293",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -42.198,
+    6.26,
+    -3.15
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-294",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.166,
+    5.5,
+    -5.362
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-295",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.347,
+    5.5,
+    -6.295
+   ],
+   "rotation": 11.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-296",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -40.233,
+    5.5,
+    -5.543
+   ],
+   "rotation": -79.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-297",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -40.985,
+    5.5,
+    -4.429
+   ],
+   "rotation": -169.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-298",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -42.099,
+    5.5,
+    -5.181
+   ],
+   "rotation": 101.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-299",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.166,
+    6.26,
+    -5.362
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-300",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -39.502,
+    5.5,
+    -7.146
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-301",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -39.386,
+    5.5,
+    -8.089
+   ],
+   "rotation": -7.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-302",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -38.559,
+    5.5,
+    -7.03
+   ],
+   "rotation": -97.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-303",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -39.618,
+    5.5,
+    -6.203
+   ],
+   "rotation": 173.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-304",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -40.445,
+    5.5,
+    -7.262
+   ],
+   "rotation": 83.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-305",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -39.502,
+    6.26,
+    -7.146
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-306",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.851,
+    5.5,
+    -3.37
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-307",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -46.368,
+    5.5,
+    -4.167
+   ],
+   "rotation": 33.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-308",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.054,
+    5.5,
+    -3.887
+   ],
+   "rotation": -57.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-309",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.334,
+    5.5,
+    -2.573
+   ],
+   "rotation": -147.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-310",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -46.648,
+    5.5,
+    -2.853
+   ],
+   "rotation": 123.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-311",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.851,
+    6.26,
+    -3.37
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-312",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -44.857,
+    5.5,
+    -6.175
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-313",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.151,
+    5.5,
+    -7.079
+   ],
+   "rotation": 18.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-314",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -43.953,
+    5.5,
+    -6.469
+   ],
+   "rotation": -72.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-315",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -44.563,
+    5.5,
+    -5.271
+   ],
+   "rotation": -162.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-316",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.761,
+    5.5,
+    -5.881
+   ],
+   "rotation": 108.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-317",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -44.857,
+    6.26,
+    -6.175
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-318",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -43.172,
+    5.5,
+    -8.628
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-319",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -43.222,
+    5.5,
+    -9.577
+   ],
+   "rotation": 3.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-320",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -42.223,
+    5.5,
+    -8.678
+   ],
+   "rotation": -87.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-321",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -43.122,
+    5.5,
+    -7.679
+   ],
+   "rotation": -177.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-322",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -44.121,
+    5.5,
+    -8.578
+   ],
+   "rotation": 93.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-323",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -43.172,
+    6.26,
+    -8.628
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-324",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.075,
+    5.5,
+    -10.451
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-325",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -40.894,
+    5.5,
+    -11.384
+   ],
+   "rotation": -11.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-326",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -40.142,
+    5.5,
+    -10.27
+   ],
+   "rotation": -101.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-327",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.256,
+    5.5,
+    -9.518
+   ],
+   "rotation": 169.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-328",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -42.008,
+    5.5,
+    -10.632
+   ],
+   "rotation": 79.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-329",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -41.075,
+    6.26,
+    -10.451
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-330",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -48.42,
+    5.5,
+    -5.993
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-331",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -48.821,
+    5.5,
+    -6.854
+   ],
+   "rotation": 25.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-332",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -47.559,
+    5.5,
+    -6.394
+   ],
+   "rotation": -65.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-333",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -48.019,
+    5.5,
+    -5.132
+   ],
+   "rotation": -155.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-334",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -49.281,
+    5.5,
+    -5.592
+   ],
+   "rotation": 115.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-335",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -48.42,
+    6.26,
+    -5.993
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "ortulu-masa-336",
+   "catalogId": "ortulu-masa",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -46.205,
+    5.5,
+    -9.989
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-337",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -46.321,
+    5.5,
+    -10.932
+   ],
+   "rotation": 7.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-338",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.262,
+    5.5,
+    -10.105
+   ],
+   "rotation": -83.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-339",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -46.089,
+    5.5,
+    -9.046
+   ],
+   "rotation": -173.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "taba-koltuk-340",
+   "catalogId": "taba-koltuk",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -47.148,
+    5.5,
+    -9.873
+   ],
+   "rotation": 97.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "orkide-341",
+   "catalogId": "orkide",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -46.205,
+    6.26,
+    -9.989
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "sanat-ekrani-asma",
+   "catalogId": "sanat-ekrani",
+   "spaceId": "alacarte-asma",
+   "floorId": "asma",
+   "position": [
+    -45.651,
+    7.2,
+    -2.035
+   ],
+   "rotation": 174.6,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "bar-asma-banko",
+   "catalogId": "karsilama-bankosu",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -34.7,
+    5.5,
+    -1.0
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum",
+   "params": {
+    "radius": 7.4,
+    "depth": 0.8,
+    "start": 244,
+    "end": 268,
+    "finish": "ahsap_cita",
+    "top": "mermer_beyaz"
+   }
+  },
+  {
+   "id": "bordo-tabure-343",
+   "catalogId": "bordo-tabure",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -38.076,
+    5.5,
+    -8.582
+   ],
+   "rotation": 24.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "bordo-tabure-344",
+   "catalogId": "bordo-tabure",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -37.402,
+    5.5,
+    -8.848
+   ],
+   "rotation": 19.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "bordo-tabure-345",
+   "catalogId": "bordo-tabure",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -36.708,
+    5.5,
+    -9.053
+   ],
+   "rotation": 14.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "bordo-tabure-346",
+   "catalogId": "bordo-tabure",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -35.998,
+    5.5,
+    -9.198
+   ],
+   "rotation": 9.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "bordo-tabure-347",
+   "catalogId": "bordo-tabure",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -35.279,
+    5.5,
+    -9.28
+   ],
+   "rotation": 4.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cam-tup-avize-348",
+   "catalogId": "cam-tup-avize",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -37.352,
+    8.5,
+    -7.908
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cam-tup-avize-349",
+   "catalogId": "cam-tup-avize",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -36.49,
+    8.5,
+    -8.18
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cam-tup-avize-350",
+   "catalogId": "cam-tup-avize",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -35.602,
+    8.5,
+    -8.345
+   ],
+   "rotation": 0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "koyu-berjer-351",
+   "catalogId": "koyu-berjer",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -38.975,
+    5.5,
+    -12.746
+   ],
+   "rotation": 20.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "koyu-berjer-352",
+   "catalogId": "koyu-berjer",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -36.44,
+    5.5,
+    -13.378
+   ],
+   "rotation": 8.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "yan-sehpa-lamba-353",
+   "catalogId": "yan-sehpa-lamba",
+   "spaceId": "bar-asma",
+   "floorId": "asma",
+   "position": [
+    -37.942,
+    5.5,
+    -14.002
+   ],
+   "rotation": 14.0,
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "piyano-354",
+   "catalogId": "piyano",
+   "spaceId": "karsilama",
+   "floorId": "giris",
+   "position": [
+    -8.529,
+    0.0,
+    9.811
+   ],
+   "rotation": 139.0,
    "evidence": "gorsel_yorum"
   }
  ],

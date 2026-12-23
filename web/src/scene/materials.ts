@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import {
   boucleBump, leafTexture, woodCeilingTexture, woodSlatTexture, marbleRoughness, marbleTexture, onyxTexture, paintingTexture,
-  bluePaintingTexture, petalTexture, burlTexture, marblePlainTexture, suiteRugTexture, prayerRugTexture, mosaicTexture, wallpaperTexture, greenGlassTexture, greenRugTexture, rugTexture, starWallTexture, screenTexture, stonePanelTexture, velvetBump,
+  bluePaintingTexture, petalTexture, burlTexture, marblePlainTexture, suiteRugTexture, prayerRugTexture, mosaicTexture, wallpaperTexture, restaurantCarpetTexture, artScreenTexture, greenGlassTexture, greenRugTexture, rugTexture, starWallTexture, screenTexture, stonePanelTexture, velvetBump,
 } from './textures'
 
 // Fiziksel tabanlı malzemeler. Adlar terminal.json içindeki "materials" alanıyla aynı.
@@ -107,6 +107,9 @@ function build() {
     duvar_kagidi: new THREE.MeshStandardMaterial({ map: (() => { const t = wallpaperTexture(); t.repeat.set(1 / 1.5, 1 / 1.5); return t })(), roughness: 0.75 }),
     perde_gri: new THREE.MeshPhysicalMaterial({ color: '#9a9690', roughness: 0.9, sheen: 0.5, sheenColor: new THREE.Color('#d8d4cc'), side: THREE.DoubleSide }),
     kadife_adacayi: new THREE.MeshPhysicalMaterial({ color: '#8fa38a', roughness: 0.8, bumpMap: velvet, bumpScale: 0.5, sheen: 1, sheenColor: new THREE.Color('#c9d8c0'), sheenRoughness: 0.5 }),
+    hali_restoran: new THREE.MeshStandardMaterial({ map: (() => { const t = restaurantCarpetTexture(); t.repeat.set(1 / 3, 1 / 3); return t })(), roughness: 1 }),
+    ekran_sanat: new THREE.MeshStandardMaterial({ map: artScreenTexture(), emissiveMap: artScreenTexture(), emissive: '#ffffff', emissiveIntensity: 0.55, roughness: 0.25 }),
+    piyano_beyaz: new THREE.MeshPhysicalMaterial({ color: '#f7f6f2', roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 }),
     zemin_yesil: new THREE.MeshStandardMaterial({ color: '#1d3a2b', roughness: 0.95 }),
   }
   return m

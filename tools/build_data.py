@@ -357,7 +357,7 @@ terrace("teras-kuzey", "orta", 222, 252, 19.4, 22.5)
 terrace("teras-kuzeydogu", "dogu", 262, 312, 17.0, 20.0)
 
 # --- asma kat (sunum s.16) ---
-room("alacarte-asma", "Ücretli A la Carte", "restaurant", "asma", "bati", 4.6, None, 185, 240, 3.0, door=False, inner=False, sides=(True, False))
+room("alacarte-asma", "Ücretli A la Carte", "restaurant", "asma", "bati", 4.6, None, 185, 240, 3.0, door=False, inner=False, sides=(True, False), finish="hali_restoran")
 room("bar-asma", "Bar", "bar", "asma", "bati", 4.6, None, 240, 272, 3.0, door=False, inner=False, sides=(False, False))
 room("mescit-asma", "Mescit", "prayer", "asma", "bati", 8.0, None, 272, 300, 3.0)
 room("spa", "SPA & Wellness", "spa", "asma", "bati", 8.0, None, 300, 345, 3.0, source="sunum s.16 ve s.8 renderı")
@@ -565,6 +565,42 @@ I.append({"id": "asansor-bati", "catalogId": "cam-asansor", "spaceId": "merdiven
 I.append({"id": "merdiven-bati-spiral", "catalogId": "dairesel-merdiven", "spaceId": "merdiven-bati", "floorId": "giris", "position": [-34.7, 0, -1.0], "rotation": 0, "evidence": "gorsel_yorum"})
 # Spa girişi: mavi cam mozaik pano (spa iç duvarı)
 oitem("mozaik-pano", "bati", 7.85, 314, None, y=7.0, space="spa", floor="asma")
+
+# =============================================================================
+# v8: üst kat restoranı ve barı, lobi piyanosu
+# =============================================================================
+cat("sanat-ekrani", "Büyük duvar ekranı, renkli soyut çiçek", "dekor", 5.2, 0.08, 2.6, "proc:art_screen", ["ekran_sanat", "ekran_cerceve"], "Gerçek fotoğraf: restoran")
+cat("cam-tup-avize", "Cam tüp sarkıt avize", "aydinlatma", 1.2, 1.2, 1.4, "proc:tube_pendant", ["cam_ic", "led", "pirinc"], "Gerçek fotoğraf: bar")
+cat("piyano", "Beyaz kuyruklu piyano ve tabure", "ekipman", 1.55, 2.1, 1.6, "proc:grand_piano", ["piyano_beyaz", "siyah_metal"], "Gerçek fotoğraf: lobi")
+Y = 5.5
+for (r, a) in ((7.8, 196), (7.8, 214), (7.8, 232), (11.4, 192), (11.4, 207), (11.4, 222), (11.4, 236), (14.6, 200), (14.6, 218)):
+    x, z = lp("bati", r, a)
+    n["i"] += 1
+    I.append({"id": f"ortulu-masa-{n['i']:03d}", "catalogId": "ortulu-masa", "spaceId": "alacarte-asma", "floorId": "asma", "position": [x, Y, z], "rotation": 0, "evidence": "gorsel_yorum"})
+    for s_ in range(4):
+        ang = math.radians(a + 45 + s_ * 90)
+        px, pz = x + 0.95 * math.cos(ang), z + 0.95 * math.sin(ang)
+        n["i"] += 1
+        I.append({"id": f"taba-koltuk-{n['i']:03d}", "catalogId": "taba-koltuk", "spaceId": "alacarte-asma", "floorId": "asma",
+                  "position": [round(px, 3), Y, round(pz, 3)], "rotation": round(toward(px, pz, x, z), 1), "evidence": "gorsel_yorum"})
+    oitem("orkide", "bati", r, a, 0, y=Y + 0.76, space="alacarte-asma", floor="asma")
+# restoranın yan duvarında büyük renkli ekran (yazısız)
+x, z = lp("bati", 11.0, 185.4)
+tang = math.degrees(math.atan2(-math.sin(math.radians(185.4)), math.cos(math.radians(185.4))))
+n["i"] += 1
+I.append({"id": "sanat-ekrani-asma", "catalogId": "sanat-ekrani", "spaceId": "alacarte-asma", "floorId": "asma", "position": [x, Y + 1.7, z], "rotation": round(tang, 1), "evidence": "gorsel_yorum"})
+# üst kat barı: ahşap ön yüz, beyaz mermer üst, bordo tabureler, cam tüp avizeler
+I.append({"id": "bar-asma-banko", "catalogId": "karsilama-bankosu", "spaceId": "bar-asma", "floorId": "asma",
+          "position": [-34.7, Y, -1.0], "rotation": 0, "evidence": "gorsel_yorum", "params": {"radius": 7.4, "depth": 0.8, "start": 244, "end": 268, "finish": "ahsap_cita", "top": "mermer_beyaz"}})
+for a in range(246, 268, 5):
+    oitem("bordo-tabure", "bati", 8.3, a, y=Y, space="bar-asma", floor="asma")
+for a in (249, 256, 263):
+    oitem("cam-tup-avize", "bati", 7.4, a, 0, y=Y + 3.0, space="bar-asma", floor="asma")
+oitem("koyu-berjer", "bati", 12.5, 250, y=Y, space="bar-asma", floor="asma")
+oitem("koyu-berjer", "bati", 12.5, 262, y=Y, space="bar-asma", floor="asma")
+oitem("yan-sehpa-lamba", "bati", 13.4, 256, y=Y, space="bar-asma", floor="asma")
+# lobi: beyaz kuyruklu piyano karşılamanın batı ucunda
+oitem("piyano", "orta", 13.0, 131, None, space="karsilama")
 data["meta"]["counts"] = {"items": len(I), "catalog": len(C), "walls": len(W)}
 data["spaces"][0]["area"] = round(area(poly), 1)
 
