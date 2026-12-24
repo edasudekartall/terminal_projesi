@@ -13,7 +13,7 @@ const kisi = (n: number) => fmtNum(n, n < 10 ? 1 : 0)
 
 export function GunDugmesi() {
   const { acik, ac } = useGun()
-  return <button aria-pressed={acik} onClick={() => ac(!acik)} className={`rounded-full px-3 py-1.5 text-[13px] ${acik ? 'bg-[#b9683a] text-white' : 'bg-black/30 text-white/75 hover:bg-white/10'}`}>Gün denemesi</button>
+  return <button aria-pressed={acik} onClick={() => ac(!acik)} className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] ${acik ? 'bg-[#b9683a] text-white' : 'bg-black/30 text-white/75 hover:bg-white/10'}`}>Gün denemesi</button>
 }
 
 /** Eksen üst sınırı: 1, 2, 5 adımlarıyla yuvarlanır. */

@@ -25,13 +25,13 @@ test('yalnız binadaki misafirler, doğru dilimde sayılır', () => {
 })
 
 test('trafik katı bağımsız günleri toplar, artan günü atar', () => {
-  const g = (v: number): Kosu => [new Array(DILIM_SAYISI).fill(v)]
+  const g = (v: number): Kosu => [Array.from({ length: DILIM_SAYISI }, () => v)]
   const k = katla([g(1), g(2), g(3), g(4), g(9)], 2)
   assert.deepEqual(k.map((x) => x[0][0]), [3, 7])
 })
 
 test('özet: ortalama, aralık ve zirve saati', () => {
-  const a = new Array(DILIM_SAYISI).fill(1), b = new Array(DILIM_SAYISI).fill(1)
+  const a = Array.from({ length: DILIM_SAYISI }, () => 1), b = Array.from({ length: DILIM_SAYISI }, () => 1)
   a[8] = 4; b[8] = 6; b[20] = 7
   const o = ozetle([[a], [b]], 0)
   assert.equal(o.zirve, 5); assert.equal(saat(o.zirveDilim), '09:00'); assert.equal(o.enCok, 7)

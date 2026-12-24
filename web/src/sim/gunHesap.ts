@@ -29,7 +29,7 @@ export function icinde(p: P2[], x: number, z: number) {
 
 /** Bir günü baştan sona koşar. `bina` noktanın terminal içinde olup olmadığını söyler. */
 export function gunuKos(m: Motor, alanlar: DenemeAlani[], bina: (x: number, z: number) => boolean): Kosu {
-  const k: Kosu = Array.from({ length: alanlar.length + 1 }, () => new Array<number>(DILIM_SAYISI).fill(0))
+  const k: Kosu = Array.from({ length: alanlar.length + 1 }, () => Array.from({ length: DILIM_SAYISI }, () => 0))
   m.set_time(BASLANGIC)
   const n = DILIM / SAYIM
   for (let d = 0; d < DILIM_SAYISI; d++) for (let i = 0; i < n; i++) {
