@@ -24,7 +24,7 @@ export function Plan2D() {
   const selected = useApp((s) => s.selected)
   const selectSpace = useApp((s) => s.selectSpace)
   const select = useApp((s) => s.select)
-  const [vb, setVb] = useState({ x: -78, y: -34, w: 156, h: 70 })
+  const [vb, setVb] = useState(() => (window.innerWidth < 768 ? { x: -57, y: -34, w: 108, h: 70 } : { x: -78, y: -34, w: 156, h: 70 }))
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null)
   const svg = useRef<SVGSVGElement>(null)
 
@@ -43,7 +43,7 @@ export function Plan2D() {
 
   return (
     <div className="pointer-events-auto absolute inset-0 bg-[#1b2d23]">
-      <svg ref={svg} className="h-full w-full cursor-grab active:cursor-grabbing" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
+      <svg ref={svg} className="h-full w-full touch-none cursor-grab active:cursor-grabbing" viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
         onWheel={(e) => {
           const [wx, wy] = toWorld(e.clientX, e.clientY)
           const k = e.deltaY > 0 ? 1.12 : 1 / 1.12
@@ -112,12 +112,18 @@ export function Plan2D() {
           <path d="M0,-3 L1.1,0.8 L0,0 L-1.1,0.8Z" fill="#e9e1d2" /><text y={2.6} fontSize={1} fill="#e9e1d2" textAnchor="middle">Apron</text>
         </g>
       </svg>
-      <div className="pointer-events-none absolute right-3 top-[108px] flex max-w-[150px] flex-col gap-1 rounded-xl bg-black/45 px-3 py-2 text-[12px] leading-snug text-white/75 md:right-24 md:max-w-[230px]">
+      <div className="pointer-events-none absolute right-3 top-[150px] flex max-w-[150px] flex-col gap-1 rounded-xl bg-black/45 px-3 py-2 text-[12px] leading-snug text-white/75 md:right-24 md:top-[108px] md:max-w-[230px]">
         {floor === 'giris' && (Object.keys(NOKTA_AD) as NoktaTuru[]).map((t) => (
           <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border border-[#fffaf0]" style={{ background: NOKTA_RENK[t] }} />{NOKTA_AD[t]}</span>
         ))}
         <span>Kesik çizgili alanlar varsayım.</span>
         <span className="hidden md:inline">Tekerlek yakınlaştırır, sürükleyince kayar.</span>
+        <span className="pointer-events-auto mt-1 flex gap-1">
+          {([['Yakınlaştır', '+', 1 / 1.4], ['Uzaklaştır', '−', 1.4]] as const).map(([ad, im, k]) => (
+            <button key={ad} aria-label={ad} title={ad} className="h-8 w-8 rounded-full bg-black/40 text-[16px] text-white hover:bg-white/15"
+              onClick={() => setVb((v) => ({ x: v.x + (v.w - v.w * k) / 2, y: v.y + (v.h - v.h * k) / 2, w: v.w * k, h: v.h * k }))}>{im}</button>
+          ))}
+        </span>
       </div>
     </div>
   )
