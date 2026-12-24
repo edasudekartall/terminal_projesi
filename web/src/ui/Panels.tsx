@@ -51,7 +51,7 @@ export function TopBar() {
     <div className={`pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 md:px-4 ${panel}`}>
       <div className="flex items-center gap-4">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v13</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v14</div>
           <div className="text-[15px] font-semibold text-white">Terminal</div>
         </div>
         <div className="h-8 w-px bg-white/10" />

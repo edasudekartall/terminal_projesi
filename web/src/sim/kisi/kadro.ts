@@ -17,12 +17,12 @@ const yuz = (sablon: string, n: number): Renkler => {
   return { ten: sec(TEN, n >>> 3), sac, kas }
 }
 
-/** Hizmet memuru üniforması: kiremit takım, beyaz üst; logosuz. */
+/** Hizmet memuru üniforması: turuncu takım, beyaz üst; logosuz. */
 const GE: [string, Renkler][] = [
   ['k4', { sac: '#4a3222', kas: '#3a281c', ten: '#ecc9b0' }], ['k2', { sac: '#231915', kas: '#1f1713', ten: '#efcdb6' }], ['k6', { sac: '#17120f', kas: '#151010', ten: '#ffffff' }],
 ]
 /** Bell Attendant: siyah yelek, beyaz üst, siyah kravat. */
-const BELL: [string, Renkler][] = [['e3', { sac: '#3a2a20', kas: '#2c2019', ten: '#e6c0a4' }], ['e2', { sac: '#17120f', kas: '#151010', ten: '#ffffff', duz: true }]]
+const BELL: [string, Renkler][] = [['e3', { sac: '#3a2a20', kas: '#2c2019', ten: '#e6c0a4', duz: true }], ['e2', { sac: '#17120f', kas: '#151010', ten: '#ffffff', duz: true }]]
 
 const TAKIM = ['#23262e', '#2b3140', '#3a3a3c', '#2f2a28'], UST = ['#8a5f52', '#56707e', '#6f7a62', '#b9ab98', '#7d6a80', '#3f5a63', '#a98f6c'], ALT = ['#2c3240', '#4a5b74', '#2a2a2c', '#8a7a64', '#3b3a3c'], CANTA = ['#5b3a28', '#1f1d1c', '#a98a62']
 
@@ -32,7 +32,7 @@ export function gorunumSec(kind: number, template: number, id: number): Gorunum 
 }
 function sec1(kind: number, template: number, id: number): Gorunum {
   const n = karma(id), n2 = karma(id * 7 + 3), sapma = ((n2 >>> 5) % 9) / 100 - 0.04
-  if (kind === 1) { const [sablon, r] = GE[template % 3]; return { sablon, boy: 1.68 + template * 0.015, tohum: n % 97, renkler: { ...r, ust: '#f4f0ea', duz: sablon === 'k4', kat: 'ceket', ceket: '#a53a26', alt: '#b8442e', ayakkabi: SIYAH } } }
+  if (kind === 1) { const [sablon, r] = GE[template % 3]; return { sablon, boy: 1.68 + template * 0.015, tohum: n % 97, renkler: { ...r, ust: '#f4f0ea', duz: sablon === 'k4', kat: 'ceket', ceket: '#c4561c', alt: sablon === 'k4' ? '#c4561c' : '#f58448', ayakkabi: SIYAH } } }
   if (kind === 2) { const [sablon, r] = BELL[template % 2]; return { sablon, boy: 1.79, tohum: n % 97, renkler: { ...r, ust: '#f1f0ee', kat: 'yelek', ceket: '#17181b', kravat: sablon === 'e3' ? '#17181b' : undefined, alt: '#17181b', ayakkabi: SIYAH } } }
   switch (template) {
     case 0: { // iş insanı: takım elbise
