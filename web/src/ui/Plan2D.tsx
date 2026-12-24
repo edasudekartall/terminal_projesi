@@ -2,13 +2,11 @@ import { useMemo, useRef, useState } from 'react'
 import { catalogById, SPACE_TYPE_TR, terminal } from '../data/terminal'
 import type { P2 } from '../data/types'
 import { useEdit } from '../edit/editStore'
-import { useApp, type FloorId } from '../store'
+import { useApp } from '../store'
 import { CanliNoktalar } from './CanliNoktalar'
 import { FILL, line, NOKTA_AD, NOKTA_RENK, path, type NoktaTuru } from './planVeri'
 
 // 2B plan: 3B sahneyle aynı JSON'dan çizilir. Kuzey (apron) yukarıda.
-const KATLAR: { id: FloorId; ad: string }[] = [{ id: 'giris', ad: 'Giriş katı' }, { id: 'asma', ad: 'Asma kat' }]
-
 function centroid(p: P2[]): P2 {
   let a = 0, cx = 0, cz = 0
   for (let i = 0; i < p.length; i++) {
@@ -24,7 +22,6 @@ export function Plan2D() {
   const floor = useApp((s) => s.floor)
   const selectedSpace = useApp((s) => s.selectedSpace)
   const selected = useApp((s) => s.selected)
-  const setFloor = useApp((s) => s.setFloor)
   const selectSpace = useApp((s) => s.selectSpace)
   const select = useApp((s) => s.select)
   const [vb, setVb] = useState({ x: -78, y: -34, w: 156, h: 70 })
@@ -115,21 +112,12 @@ export function Plan2D() {
           <path d="M0,-3 L1.1,0.8 L0,0 L-1.1,0.8Z" fill="#e9e1d2" /><text y={2.6} fontSize={1} fill="#e9e1d2" textAnchor="middle">Apron</text>
         </g>
       </svg>
-      <div className="pointer-events-none absolute bottom-24 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
-        <div role="group" aria-label="Kat" className="pointer-events-auto flex gap-1 rounded-full bg-black/55 p-1">
-          {KATLAR.map((k) => (
-            <button key={k.id} aria-pressed={floor === k.id} onClick={() => { if (floor !== k.id) { setFloor(k.id); selectSpace(null) } }}
-              className={`rounded-full px-3 py-1.5 text-[13px] transition ${floor === k.id ? 'bg-[#b9683a] text-white' : 'text-white/75 hover:bg-white/10'}`}>
-              {k.ad}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl bg-black/40 px-3 py-1 text-[12px] text-white/70">
-          {floor === 'giris' && (Object.keys(NOKTA_AD) as NoktaTuru[]).map((t) => (
-            <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border border-[#fffaf0]" style={{ background: NOKTA_RENK[t] }} />{NOKTA_AD[t]}</span>
-          ))}
-          <span>Kesik çizgili alanlar varsayım. Tekerlek yakınlaştırır, sürükleyince kayar.</span>
-        </div>
+      <div className="pointer-events-none absolute right-3 top-[108px] flex max-w-[150px] flex-col gap-1 rounded-xl bg-black/45 px-3 py-2 text-[12px] leading-snug text-white/75 md:right-24 md:max-w-[230px]">
+        {floor === 'giris' && (Object.keys(NOKTA_AD) as NoktaTuru[]).map((t) => (
+          <span key={t} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full border border-[#fffaf0]" style={{ background: NOKTA_RENK[t] }} />{NOKTA_AD[t]}</span>
+        ))}
+        <span>Kesik çizgili alanlar varsayım.</span>
+        <span className="hidden md:inline">Tekerlek yakınlaştırır, sürükleyince kayar.</span>
       </div>
     </div>
   )

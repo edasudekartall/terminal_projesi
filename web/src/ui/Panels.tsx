@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { catalogById, evidenceCounts, fmtDate, fmtNum, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
 import { EVIDENCE_TR } from '../data/types'
-import type { LightPreset, RoofMode, View } from '../store'
+import type { FloorId, LightPreset, RoofMode, View } from '../store'
 import { PLACES, useApp } from '../store'
 import { itemOf, useEdit } from '../edit/editStore'
 import { agentName, fmtClock, KIND_TR, live, useSim } from '../sim/simStore'
@@ -87,12 +87,13 @@ export function Places() {
 
 /** Alt köşe: çatı ve ışık. */
 export function ViewControls() {
-  const { light, setLight, roof, setRoof, mode, view, setView } = useApp()
+  const { light, setLight, roof, setRoof, mode, view, setView, floor, setFloor, selectSpace } = useApp()
   return (
     <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${panel}`}>
       <Seg<RoofMode> value={roof} onChange={setRoof} options={[{ id: 'tam', label: 'Çatılı' }, { id: 'kesit', label: 'Kesit' }, { id: 'gizli', label: 'Çatısız' }]} />
       <Seg<LightPreset> value={light} onChange={setLight} options={[{ id: 'gunduz', label: 'Gündüz' }, { id: 'gunbatimi', label: 'Gün batımı' }, { id: 'gece', label: 'Gece' }]} />
       {mode === 'maket' && <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />}
+      {mode === 'maket' && view === '2b' && <Seg<FloorId> value={floor} onChange={(k) => { if (k !== floor) { setFloor(k); selectSpace(null) } }} options={[{ id: 'giris', label: 'Giriş katı' }, { id: 'asma', label: 'Asma kat' }]} />}
     </div>
   )
 }
