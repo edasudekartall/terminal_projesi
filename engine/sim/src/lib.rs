@@ -43,7 +43,10 @@ enum Task {
 
 #[derive(Clone, Debug)]
 pub struct Agent {
+    /// Listedeki yer; `compact` sonrası değişebilir.
     pub id: usize,
+    /// Kalıcı kimlik; arayüz kişiyi bununla tanır.
+    pub uid: u32,
     pub kind: Kind,
     pub template: u8,
     pub pos: V3,
@@ -105,6 +108,7 @@ pub struct World {
     pub departed_today: u32,
     pub density: Vec<f32>,
     seat_rot: usize,
+    next_uid: u32,
 }
 
 fn dist(a: V3, b: V3) -> f32 { ((a[0] - b[0]).powi(2) + (a[2] - b[2]).powi(2)).sqrt() }
@@ -126,7 +130,7 @@ impl World {
         let mut w = World {
             names, pts, adj, routes: root.sim.routes, jets: root.sim.jets, agents: Vec::new(), rng: Rng(seed ^ 0x9E3779B97F4A7C15),
             time: 9.0 * 3600.0, next_dep: 9.0 * 3600.0 + 30.0, next_arr: 9.0 * 3600.0 + 400.0,
-            arrived_today: 0, departed_today: 0, density: vec![0.0; GRID_W * GRID_H], seat_rot: 0,
+            arrived_today: 0, departed_today: 0, density: vec![0.0; GRID_W * GRID_H], seat_rot: 0, next_uid: 0,
         };
         // personel: 4 GE bankoda, 2 Bell Attendant girişte
         for i in 0..4 { let p = w.node("G"); let off = [p[0] + (i as f32 - 1.5) * 0.9, 0.0, p[2]]; w.spawn_staff(Kind::Ge, (i % 3) as u8, off); }
@@ -167,8 +171,10 @@ impl World {
 
     fn spawn(&mut self, kind: Kind, template: u8, pos: V3, tasks: Vec<Task>) -> usize {
         let id = self.agents.len();
+        let uid = self.next_uid;
+        self.next_uid += 1;
         self.agents.push(Agent {
-            id, kind, template, pos, heading: 0.0, moving: false, in_car: false, carrying: false, alive: true,
+            id, uid, kind, template, pos, heading: 0.0, moving: false, in_car: false, carrying: false, alive: true,
             journey: Journey::None, step: 0, party: id, follow: None, tasks, ti: 0, path: Vec::new(), pi: 0, wait: 0.0,
             speed: WALK * (0.92 + 0.16 * self.rng.next()), busy: false, home: pos,
         });
@@ -258,7 +264,7 @@ impl World {
         tasks.push(Task::Walk(self.path(self.node("PA"), &lounge)));
         tasks.extend([Task::Step(4), Task::Wait(self.rng.range(900.0, 1800.0)), Task::Step(5)]);
         tasks.push(Task::Walk(self.path(self.node(&lounge), "curb_pick")));
-        tasks.push(Task::Wait(10.0));
+        tasks.extend([Task::Wait(10.0), Task::Step(6)]); // araca bindi
         tasks.push(Task::Drive(self.routes["cikis"].clone()));
         tasks.push(Task::Despawn);
         let lead = self.spawn(Kind::Guest, t, jet, tasks);
@@ -281,9 +287,9 @@ impl World {
             let a = &mut self.agents[b];
             a.busy = true; a.tasks = tasks; a.ti = 0; a.party = lead; a.step = 0;
         }
-        // misafiri alacak araç: 5. adımda gelir, misafir binene kadar bekler
+        // misafiri alacak araç: 5. adımda gelir, misafir binince kaybolur (yoldaki aracı misafirin kendisi çizer)
         let route = self.routes["giris_alma"].clone();
-        let car_tasks = vec![Task::WaitStep(lead, 4), Task::Drive(route), Task::WaitStep(lead, 6)];
+        let car_tasks = vec![Task::WaitStep(lead, 4), Task::Drive(route), Task::WaitStep(lead, 6), Task::Despawn];
         let c = self.spawn(Kind::Car, 0, [2.0, 0.0, 118.0], car_tasks);
         self.agents[c].party = lead;
     }
@@ -319,8 +325,8 @@ impl World {
     }
 
     fn compact(&mut self) {
-        // yalnızca personel ve canlı ajanlar korunur; kimlikler yeniden numaralanır
-        let keep: Vec<usize> = self.agents.iter().filter(|a| a.alive || a.kind == Kind::Ge || a.kind == Kind::Bell).map(|a| a.id).collect();
+        // personel, canlı ajanlar ve henüz görünmemiş araçlar korunur; `id` yeniden numaralanır, `uid` değişmez
+        let keep: Vec<usize> = self.agents.iter().filter(|a| a.alive || a.kind == Kind::Ge || a.kind == Kind::Bell || (a.kind == Kind::Car && a.ti == 0)).map(|a| a.id).collect();
         let map: HashMap<usize, usize> = keep.iter().enumerate().map(|(n, &o)| (o, n)).collect();
         let mut out = Vec::new();
         for &o in &keep {
@@ -464,8 +470,8 @@ impl Sim {
         let mut v = Vec::with_capacity(self.w.agents.len() * 12);
         for a in &self.w.agents {
             if !a.alive { continue; }
-            v.extend_from_slice(&[a.id as f32, a.kind as u8 as f32, a.template as f32, a.pos[0], a.pos[2], a.heading,
-                a.moving as u8 as f32, a.in_car as u8 as f32, a.carrying as u8 as f32, a.journey as u8 as f32, a.step as f32, a.party as f32]);
+            v.extend_from_slice(&[a.uid as f32, a.kind as u8 as f32, a.template as f32, a.pos[0], a.pos[2], a.heading,
+                a.moving as u8 as f32, a.in_car as u8 as f32, a.carrying as u8 as f32, a.journey as u8 as f32, a.step as f32, self.w.agents[a.party].uid as f32]);
         }
         v
     }
