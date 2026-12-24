@@ -1,5 +1,5 @@
 // Tarayıcısız WebGL2 denetimi: web sahnesinin aynı kodunu (bina.ts) headless gl ile çizer.
-// Derleme: npx rolldown ../tools/gltest/kare.ts ...  Çalıştırma: node kare.mjs <ışık> <kare,kare> <çıktı klasörü>
+// Çalıştırma: node tools/gltest/calistir.mjs kare <ışık> <kare,kare> [çıktı klasörü]
 import fs from 'node:fs'
 import * as THREE from 'three'
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
@@ -7,7 +7,7 @@ import terminal from '../../data/terminal.json'
 import { GRUPLAR, glbYukleyici, isikTak, katalogKur, LM_K, mimariKur, yananAyarla, yukleyiciAyarla, ZeminYansima, type Isik } from '../../web/src/scene/bina'
 import { PLACES } from '../../web/src/store'
 declare const __gl: any, __jpeg: any, __png: any
-const [, , isik = 'gunduz', kareler = 'resepsiyon', out = '/tmp/w/web'] = process.argv
+const [, , isik = 'gunduz', kareler = 'resepsiyon', out = process.env.CIKTI!] = process.argv
 const B = process.env.BINA + '/'; const W = 960, H = 540
 const buf = (f: string) => { const b = Buffer.from(JSON.parse(fs.readFileSync(f, 'utf8')), 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }
 const tex = (f: string) => {

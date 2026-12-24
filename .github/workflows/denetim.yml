@@ -1,0 +1,42 @@
+name: Denetim
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: denetim-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  motor:
+    name: Rust testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked --manifest-path engine/Cargo.toml
+  web:
+    name: Web derlemesi ve yürüyüş yolları
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run lint
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Hesap testleri
+        run: |
+          shopt -s nullglob
+          testler=(web/test/*.test.ts)
+          if [ ${#testler[@]} -gt 0 ]; then node --test "${testler[@]}"; else echo "Henüz test yok"; fi
+      - name: Girişten her kata yürünebiliyor mu
+        run: node tools/gltest/calistir.mjs yuru-yol
