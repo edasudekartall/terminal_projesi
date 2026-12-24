@@ -1,9 +1,10 @@
-// Sayfanın tamamını tarayıcısız çalıştırır (jsdom + headless gl + @napi-rs/canvas). DIST=web/dist; bağımlılıklar /tmp/gltest altında kurulu olmalı.
-import { createRequire } from 'node:module'
+// Sayfanın tamamını tarayıcısız çalıştırır (jsdom + headless gl + @napi-rs/canvas). DIST=web/dist; önce bu klasörde `npm install`, web klasöründe `npm run build`.
 import fs from 'node:fs'
 import path from 'node:path'
-const q = createRequire('/tmp/gltest/x.js'), { JSDOM, VirtualConsole } = q('jsdom'), GL = q('gl'), J = q('jpeg-js'), P = q('pngjs'), NC = q('@napi-rs/canvas')
-const DIST = (process.env.DIST ?? '/home/user/terminal_projesi/web/dist'), W = +(process.env.EN ?? 960), H = +(process.env.BOY ?? 540)
+import { pathToFileURL } from 'node:url'
+import { cikti, DIST, paket as q } from './ortam.mjs'
+const { JSDOM, VirtualConsole } = q('jsdom'), GL = q('gl'), J = q('jpeg-js'), P = q('pngjs'), NC = q('@napi-rs/canvas')
+const W = +(process.env.EN ?? 960), H = +(process.env.BOY ?? 540)
 const vc = new VirtualConsole(); vc.on('jsdomError', (e) => console.log('JSDOM', e.message.slice(0, 200)))
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://yerel.test/', pretendToBeVisual: true, virtualConsole: vc }); const w = dom.window
 for (const k of ['window', 'document', 'HTMLElement', 'HTMLCanvasElement', 'HTMLImageElement', 'Image', 'Node', 'Element', 'Event', 'CustomEvent', 'MouseEvent', 'KeyboardEvent', 'SVGElement', 'getComputedStyle', 'localStorage', 'MutationObserver', 'DOMParser', 'HTMLIFrameElement', 'ProgressEvent', 'XMLSerializer', 'HTMLVideoElement', 'location'].filter((k) => k !== 'ProgressEvent')) Object.defineProperty(globalThis, k, { value: k === 'window' ? w : w[k], configurable: true, writable: true })
@@ -31,11 +32,11 @@ const eksik = new Set(); globalThis.fetch = w.fetch = async (r) => { const u = t
 const Rq = globalThis.Request; globalThis.Request = class { constructor(u) { this.url = String(u); this.headers = new Headers() } }
 const hatalar = []; for (const k of ['error', 'warn']) { const e = console[k]; console[k] = (...a) => { const s = a.map((x) => x?.stack ?? String(x)).join(' ').slice(0, 700); if (!hatalar.includes(s)) { hatalar.push(s); e(k.toUpperCase(), s) } } }
 process.on('unhandledRejection', (e) => console.log('RED', e?.stack?.slice(0, 600) ?? e)); process.on('uncaughtException', (e) => console.log('HATA', e?.stack?.slice(0, 600) ?? e))
-await import(path.join(DIST, 'assets', fs.readdirSync(path.join(DIST, 'assets')).find((f) => f.endsWith('.js'))))
+await import(pathToFileURL(path.join(DIST, 'assets', fs.readdirSync(path.join(DIST, 'assets')).find((f) => /^index-.*\.js$/.test(f)))))
 let zaman = performance.now()
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms))
 export async function kare(n, ara = 0) { for (let i = 0; i < n; i++) { const k = kuyruk; kuyruk = []; zaman += 33; for (const [, f] of k) f(zaman); await bekle(ara) } }
-export function cek(ad) { const X = Math.min(gcanvas.width, W * 1.75 | 0), Y = Math.min(gcanvas.height, H * 1.75 | 0); ctx.bindFramebuffer(ctx.FRAMEBUFFER, null); const b = new Uint8Array(X * Y * 4); ctx.readPixels(0, 0, X, Y, ctx.RGBA, ctx.UNSIGNED_BYTE, b); const im = new P.PNG({ width: X, height: Y }); for (let y = 0; y < Y; y++) im.data.set(b.subarray((Y - 1 - y) * X * 4, (Y - y) * X * 4), y * X * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; fs.writeFileSync(ad, P.PNG.sync.write(im)); return [X, Y] }
+export function cek(ad) { const X = Math.min(gcanvas.width, W * 1.75 | 0), Y = Math.min(gcanvas.height, H * 1.75 | 0); ctx.bindFramebuffer(ctx.FRAMEBUFFER, null); const b = new Uint8Array(X * Y * 4); ctx.readPixels(0, 0, X, Y, ctx.RGBA, ctx.UNSIGNED_BYTE, b); const im = new P.PNG({ width: X, height: Y }); for (let y = 0; y < Y; y++) im.data.set(b.subarray((Y - 1 - y) * X * 4, (Y - y) * X * 4), y * X * 4); for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255; fs.writeFileSync(cikti(ad), P.PNG.sync.write(im)); return [X, Y] }
 export const dugme = (t) => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().includes(t) || x.title?.includes(t) || x.getAttribute('aria-label')?.includes(t)); if (!b) { console.log('DÜĞME YOK', t); return false } b.click(); return true }
 export const metin = () => document.getElementById('root').textContent
 export { w, bekle, eksik, hatalar, ctx }

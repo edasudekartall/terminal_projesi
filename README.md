@@ -28,6 +28,17 @@ cargo test --manifest-path engine/Cargo.toml
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
 
+`web/.npmrc`, `postprocessing` paketi three 0.188'i henüz desteklediğini bildirmediği için eş paket denetimini gevşetir; o olmadan kurulum durur.
+
+Her PR'da `.github/workflows/denetim.yml` Rust testlerini, web derlemesini, testleri ve yürüyüş yollarını çalıştırır. Aynı yürüyüş denetimleri elle:
+
+```bash
+node tools/gltest/calistir.mjs yuru-yol   # girişten salonlara ve üst katlara yollar
+node tools/gltest/calistir.mjs erisim     # hangi alana yürünebiliyor
+```
+
+Sahneyi tarayıcısız çizen araçlar için önce `cd tools/gltest && npm install`, sonra `node tools/gltest/calistir.mjs kare gunduz resepsiyon` veya (web derlenmişken) `node tools/gltest/dene-yuru.mjs giris`. Görüntüler `tools/gltest/cikti` içine yazılır.
+
 Yerleşim veya görünüm değiştiğinde üretim sırası:
 
 ```bash

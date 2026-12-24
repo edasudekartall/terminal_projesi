@@ -1,0 +1,12 @@
+{
+  "name": "gltest",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "gl": "10.0.0-rc.3",
+    "jpeg-js": "^0.4.4",
+    "jsdom": "^31.3.0",
+    "pngjs": "^7.0.0"
+  }
+}
