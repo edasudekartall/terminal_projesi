@@ -17,7 +17,7 @@ tools/build_data.py           yerleşim, mobilya ve yürüme yolları
 tools/rota_kontrol.py         yürüme yollarını duvar ve mobilyaya karşı denetler
 tools/blender/                model, doku ve ışık haritası üretimi (Blender Python modülü)
 tools/sikistir.mjs            modelleri web için sıkıştırır (paketle.mjs web biçimine çevirir)
-tools/karakter/               karakterlerin kaynak dosyaları
+tools/karakter/               kişi modellerini paketleyen betik (kaynak ve lisans: web/public/karakter/KAYNAK.md)
 tools/gltest/                 sahneyi tarayıcısız çizip denetler
 prototype/                    önceki denemeler (dokunulmadan saklanıyor)
 ```
