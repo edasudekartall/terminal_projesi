@@ -1,6 +1,6 @@
 // Bina: Blender'dan gelen mimari (çatı, huniler, duvarlar, döşemeler, cephe, giriş) ve pişmiş ışık takımı.
 import { useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber'
-import { useEffect, useMemo } from 'react'
+import { useDeferredValue, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { terminal } from '../data/terminal'
 import { asmaKotu } from '../shell/building'
@@ -36,7 +36,7 @@ function CutUpdater() {
 
 /** Seçilen ışığa ait haritaları yükler ve takar. */
 function Isik() {
-  const light = useApp((s) => s.light)
+  const light = useDeferredValue(useApp((s) => s.light)) // yeni ışık haritaları inene kadar bina eski ışıkla görünür
   const gl = useThree((s) => s.gl)
   const gruplar = Object.keys(GRUPLAR) as Grup[]
   const t = useLoader(THREE.TextureLoader, [...gruplar.map((g) => `${BINA}isik/${light}_${g}.jpg`), `${BINA}isik/${light}_kat0.png`, `${BINA}isik/${light}_kat1.png`])

@@ -10,6 +10,7 @@ export const sim_new: (a: number, b: number, c: number) => [number, number, numb
 export const sim_set_time: (a: number, b: number) => void;
 export const sim_step: (a: number, b: number) => void;
 export const sim_time: (a: number) => number;
+export const sim_ucaklar: (a: number) => [number, number];
 export const __wbindgen_externrefs: WebAssembly.Table;
 export const __wbindgen_free: (a: number, b: number, c: number) => void;
 export const __wbindgen_malloc: (a: number, b: number) => number;

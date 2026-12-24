@@ -14,9 +14,9 @@ fn bir_gun_akisi() {
     assert!(c[0] > 20, "gelen misafir az: {:?}", c);
     assert!(c[4] > 5, "uçağa binen az: {:?}", c);
     assert_eq!(c[2], 6, "personel sayısı");
-    // herkes terminal sınırları içinde
+    // herkes terminal, apron ve giriş yolu sınırları içinde
     for a in w.agents.iter().filter(|a| a.alive) {
-        assert!(a.pos[0].abs() < 80.0 && a.pos[2] > -120.0 && a.pos[2] < 130.0, "ajan dışarıda: {:?}", a.pos);
+        assert!(a.pos[0].abs() < 200.0 && a.pos[2] > -100.0 && a.pos[2] < 240.0, "ajan dışarıda: {:?}", a.pos);
     }
 }
 
@@ -44,7 +44,8 @@ fn karsilama_araclari_birikmez() {
             assert!(!(lider.journey == Journey::Arrival && lider.in_car && lider.step >= 5), "yola çıkan misafirin aracı iki kez görünüyor");
         }
     }
-    assert!(en_cok < 12, "aynı anda en çok {en_cok} araç");
+    let filo = w.agents.iter().filter(|a| a.kind == Kind::Car && a.pos[2] < -10.0).count();
+    assert!(filo <= 5 && en_cok < 14, "aynı anda en çok {en_cok} araç");
 }
 
 /// Liste sıkıştırıldığında da kimlik aynı kişiyi gösterir (kamera takibi buna dayanır).

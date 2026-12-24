@@ -466,7 +466,7 @@ put("kure-avize", mx, mz, 0, "toplanti", y=YE + 4.4, **A)
 for x, z in ((-43.5, -17.3), (-40.4, -19.6), (-36.2, -21.0), (-31.6, -21.2), (-21.0, -14.9), (-17.6, -13.6), (-12.6, -16.9), (-7.4, -18.9), (24.4, -17.2), (29.8, -17.8), (35.0, -16.2)):
     if not OUTB.contains(Point(x, z)): put("teras-masa", x, z, 0, None); around("teras-koltuk", x, z, 0.8, 2, random.uniform(0, 90))
 # araçlar (konum varsayım)
-for x, z, r in ((-8.4, 27.0, 90), (4.6, 27.0, 90), (-11.0, -73.0, 25), (32.0, -89.0, -35)): put("sedan-uzun", x, z, r, None, ev="varsayim")
+for x, z, r in ((-14.0, 27.0, 90), (10.6, 27.0, 90)): put("sedan-uzun", x, z, r, None, ev="varsayim")
 
 # ============================================================================ simülasyon: yürüyüş ağı
 NODES, EDGES = {}, []
@@ -504,14 +504,21 @@ node("GL0", -24.6, 4.95); node("GL1", -23.6, 3.6); node("GL2", -21.6, 7.2); chai
 node("X_a", 6.0, 9.4); node("X_b", 11.8, 6.0); node("X_c", 14.4, 7.8); node("X_d", 16.2, 10.4); node("X_e", *pol(E0, 15.2, 128)); node("X_f", *pol(E0, 15.2, 104)); node("X_g", *pol(E0, 15.2, 80)); node("X_h", *pol(E0, 15.2, 56)); node("X", *pol(E0, 13.2, 38))
 chain("B", "X_a", "X_b", "X_c", "X_d", "X_e", "X_f", "X_g", "X_h", "X")
 node("X_o", *pol(E0, 17.6, 28)); chain("X", "X_o")
-ap = [[2.0, 0, 118.0], [2.0, 0, 52.0], [33.0, 0, 45.0], [37.0, 0, 37.0], [32.0, 0, 29.6]]
-ex_ = [[-32.0, 0, 29.6], [-37.0, 0, 37.0], [-33.0, 0, 45.0], [-2.0, 0, 52.0], [-2.0, 0, 118.0]]
-ROUTES = {"giris_yaklasma": ap + [NODES["curb_drop"]], "giris_alma": ap + [NODES["curb_pick"]],
-          "otoparka": [NODES["curb_drop"]] + ex_, "cikis": [NODES["curb_pick"]] + ex_,
-          "apron_gidis": [NODES["GO"], [-2.0, 0, -32.0], [-12.0, 0, -60.0], [-12.6, 0, -71.2]],
-          "apron_gelis": [[27.5, 0, -85.0], [8.0, 0, -38.0], [-36.0, 0, -31.0], [-51.0, 0, -20.0], NODES["WGO"]]}
+# yol tarafı: araçlar ana yoldan gelir; kaldırımda duran araçların yanından ikinci şeritle (z = 31,3) geçilir
+ap = [[190.0, 0, 231.0], [2.0, 0, 231.0], [2.0, 0, 52.0], [33.0, 0, 45.0], [37.0, 0, 37.0], [32.0, 0, 31.3]]
+ex_ = [[-32.0, 0, 31.3], [-37.0, 0, 37.0], [-33.0, 0, 45.0], [-2.0, 0, 52.0], [-2.0, 0, 231.0], [-190.0, 0, 231.0]]
+ROUTES = {"giris_yaklasma": ap + [[3.6, 0, 31.3], [0.2, 0, 28.4], NODES["curb_drop"]], "giris_alma": ap + [[9.6, 0, 31.3], [6.2, 0, 28.4], NODES["curb_pick"]],
+          "otoparka": [NODES["curb_drop"], [-7.6, 0, 28.4], [-11.0, 0, 31.3]] + ex_, "cikis": [NODES["curb_pick"], [-0.6, 0, 28.4], [-3.6, 0, 31.3]] + ex_}
+# hava tarafı: tamamı makul bir varsayım, gerçek bir meydanın düzeni değildir (data/varsayimlar.md)
+APRON = {"evidence": "varsayim",
+         "pist": {"z": -310.0, "x0": -700.0, "x1": 700.0, "genislik": 45.0}, "degme": -420.0,   # iniş ve kalkış doğuya
+         "cikisX": 340.0, "taksiZ": -235.0, "girisX": 146.0, "seritZ": -140.0, "ayrilisX": -266.0, "hizaX": -640.0,
+         "pistBekleme": -272.0, "seritBekleme": -186.0, "parkZ": -95.0, "park": [66.0, 16.0, -34.0, -84.0, -134.0, -184.0], "tercih": [1, 2, 0, 3, 4, 5],
+         "yolBati": -62.0, "yolDogu": -52.0, "aracZ": -80.0,
+         "aracYeri": [[28.0, -36.0], [33.0, -36.0], [38.0, -36.0], [43.0, -36.0], [48.0, -36.0]],
+         "gidisPeron": [[-2.0, -27.0], [6.0, -27.0]], "gelisPeron": [[-60.0, -23.0], [-60.0, -30.0]]}
 SIM = {"evidence": "varsayim", "source": "sunum s.13 ve s.14 yolcu akışları; süreler varsayım",
-       "nodes": NODES, "edges": EDGES, "routes": ROUTES, "jets": {"gidis": [-13.3, 0, -76.6], "gelis": [29.2, 0, -90.6]},
+       "nodes": NODES, "edges": EDGES, "routes": ROUTES, "apron": APRON,
        "departureSteps": ["Terminale gelir, aracını valeye bırakır", "Bekleme salonuna alınır", "Yolcu hizmet memuru atanır", "İçecek ikramı", "iPad ile menüden seçer", "Yemeğini yer", "Mağazaları gezer", "Uçuşa davet edilir", "Pasaport kontrolü", "Lüks araçla uçağa transfer"],
        "arrivalSteps": ["Uçak kapısında karşılanır", "Lüks araçla terminale", "Pasaport işlemleri", "Lounge'a alınır", "İkramlar", "Aracına eşlik edilir"],
        "bellSteps": ["Girişte bekler", "Bagajı araçtan alır", "Bagaj X-ray", "Bagaj bekleme odası", "Bagajı araca yükler", "Yerine döner"],

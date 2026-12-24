@@ -86,6 +86,18 @@ export class Sim {
         const ret = wasm.sim_time(this.__wbg_ptr);
         return ret;
     }
+    /**
+     * Uçaklar: her biri için 13 sayı döner:
+     * kimlik, durum (0 yaklaşma, 1 iniş, 2 taksi, 3 park, 4 kapanış, 5 taksi, 6 pist başı, 7 kalkış, 8 tırmanış),
+     * tip, x, y, z, yön (atan2(dx, dz)), yunuslama, kapı, motor, hız, inen toplam, kalkan toplam.
+     * @returns {Float32Array}
+     */
+    ucaklar() {
+        const ret = wasm.sim_ucaklar(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
 }
 if (Symbol.dispose) Sim.prototype[Symbol.dispose] = Sim.prototype.free;
 function __wbg_get_imports() {
