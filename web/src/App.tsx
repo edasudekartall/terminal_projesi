@@ -5,6 +5,7 @@ import { Details, FollowPanel, Places, SimBar, TopBar, ViewControls } from './ui
 import { useSim } from './sim/simStore'
 import { EditBar, EditToggle } from './edit/EditBar'
 import { Karartma, YonPad, YuruPanel, YuruToggle } from './yuru/YuruPanel'
+import { MiniHarita } from './yuru/MiniHarita'
 import { Plan2D } from './ui/Plan2D'
 import { useApp } from './store'
 
@@ -42,7 +43,7 @@ export default function App() {
         <TopBar />
         <div className="flex min-h-0 flex-1 items-start justify-between gap-3">
           <Places />
-          <Details />
+          <div className="ml-auto flex min-h-0 flex-col items-end gap-3"><Details /><MiniHarita /></div>
         </div>
         <div className="flex flex-col gap-2">
           <FollowPanel />

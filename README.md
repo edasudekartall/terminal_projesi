@@ -25,6 +25,7 @@ prototype/                    önceki denemeler (dokunulmadan saklanıyor)
 
 ```bash
 cargo test --manifest-path engine/Cargo.toml
+node --test web/test/*.test.ts         # Node 22.18+; paket kurulumu istemez
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
 
@@ -54,6 +55,8 @@ Sahnede ok veya WASD tuşlarına basınca kişi gözüyle yürüyüş başlar (`
 | Shift | hızlı yürü |
 | E | cam asansöre bin |
 | Esc | yürüyüşü bitir |
+
+Yürürken sağda mini harita görünür: baktığın yön yukarıdadır, noktalar simülasyondaki kişi ve araçlardır.
 
 Duvar, cam ve mobilyadan geçilmez; üst katlara merdivenle veya cam asansörle çıkılır. Kurallar `engel.ts` içinde. `tools/gltest/erisim.ts` girişten hangi alanlara yürünebildiğini, `yuru-yol.ts` uçtan uca yolları, `dene-yuru.mjs` tuşları denetler.
 
