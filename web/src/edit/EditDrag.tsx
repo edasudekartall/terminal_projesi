@@ -10,7 +10,7 @@ export function EditDrag() {
     const ray = new THREE.Raycaster()
     const ndc = new THREE.Vector2()
     const hit = new THREE.Vector3()
-    let drag: { id: string; plane: THREE.Plane; off: THREE.Vector2 } | null = null
+    let drag: { id: string; plane: THREE.Plane; off: THREE.Vector2; ilk: [number, number] | null; tasindi: boolean } | null = null
     const c = () => controls as unknown as { enabled: boolean } | null
     const toPlane = (ev: PointerEvent, plane: THREE.Plane) => {
       const r = gl.domElement.getBoundingClientRect()
@@ -23,13 +23,19 @@ export function EditDrag() {
       const it = itemOf(id)
       if (!it) return
       const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -it.position[1])
-      drag = { id, plane, off: new THREE.Vector2(it.position[0] - x, it.position[2] - z) }
-      useEdit.getState().begin()
+      drag = { id, plane, off: new THREE.Vector2(it.position[0] - x, it.position[2] - z), ilk: null, tasindi: false }
       const ct = c(); if (ct) ct.enabled = false
       document.body.style.cursor = 'grabbing'
     }
     const move = (ev: PointerEvent) => {
       if (!drag) return
+      // yalnız dokunmak taşıma sayılmaz: geçmişe kayıt eklenmez, yinele listesi silinmez
+      if (!drag.tasindi) {
+        drag.ilk ??= [ev.clientX, ev.clientY]
+        if (Math.hypot(ev.clientX - drag.ilk[0], ev.clientY - drag.ilk[1]) < 4) return
+        drag.tasindi = true
+        useEdit.getState().begin()
+      }
       const p = toPlane(ev, drag.plane)
       if (!p) return
       const snap = (v: number) => Math.round(v * 10) / 10

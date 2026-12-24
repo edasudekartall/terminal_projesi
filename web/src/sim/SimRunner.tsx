@@ -14,11 +14,11 @@ export function SimRunner() {
     init().then(() => {
       if (!alive) return
       const s = new Sim(JSON.stringify(data), 2026)
-      // gerçek saatle başla (İstanbul saati), en erken 07:00
+      // tarayıcının saatiyle başla, en erken 07:00
       const now = new Date()
       const t = Math.max(7 * 3600, now.getHours() * 3600 + now.getMinutes() * 60)
-      s.set_time(t)
-      s.step(3600) // bir saat önceden ısıt: terminal boş başlamasın
+      s.set_time(t - 3600)
+      s.step(3600) // bir saat öncesinden koş: terminal boş başlamasın, saat de doğru olsun
       sim.current = s
       live.grid = Array.from(Sim.grid())
       setReady(true)
