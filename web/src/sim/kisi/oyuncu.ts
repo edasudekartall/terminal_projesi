@@ -133,7 +133,7 @@ export class Oyuncu {
   /** Otururken dizlerin yana açılması; etekte bitişik. */
   private acikDiz: number
 
-  constructor(sablon: Sablon, { boy = 1.7, renkler = {}, tohum = 0, cocuk = false, etek = false }: { boy?: number; renkler?: Renkler; tohum?: number; cocuk?: boolean; etek?: boolean } = {}) {
+  constructor(sablon: Sablon, { boy = 1.7, renkler = {}, tohum = 0, cocuk = false, etek = false, kavrar = false }: { boy?: number; renkler?: Renkler; tohum?: number; cocuk?: boolean; etek?: boolean; kavrar?: boolean } = {}) {
     this.sablon = sablon; this.tohum = tohum; this.faz = tohum % 6; this.acikDiz = etek ? -0.04 : 0.07
     this.govde = iskeletKopya(sablon.sahne); this.kok.add(this.govde); this.govde.scale.setScalar(boy / sablon.boy)
     this.kok.updateMatrixWorld(true)
@@ -171,7 +171,7 @@ export class Oyuncu {
       if (uzak) { k.onBeforeRender = () => ciz(k, this.kademe === 0); k.onAfterRender = () => ciz(k, false); this.uzak.push(k) } else this.ayrinti.push(k)
     }
     this.renkVer(renkler)
-    this.kur(cocuk)
+    this.kur(cocuk, kavrar)
   }
 
   private renkVer(r: Renkler) {
@@ -192,7 +192,7 @@ export class Oyuncu {
   }
 
   /** Dinlenme duruşunu ve ölçüleri kaydeder. */
-  private kur(cocuk: boolean) {
+  private kur(cocuk: boolean, kavrar: boolean) {
     if (cocuk) { this.kemik.head.scale.setScalar(1.2); this.kok.updateMatrixWorld(true) } // çocukta baş gövdeye göre büyük
     const kq = this.govde.getWorldQuaternion(new THREE.Quaternion()).invert(), Q = () => new THREE.Quaternion(), yer = (ad: string) => this.kemik[ad].getWorldPosition(new THREE.Vector3())
     for (const ad of KEMIK) {
@@ -205,14 +205,14 @@ export class Oyuncu {
       ust: Math.hypot(d.y - k.y, d.z - k.z), alt: Math.hypot(a.y - d.y, a.z - d.z), kalca: k.y, kalcaZ: k.z, bilek: a.y, bilekZ: a.z, top: t.z - a.z,
       a0: Math.atan2(d.z - k.z, k.y - d.y), b0: Math.atan2(a.z - d.z, d.y - a.y), acik: Math.atan2(a.x - k.x, k.y - a.y) - 0.02,
     }
-    this.parmakKivir()
+    this.parmakKivir(kavrar ? [0.75, 1.75, 2.3] : [0.3, 0.85, 1.2])
     // yalnız oynayan kemikler her karede hesaplansın
     const oynar = new Set<THREE.Object3D>(Object.values(this.din).map((x) => x.b)); oynar.add(this.govde)
     this.govde.traverse((o) => { if (!oynar.has(o)) { o.updateMatrix(); o.matrixAutoUpdate = false } })
   }
 
   /** Dümdüz duran parmakları doğal, hafif kapalı ele çevirir. */
-  private parmakKivir() {
+  private parmakKivir(acilar: number[]) {
     const yer = (b: THREE.Object3D) => b.getWorldPosition(new THREE.Vector3()), dq = (b: THREE.Object3D) => b.getWorldQuaternion(new THREE.Quaternion())
     const cevir = (b: THREE.Bone, fark: THREE.Quaternion) => { b.quaternion.copy(dq(b.parent!).invert().multiply(fark).multiply(dq(b))); b.updateMatrixWorld(true) }
     for (const s of ['l', 'r']) {
@@ -221,7 +221,7 @@ export class Oyuncu {
       const ileri = yer(k('middle_02')).sub(yer(k('middle_01'))).normalize(), enine = yer(k('index_01')).sub(yer(k('pinky_01'))).normalize(), avuc = ileri.clone().cross(enine).normalize()
       if (avuc.x * (s === 'l' ? 1 : -1) > 0) avuc.negate()
       for (const parmak of ['index', 'middle', 'ring', 'pinky']) for (const n of [1, 2, 3]) {
-        const b = k(`${parmak}_0${n}`), c = b?.children.find((x) => (x as THREE.Bone).isBone), aci = [0.3, 0.85, 1.2][n - 1] * (parmak === 'index' ? 0.8 : 1)
+        const b = k(`${parmak}_0${n}`), c = b?.children.find((x) => (x as THREE.Bone).isBone), aci = acilar[n - 1] * (parmak === 'index' ? 0.8 : 1)
         if (!b) continue
         cevir(b, c ? new THREE.Quaternion().setFromUnitVectors(yer(c).sub(yer(b)).normalize(), ileri.clone().multiplyScalar(Math.cos(aci)).addScaledVector(avuc, Math.sin(aci))) : new THREE.Quaternion().setFromAxisAngle(ileri.clone().cross(avuc).normalize(), 0.25))
       }

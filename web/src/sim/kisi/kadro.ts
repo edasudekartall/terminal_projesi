@@ -1,7 +1,7 @@
 // Kadro: simülasyondaki tür ve şablondan görünüş. Aynı şablonda da yüz, saç, renk ve boy kişiden kişiye değişir.
 import type { Renkler } from './oyuncu'
 
-export interface Gorunum { sablon: string; boy: number; renkler: Renkler; tohum: number; cocuk?: boolean; etek?: boolean; canta?: string }
+export interface Gorunum { sablon: string; boy: number; renkler: Renkler; tohum: number; cocuk?: boolean; etek?: boolean; kavrar?: boolean; canta?: string }
 const sec = <T>(l: T[], n: number) => l[n % l.length]
 const karma = (n: number) => { let h = Math.imul(n + 11, 2654435761) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0; return (h ^ (h >>> 13)) >>> 0 }
 
@@ -28,7 +28,7 @@ const TAKIM = ['#23262e', '#2b3140', '#3a3a3c', '#2f2a28'], UST = ['#8a5f52', '#
 
 export function gorunumSec(kind: number, template: number, id: number): Gorunum {
   const g = sec1(kind, template, id)
-  return { ...g, etek: g.sablon === 'k4' }
+  return { ...g, etek: g.sablon === 'k4', kavrar: kind === 2 }
 }
 function sec1(kind: number, template: number, id: number): Gorunum {
   const n = karma(id), n2 = karma(id * 7 + 3), sapma = ((n2 >>> 5) % 9) / 100 - 0.04

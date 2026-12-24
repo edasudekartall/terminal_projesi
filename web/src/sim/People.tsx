@@ -30,7 +30,7 @@ const yakin = (a: { x: number; z: number }, p: number[], d: number) => Math.hypo
 
 interface Kisi {
   kind: number; template: number; gorunum: Gorunum | null; oyuncu: Oyuncu | null; govde: Govde; esya: string; esyalar: Map<string, THREE.Object3D>; hedef: THREE.Mesh | null; bekleyen: number; durus: number
-  car: THREE.Group | null; cart: THREE.Group | null; sap: number; engel: boolean | null
+  car: THREE.Group | null; cart: THREE.Group | null; sap: number; engel: boolean | null; geri: number | null
 }
 /** Bagaj arabasının kişiden uzaklığı ve tutulan borular (araclar.ts, bellCart). */
 const ARABA = 0.98, BORU = new THREE.Vector3(0.26, 1.08, ARABA - 0.5)
@@ -55,7 +55,7 @@ export function People() {
     if (cart) root.current!.add(cart)
     const hedef = insan ? new THREE.Mesh(VURUS, GIZLI) : null // tıklama hedefi: iskeletli ağ yerine sade kapsül
     if (hedef) { hedef.userData.agentId = a.id; root.current!.add(hedef) }
-    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, sap: 0, engel: null, car, cart }
+    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, sap: 0, engel: null, geri: null, car, cart }
   }
   const birak = (id: number, e: Kisi) => {
     e.oyuncu?.birak()
@@ -110,6 +110,12 @@ export function People() {
       else {
         // yer: simülasyonun noktası, üst üste binen iki kişi ayrılır, bankodaki ve girişteki personel gelene döner
         const evde = a.kind !== 0 && !a.moving && a.step === 0, koltuk = koltukSec(a, e, items), h = { x: a.x, z: a.z, yon: evde && (yakin(a, BANKO, 2.2) || yakin(a, GIRIS, 1.8)) ? 0 : a.heading, yuruyor: a.moving }
+        // bekleme noktası bir masanın içine düşen görevli, masanın önüne kadar geri durur
+        if (a.moving || a.kind !== 2 || evde) e.geri = null
+        else {
+          if (e.geri === null) for (e.geri = 0; e.geri < 1.8 && esyaVar(items, a.x - Math.sin(a.heading) * e.geri, a.z - Math.cos(a.heading) * e.geri, 0.22);) e.geri += 0.1
+          h.x -= Math.sin(a.heading) * e.geri; h.z -= Math.cos(a.heading) * e.geri
+        }
         if (koltuk) dolu.current.add(koltuk.id)
         else if (!a.moving) {
           for (const d of duran) { const dx = h.x - d.x, dz = h.z - d.z, u = Math.hypot(dx, dz); if (u < 0.6) { const y = u > 0.01 ? Math.atan2(dx, dz) : a.id * 2.4; h.x = d.x + Math.sin(y) * 0.62; h.z = d.z + Math.cos(y) * 0.62 } }
@@ -168,7 +174,7 @@ export function People() {
         if (e.cart.visible) {
           // durduğu yerin önü doluysa arabayı geldiği yöne, arkasına çeker
           if (b.hiz > 0.2) e.engel = null
-          else e.engel ??= esyaVar(items, a.x + Math.sin(a.heading) * ARABA, a.z + Math.cos(a.heading) * ARABA, 0.3)
+          else e.engel ??= esyaVar(items, b.x + Math.sin(b.yon) * ARABA, b.z + Math.cos(b.yon) * ARABA, 0.3)
           e.sap += ((e.engel ? Math.PI : 0) - e.sap) * (1 - Math.exp(-dt * 3))
           const h = b.yon + e.sap
           e.cart.position.set(b.x + Math.sin(h) * ARABA, 0, b.z + Math.cos(h) * ARABA)
