@@ -64,11 +64,15 @@ Uçaklar `engine/sim/src/ucak.rs` içinde yürür: iniş, taksi, park, kapı ve 
 
 ## Güvenlik ve pasaport
 
-Personel 20 kişidir: 4 GE, 4 Bell Attendant, 7 güvenlik görevlisi, 5 pasaport memuru. Kurallar `engine/sim/src/kontrol.rs`, yerler `sim.kontrol` (tools/build_data.py) içindedir.
+Personel 21 kişidir: 4 GE, 4 Bell Attendant, 7 güvenlik görevlisi, 5 pasaport memuru, 1 spa görevlisi. Kurallar `engine/sim/src/kontrol.rs`, yerler `sim.kontrol` (tools/build_data.py) içindedir.
 
 Giden parti terminale girerken ve uçağa davetten sonra iki güvenlik hattından boş olana girer; bir hatta aynı anda tek parti bulunur. Her kişi sırayla montunu, çantasını ve telefonunu tepsiye koyar, tepsi x-ray'den geçerken metal dedektörden yürür, bazen üstü aranır, sonra eşyasını alır. Davetten sonra ve ülkeye girişte pasaport kabinde incelenir. Personel dedektörün yanındaki geçidi kullanır. Bavullar bagaj x-ray'inden sırayla geçer.
 
 `Sim.kontrol()` kontrol noktalarındaki kişileri verir. Kurallar `engine/sim/tests/guvenlik.rs` içinde denenir.
+
+## Spa
+
+Giden partilerin yaklaşık onda dördünde partiyi getiren misafir masaj ister. Yemekten sonra dairesel merdivenle asma kattaki spaya çıkar, yüzüstü uzanır, spa görevlisi masaj yapar; sonra masada bekleyen partisinin yanına döner. Aynı anda tek misafir alınır; sıra 10 dakikada açılmazsa misafir vazgeçer. Kurallar `engine/sim/src/spa.rs`, durak ve yol `sim.spa` (tools/build_data.py) içindedir; `engine/sim/tests/spa.rs` dener.
 
 ## Terminalde yürüme
 

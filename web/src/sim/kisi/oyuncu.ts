@@ -31,10 +31,13 @@ export const POZLAR = {
   kollar: P([1, -0.08, 0.05, 1, 0.02, 0.1], [1, -0.08, 0.05, 1, 0.02, 0.1], [0, 0, 0, 0]),
   belge: P([0.14, -0.7, 0.62, -0.06, 0.22, 0.95], SARKIK, [0.05, 0, 0.08, 0]),
   tara: P([0.2, -0.7, 0.6, 0.05, -0.05, 1], SARKIK, [0.08, 0, 0.14, 0]),
+  // spa: yüzüstü uzanma (kök yatırılır) ve iki elle sırt masajı
+  yat: P([0.2, -1, -0.02, 0.06, -1, 0.02], [0.2, -1, -0.02, 0.06, -1, 0.02], [0, 0, 0, 1.15]),
+  masaj: P([0.04, 0.14, 0.99, -0.14, -0.2, 0.97], [0.04, 0.14, 0.99, -0.14, -0.2, 0.97], [0.54, 0, 0.14, 0]),
 }
 export type Poz = keyof typeof POZLAR
 /** Gülümseme ve dikkat payı. */
-const YUZ: Record<Poz, [number, number]> = { dur: [0.25, 0.05], telefon: [0.12, 0.5], tablet: [0, 0.6], anlat: [0.55, 0], bagli: [0.45, 0], kolda: [0.3, 0.1], banko: [0.4, 0.15], it: [0.1, 0.3], otur: [0.25, 0.05], oturTelefon: [0.12, 0.5], oturAnlat: [0.5, 0], bant: [0.1, 0.4], kollar: [0.15, 0.2], belge: [0.4, 0.05], tara: [0.1, 0.4] }
+const YUZ: Record<Poz, [number, number]> = { dur: [0.25, 0.05], telefon: [0.12, 0.5], tablet: [0, 0.6], anlat: [0.55, 0], bagli: [0.45, 0], kolda: [0.3, 0.1], banko: [0.4, 0.15], it: [0.1, 0.3], otur: [0.25, 0.05], oturTelefon: [0.12, 0.5], oturAnlat: [0.5, 0], bant: [0.1, 0.4], kollar: [0.15, 0.2], belge: [0.4, 0.05], tara: [0.1, 0.4], yat: [0.3, 0], masaj: [0.25, 0.25] }
 const KEMIK = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r', 'ball_l', 'ball_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r']
 const PURUZ: Record<string, number> = { ten: 0.5, goz: 0.3, kornea: 0.04, sac: 0.62, kas: 0.95, kirpik: 0.8, ayakkabi: 0.5, dis: 0.35 }
 
@@ -318,6 +321,7 @@ export class Oyuncu {
     if (is === 'anlat' || is === 'oturAnlat') { r[3] += Math.sin(T * 2.4) * 0.2; r[4] += Math.sin(T * 3.1) * 0.22 }
     else if (is === 'banko') { r[4] += Math.sin(T * 5.2) * 0.05; l[4] += Math.sin(T * 4.3 + 1) * 0.05; r[3] += Math.sin(T * 0.8) * 0.1 }
     else if (is === 'bant') { const a = Math.sin(T * 2.1), b = Math.sin(T * 1.7 + 2); r[2] += a * 0.16; r[4] += a * 0.12; l[2] += b * 0.16; l[4] += b * 0.12; r[3] += b * 0.12 }
+    else if (is === 'masaj') { const a = Math.sin(T * 0.9) * 0.3, b = Math.sin(T * 2.6) * 0.07; r[0] -= a * 0.7; r[3] -= a; l[0] += a * 0.7; l[3] += a; r[4] += b; l[4] -= b } // iki el birlikte sırt boyunca kayar
     else if (is === 'tara') { r[4] += Math.sin(T * 1.6) * 0.55; r[3] += Math.sin(T * 2.7) * 0.3 }
     else if (is === 'telefon' || is === 'oturTelefon' || is === 'tablet') r[4] += Math.sin(T * 1.4) * 0.03
     const genis = Math.min(0.42, 0.16 + v * 0.2) * w

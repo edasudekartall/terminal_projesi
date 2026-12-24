@@ -244,6 +244,9 @@ impl World {
                 let durum = match k.faz { Faz::Arama if !vardi => Faz::Gecis, f => f } as u8;
                 let montsuz = match k.faz { Faz::Koy => oran > 0.35, Faz::Gecis | Faz::Arama => true, Faz::Al => oran < 0.7, _ => false };
                 out.push(Gorunum { uid: a.uid, durum, nokta: k.hat, bant: k.tepsi, montsuz, oran });
+            } else if let Some(f) = a.spa {
+                let (durum, oran) = match f { super::SpaFaz::Yatakta { gecen, sure } => (9, (gecen / sure).min(1.0)), _ => (10, 0.0) };
+                out.push(Gorunum { uid: a.uid, durum, nokta: 0, bant: None, montsuz: durum == 9, oran });
             } else if a.kind == Kind::Guest && !a.moving {
                 // kabinin önünde duran parti
                 if let Some(n) = (0..self.kabin_dolu.len()).find(|&n| self.kabinde(n) == Some(a.party)) { out.push(Gorunum { uid: a.uid, durum: 7, nokta: n, bant: None, montsuz: false, oran: 0.0 }); }

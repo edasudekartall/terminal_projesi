@@ -29,7 +29,8 @@ test('kişi türleri ayrılır, araçtaki parti tek nokta olur', () => {
   assert.deepEqual(n.map((p) => [p.id, p.tur]), [[1, 'misafir'], [2, 'personel'], [3, 'personel'], [4, 'arac'], [5, 'arac']])
 })
 
-test('simülasyon giriş katında yürür, asma katta nokta çizilmez', () => {
+test('kişi yalnız bulunduğu katın planında görünür', () => {
+  assert.deepEqual(noktalar([kisi({ id: 7, y: 5.5 })], 'asma').map((p) => p.id), [7]); assert.deepEqual(noktalar([kisi({ y: 5.5 })], 'giris'), [])
   assert.deepEqual(noktalar([kisi({})], 'asma'), [])
   assert.equal(katOf(0), 'giris'); assert.equal(katOf(3.5), 'asma'); assert.equal(katOf(5.5), 'asma')
 })

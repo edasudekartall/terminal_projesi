@@ -4,7 +4,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { terminal } from '../data/terminal'
 import { isikBagla } from '../scene/bina'
-import { BAGAJ, HATLAR, type KontrolDurum } from './kontrol'
+import { BAGAJ, HATLAR, YATAK, type KontrolDurum } from './kontrol'
 import { esyaYap } from './kisi/esya'
 import type { Gorunum } from './kisi/kadro'
 
@@ -27,6 +27,13 @@ function tepsi() {
   kap ??= mergeGeometries([[0.6, TABAN, 0.42, 0, 0, 0], [0.6, 0.09, 0.014, 0, 0.045, 0.21], [0.6, 0.09, 0.014, 0, 0.045, -0.21], [0.014, 0.09, 0.42, 0.3, 0.045, 0], [0.014, 0.09, 0.42, -0.3, 0.045, 0]]
     .map(([w, h, d, x, y, z]) => new THREE.BoxGeometry(w, h, d).translate(x, y + TABAN / 2, z)))!
   return ag(kap, mat('#8b949c', 0.55))
+}
+
+/** Masaj yatağında misafirin bacaklarını örten havlu. */
+export function spaHavlusu() {
+  const o = ag(new RoundedBoxGeometry(0.66, 0.27, 1.04, 4, 0.11), mat('#efe9dd', 0.95), YATAK.x - Math.sin(YATAK.yon) * 0.43, YATAK.y + 0.925, YATAK.z - Math.cos(YATAK.yon) * 0.43, YATAK.yon)
+  o.visible = false
+  return o
 }
 
 export interface Tepsi { kok: THREE.Group; ciz: (k: KontrolDurum) => void }

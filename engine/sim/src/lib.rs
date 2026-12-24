@@ -2,11 +2,14 @@
 //! Akışlar sunumun s.13 (giden yolcu, 10 adım) ve s.14 (gelen yolcu, 6 adım) sayfalarından; süreler varsayımdır.
 //! Yürüyüş, terminal.json içindeki `sim.nodes`/`sim.edges` ağı üzerinde en kısa yolla yapılır.
 //! Güvenlik (kişi kişi x-ray ve dedektör) ile pasaport kabinleri `kontrol.rs` içindedir.
+//! Asma kattaki spa ve masaj `spa.rs` içindedir.
 //! Uçaklar `ucak.rs` içindedir: gelen misafir inen uçaktan iner, giden misafir yalnız parkta bekleyen uçağa biner.
 
 mod kontrol;
+mod spa;
 mod ucak;
 pub use kontrol::{Faz, Gorunum, Kontrol, KontrolVeri};
+pub use spa::{SpaFaz, SpaVeri, SPA_PAYI, YATMA_SN};
 pub use ucak::{Hal, Hava, Iz, Ucak, Yer};
 
 use serde::Deserialize;
@@ -25,6 +28,7 @@ struct SimData {
     routes: HashMap<String, Vec<V3>>,
     apron: ucak::Apron,
     kontrol: KontrolVeri,
+    spa: SpaVeri,
 }
 
 #[derive(Deserialize)]
@@ -33,7 +37,7 @@ struct Root {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Kind { Guest = 0, Ge = 1, Bell = 2, Car = 3, Guvenlik = 4, Pasaport = 5 }
+pub enum Kind { Guest = 0, Ge = 1, Bell = 2, Car = 3, Guvenlik = 4, Pasaport = 5, Spa = 6 }
 impl Kind {
     pub fn personel(self) -> bool { !matches!(self, Kind::Guest | Kind::Car) }
 }
@@ -75,6 +79,9 @@ enum Task {
     KabinBekle(bool),      // boş pasaport kabini bekle ve önüne yürü (true: geliş)
     Goster(f32),           // memur pasaportları inceler
     KabinBirak,
+    SpaSor(usize),         // görevli boşalana kadar bekle; vazgeçerse sonraki n görevi atla
+    Masaj(f32),            // yatağa uzan, masaj bitince kalk
+    SpaBit,                // partisinin yanına döndü
     BantAl,                // bagaj x-ray sırası
     BantKoy(f32),          // bavulu banda koy
     BantBekle(f32),        // bavul banttan çıkınca al
@@ -132,6 +139,9 @@ pub struct Agent {
     /// Tamamladığı güvenlik ve pasaport kontrolleri.
     pub gecis: u8,
     pub pasaport: u8,
+    /// Spadaki durumu ve tamamladığı masajlar.
+    pub spa: Option<SpaFaz>,
+    pub masaj: u8,
     bilet: Option<u32>,
     pub binis: bool,
     refakat: bool,
@@ -184,6 +194,9 @@ pub struct World {
     seat_rot: usize,
     next_uid: u32,
     pub noktalar: KontrolVeri,
+    pub spa: SpaVeri,
+    /// Görevlinin ilgilendiği misafirin kimliği.
+    spa_dolu: Option<u32>,
     /// Hattı ve kabini kullanan partinin liderinin kimliği.
     hat_dolu: Vec<Option<u32>>,
     kabin_dolu: Vec<Option<u32>>,
@@ -192,7 +205,7 @@ pub struct World {
 }
 
 /// Liderden okunan anlık durum.
-struct Onde { pos: V3, heading: f32, moving: bool, in_car: bool, alive: bool, step: u8 }
+struct Onde { pos: V3, heading: f32, moving: bool, in_car: bool, alive: bool, step: u8, spa: bool }
 /// Parti üyelerinin lidere göre yeri.
 const YAN: [[f32; 2]; 2] = [[0.7, -0.5], [-0.65, -0.75]];
 fn v3(p: [f32; 2]) -> V3 { [p[0], 0.0, p[1]] }
@@ -218,13 +231,16 @@ impl World {
             names, pts, adj, routes: root.sim.routes, hava: Hava::yeni(root.sim.apron), biletler: Vec::new(), inis_sirasi: VecDeque::new(), next_bilet: 0, agents: Vec::new(), rng: Rng(seed ^ 0x9E3779B97F4A7C15),
             time: 9.0 * 3600.0, next_dep: 30.0, next_arr: 400.0,
             arrived_today: 0, departed_today: 0, density: vec![0.0; GRID_W * GRID_H], seat_rot: 0, next_uid: 0,
-            hat_dolu: vec![None; root.sim.kontrol.hatlar.len()], kabin_dolu: vec![None; root.sim.kontrol.kabinler.len()], bagaj: None, noktalar: root.sim.kontrol,
+            hat_dolu: vec![None; root.sim.kontrol.hatlar.len()], kabin_dolu: vec![None; root.sim.kontrol.kabinler.len()], bagaj: None, noktalar: root.sim.kontrol, spa: root.sim.spa, spa_dolu: None,
         };
         w.noktalari_denetle()?;
+        if !w.names.contains_key(&w.spa.dugum) { return Err(format!("spa düğümü yok: {}", w.spa.dugum)); }
         // personel: 4 GE bankoda, 4 Bell Attendant girişte; güvenlik ve pasaport görevlileri kontrol noktalarında
         for i in 0..4 { let p = w.node("G"); let off = [p[0] + (i as f32 - 1.5) * 0.9, 0.0, p[2]]; w.spawn_staff(Kind::Ge, i as u8, off); }
         for i in 0..4 { let p = w.node("B"); let off = [p[0] + (i as f32 - 1.0) * 1.0, 0.0, p[2] - (i as f32 - 1.0) * 0.45]; w.spawn_staff(Kind::Bell, i as u8, off); }
         w.gorevlileri_koy();
+        w.spawn_staff(Kind::Spa, 0, w.spa.ev);
+        let g = w.agents.last_mut().unwrap(); g.busy = true; g.heading = w.spa.ev_yon;
         // apron araçları ve geceden kalan uçaklar
         for i in 0..w.hava.a.arac_yeri.len() {
             let p = w.hava.a.arac_yeri[i];
@@ -239,7 +255,7 @@ impl World {
 
     fn nearest(&self, p: V3) -> usize {
         let mut best = (f32::MAX, 0);
-        for (i, q) in self.pts.iter().enumerate() { let d = dist(p, *q); if d < best.0 { best = (d, i); } }
+        for (i, q) in self.pts.iter().enumerate() { let d = dist(p, *q) + 4.0 * (p[1] - q[1]).abs(); if d < best.0 { best = (d, i); } }
         best.1
     }
 
@@ -275,7 +291,7 @@ impl World {
             journey: Journey::None, step: 0, party: id, follow: None, tasks, ti: 0, path: Vec::new(), pi: 0, wait: 0.0,
             speed: WALK * (0.92 + 0.16 * self.rng.next()), busy: false, home: pos,
             hiz: 1.0, iz: None, s: 0.0, v: 0.0, tikali: 0.0, filo: false, yer: None, arac: None, ucak: None, bilet: None, binis: false, refakat: false, asil_parti: id,
-            kontrol: None, gecis: 0, pasaport: 0,
+            kontrol: None, gecis: 0, pasaport: 0, spa: None, masaj: 0,
         });
         id
     }
@@ -303,9 +319,11 @@ impl World {
                       Task::Step(4), Task::Wait(self.rng.range(150.0, 240.0)), Task::Step(5)]);
         tasks.push(Task::Walk(self.path(self.node(&seat), &table)));
         tasks.extend([Task::Wait(self.rng.range(1200.0, 1800.0)), Task::Step(6)]);
+        // isteyen misafir önce spaya çıkar, sonra partisinin yanına döner
+        if self.rng.next() < SPA_PAYI { tasks.extend([Task::SpaSor(4), Task::Git(self.spa.dugum.clone()), Task::Masaj(self.rng.range(900.0, 1500.0)), Task::Git(table.clone()), Task::SpaBit]); }
         tasks.push(Task::Walk(self.path(self.node(&table), "BT")));
         tasks.push(Task::Wait(self.rng.range(420.0, 720.0)));
-        let sure = tasks.iter().map(|t| match t { Task::Wait(s) => *s, Task::Walk(p) => boy(p) / WALK, Task::Drive(p) => boy(p) / CAR, Task::Guvenlik => 150.0, _ => 0.0 }).sum();
+        let sure = tasks.iter().map(|t| match t { Task::Wait(s) | Task::Masaj(s) => *s, Task::Walk(p) => boy(p) / WALK, Task::Drive(p) => boy(p) / CAR, Task::Guvenlik => 150.0, _ => 0.0 }).sum();
         // uçak hazır olunca davet edilir
         tasks.extend([Task::UcakBekle, Task::Step(7)]);
         tasks.push(Task::Walk(self.path(self.node("BT"), "PD")));
@@ -504,12 +522,13 @@ impl World {
         self.ucuslar(dt);
         for i in 0..self.agents.len() { self.tick(i, dt); }
         self.noktalar_adim(dt);
+        self.spa_adim(dt);
         // yoğunluk: üstel sönümlü doluluk
         let k = (-dt / 600.0).exp();
         for v in self.density.iter_mut() { *v *= k; }
         for a in &self.agents {
             let (gx, gz) = ((a.pos[0] - GRID_X0).floor(), (a.pos[2] - GRID_Z0).floor());
-            if !a.alive || a.in_car || a.kind == Kind::Car || gx < 0.0 || gz < 0.0 || gx >= GRID_W as f32 || gz >= GRID_H as f32 { continue; }
+            if !a.alive || a.in_car || a.kind == Kind::Car || a.pos[1] > 1.0 || gx < 0.0 || gz < 0.0 || gx >= GRID_W as f32 || gz >= GRID_H as f32 { continue; }
             let (gx, gz) = (gx as usize, gz as usize);
             self.density[gz * GRID_W + gx] += dt / 60.0;
         }
@@ -551,7 +570,9 @@ impl World {
         if self.agents[i].kontrol.is_some() { self.kontrol_adim(i, dt); return; }
         // takip: lider partiyle birlikte hareket
         if let Some((l, off)) = self.agents[i].follow {
-            match self.agents.get(l).map(|a| Onde { pos: a.pos, heading: a.heading, moving: a.moving, in_car: a.in_car, alive: a.alive, step: a.step }) {
+            match self.agents.get(l).map(|a| Onde { pos: a.pos, heading: a.heading, moving: a.moving, in_car: a.in_car, alive: a.alive, step: a.step, spa: a.spa.is_some() }) {
+                // lider spadayken parti masada kalır
+                Some(la) if la.alive && la.spa => { let a = &mut self.agents[i]; a.moving = false; if a.kind == Kind::Guest { a.step = la.step; } }
                 Some(la) if la.alive => {
                     let (s, c) = la.heading.sin_cos();
                     let target = [la.pos[0] + off[0] * c + off[1] * s, 0.0, la.pos[2] - off[0] * s + off[1] * c];
@@ -617,15 +638,17 @@ impl World {
                 Task::Walk(pts) => {
                     let a = &mut self.agents[i];
                     if a.path.is_empty() { a.path = pts; a.pi = 1; }
-                    let speed = a.speed * a.hiz;
+                    let hiz = a.speed * a.hiz;
                     while budget > 0.0 && a.pi < a.path.len() {
                         let t = a.path[a.pi];
                         let d = dist(a.pos, t);
                         if d < 1e-3 { a.pi += 1; continue; }
+                        // merdivende yavaşlar; yükseklik iki nokta arasında düzgün değişir
+                        let speed = if (t[1] - a.pos[1]).abs() > 0.01 { hiz * 0.55 } else { hiz };
                         let step = speed * budget;
                         a.heading = (t[0] - a.pos[0]).atan2(t[2] - a.pos[2]);
-                        if step >= d { a.pos = [t[0], 0.0, t[2]]; budget -= d / speed; a.pi += 1; }
-                        else { let k = step / d; a.pos = [a.pos[0] + (t[0] - a.pos[0]) * k, 0.0, a.pos[2] + (t[2] - a.pos[2]) * k]; budget = 0.0; }
+                        if step >= d { a.pos = t; budget -= d / speed; a.pi += 1; }
+                        else { let k = step / d; a.pos = [a.pos[0] + (t[0] - a.pos[0]) * k, a.pos[1] + (t[1] - a.pos[1]) * k, a.pos[2] + (t[2] - a.pos[2]) * k]; budget = 0.0; }
                         a.moving = true;
                     }
                     if a.pi >= a.path.len() { a.path.clear(); a.moving = false; self.advance(i); } else { return; }
@@ -785,6 +808,9 @@ impl World {
                     for q in self.agents.iter_mut() { if q.kind == Kind::Guest && q.party == i { q.pasaport += 1; } }
                     self.advance(i);
                 }
+                Task::SpaSor(n) => { if !self.spa_sor(i, budget, n) { return; } }
+                Task::Masaj(s) => { if !self.masaj(i, s, &mut budget) { return; } }
+                Task::SpaBit => { self.agents[i].spa = None; self.advance(i); }
                 Task::BantAl => {
                     self.agents[i].moving = false;
                     if self.bagaj.is_some() { return; }
@@ -879,8 +905,8 @@ impl World {
 
 // --- WebAssembly arayüzü --------------------------------------------------------
 
-/// Tarayıcı tarafı. `agents()` her ajan için 12 sayı döner:
-/// id, tür, şablon, x, z, yön, hareket, araçta, bagaj, yolculuk, adım, parti.
+/// Tarayıcı tarafı. `agents()` her ajan için 13 sayı döner:
+/// id, tür, şablon, x, z, yön, hareket, araçta, bagaj, yolculuk, adım, parti, yerden yükseklik.
 #[wasm_bindgen]
 pub struct Sim { w: World }
 
@@ -905,16 +931,16 @@ impl Sim {
         h.ucaklar.iter().flat_map(|u| [u.uid as f32, u.hal as u8 as f32, u.tip as f32, u.x, u.y, u.z, u.yon, u.yunus, u.kapi, u.motor, u.v, h.inen as f32, h.kalkan as f32]).collect()
     }
     pub fn agents(&self) -> Vec<f32> {
-        let mut v = Vec::with_capacity(self.w.agents.len() * 12);
+        let mut v = Vec::with_capacity(self.w.agents.len() * 13);
         for a in &self.w.agents {
             if !a.alive { continue; }
             v.extend_from_slice(&[a.uid as f32, a.kind as u8 as f32, a.template as f32, a.pos[0], a.pos[2], a.heading,
-                a.moving as u8 as f32, a.in_car as u8 as f32, a.carrying as u8 as f32, a.journey as u8 as f32, a.step as f32, self.w.agents[a.party].uid as f32]);
+                a.moving as u8 as f32, a.in_car as u8 as f32, a.carrying as u8 as f32, a.journey as u8 as f32, a.step as f32, self.w.agents[a.party].uid as f32, a.pos[1]]);
         }
         v
     }
     /// Kontrol noktalarındaki kişiler: her biri için 6 sayı döner:
-    /// kimlik, durum (1 sırada, 2 eşyasını koyuyor, 3 dedektörde, 4 aranıyor, 5 eşyasını alıyor, 6 geçti, 7 pasaportta, 8 bagaj x-ray),
+    /// kimlik, durum (1 sırada, 2 eşyasını koyuyor, 3 dedektörde, 4 aranıyor, 5 eşyasını alıyor, 6 geçti, 7 pasaportta, 8 bagaj x-ray, 9 masajda, 10 spa yolunda),
     /// nokta (hat ya da kabin), tepsinin banttaki yeri (yoksa -99), montu çıkarılmış mı, işin tamamlanan payı.
     pub fn kontrol(&self) -> Vec<f32> {
         self.w.kontrol_gorunum().iter().flat_map(|g| [g.uid as f32, g.durum as f32, g.nokta as f32, g.bant.unwrap_or(-99.0), g.montsuz as u8 as f32, g.oran]).collect()

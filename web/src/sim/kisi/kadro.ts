@@ -46,6 +46,8 @@ function sec1(kind: number, template: number, id: number): Gorunum {
   if (kind === 2) { const [sablon, r] = BELL[template % BELL.length]; return { sablon, boy: 1.79, tohum: n % 97, renkler: { ...r, ust: '#f1f0ee', kat: 'yelek', ceket: '#17181b', kravat: sablon === 'e3' ? '#17181b' : undefined, alt: '#17181b', ayakkabi: SIYAH } } }
   if (kind === 4) { const [sablon, r] = GUVENLIK[template % GUVENLIK.length], kadin = sablon[0] === 'k'; return { sablon, boy: kadin ? 1.7 : 1.81, tohum: n % 97, renkler: { ...r, duz: true, ust: '#b9cbe0', kat: 'yelek', ceket: '#18233c', kravat: kadin ? undefined : '#10182b', alt: '#1a2338', ayakkabi: SIYAH } } }
   if (kind === 5) { const [sablon, r] = PASAPORT[template % PASAPORT.length], kadin = sablon[0] === 'k'; return { sablon, boy: kadin ? 1.68 : 1.78, tohum: n % 97, renkler: { ...r, duz: true, ust: '#f1f2f4', kat: 'ceket', ceket: '#1f2f52', kravat: kadin ? undefined : '#141d33', alt: '#1c2640', ayakkabi: SIYAH } } }
+  // spa görevlisi: krem tunik, adaçayı yeşili pantolon
+  if (kind === 6) return { sablon: 'k2', boy: 1.69, tohum: n % 97, renkler: { sac: '#4e382a', kas: '#3b2a20', ten: '#ecc9b0', duz: true, utulu: true, ust: '#f6f2ea', kat: 'ceket', ceket: '#ece4d4', alt: '#5f7465', ayakkabi: '#ece6da' } }
   switch (template) {
     case 0: { // iş insanı: takım elbise
       const kadin = n % 3 === 0, sablon = kadin ? sec(['k2', 'k4', 'k6'], n2) : sec(['e2', 'e3', 'e2'], n2), renk = sec(TAKIM, n >>> 4), y = yuz(sablon, n >>> 6)

@@ -13,9 +13,9 @@ import { gorunumSec, type Gorunum } from './kisi/kadro'
 import { esyaVar, koltukBul, type Koltuk } from './kisi/oturma'
 import { Oyuncu, type Poz } from './kisi/oyuncu'
 import { sablonAl } from './kisi/sablon'
-import { guvenlikIsi, kontroller, type KontrolDurum } from './kontrol'
+import { guvenlikIsi, kontroller, YATAK, type KontrolDurum } from './kontrol'
 import { live, useSim, type AgentView } from './simStore'
-import { bagajYuku, bosTepsiler, misafirTepsisi, type Tepsi } from './tepsi'
+import { bagajYuku, bosTepsiler, misafirTepsisi, spaHavlusu, type Tepsi } from './tepsi'
 import { merdivenY } from './ucakStore'
 import { aracGrubu, aracMi, aracSur, ustUste } from './araclar'
 
@@ -37,6 +37,8 @@ const yakin = (a: { x: number; z: number }, p: number[], d: number) => Math.hypo
 interface Kisi {
   kind: number; template: number; gorunum: Gorunum | null; oyuncu: Oyuncu | null; govde: Govde; esya: string; esyalar: Map<string, THREE.Object3D>; hedef: THREE.Mesh | null; bekleyen: number; durus: number
   car: THREE.Group | null; cart: THREE.Group | null; sap: number; engel: boolean | null; geri: number | null; tepsi: Tepsi | null
+  /** Masaj yatağına uzanma payı 0..1. */
+  yatis: number
 }
 /** Bagaj arabasının kişiden uzaklığı ve tutulan borular (araclar.ts, bellCart). */
 const ARABA = 0.98, BORU = new THREE.Vector3(0.26, 1.08, ARABA - 0.5)
@@ -51,7 +53,7 @@ export function People() {
   const dolu = useRef(new Set<string>())
   const g = useMemo(() => ({ kadraj: new THREE.Frustum(), m: new THREE.Matrix4(), kure: new THREE.Sphere(new THREE.Vector3(), 2) }), [])
   const setFollow = useSim((s) => s.setFollow)
-  const bos = useMemo(() => bosTepsiler(), [])
+  const bos = useMemo(() => bosTepsiler(), []), havlu = useMemo(() => spaHavlusu(), [])
 
   const make = (a: AgentView): Kisi => {
     const insan = a.kind !== 3
@@ -62,7 +64,7 @@ export function People() {
     if (cart) root.current!.add(cart)
     const hedef = insan ? new THREE.Mesh(VURUS, GIZLI) : null // tıklama hedefi: iskeletli ağ yerine sade kapsül
     if (hedef) { hedef.userData.agentId = a.id; root.current!.add(hedef) }
-    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, sap: 0, engel: null, geri: null, tepsi: null, car, cart }
+    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, sap: 0, engel: null, geri: null, tepsi: null, yatis: 0, car, cart }
   }
   const birak = (id: number, e: Kisi) => {
     e.oyuncu?.birak()
@@ -77,7 +79,7 @@ export function People() {
   const koltukSec = (a: AgentView, e: Kisi, items: Parameters<typeof koltukBul>[0]): Koltuk | null => {
     if (a.moving || kontroller.has(a.id)) return null
     if (a.kind === 5) { const s = Math.sin(a.heading), c = Math.cos(a.heading), x = a.x - s * 0.07, z = a.z - c * 0.07; return { id: `kabin-${a.template}`, x, z, yon: a.heading, y: 0.53, basamak: 0, onX: x, onZ: z } }
-    if (a.kind === 4) return null
+    if (a.kind === 4 || a.kind === 6 || a.y > 1) return null
     const personel = a.kind === 1
     if (personel ? !(a.step === 0 && yakin(a, BANKO, 2.2)) : a.kind !== 0 || !DURAKLAR.some((p) => yakin(a, p, 2.6))) return null
     if (e.govde.koltuk && items.some((i) => i.id === e.govde.koltuk!.id)) return e.govde.koltuk
@@ -88,6 +90,8 @@ export function People() {
   const pozSec = (a: AgentView, e: Kisi, t: number, yalniz: boolean, k: KontrolDurum | undefined): [Poz, Esya | ''] => {
     const o = e.govde.otur > 0.4, canta = e.gorunum!.canta ? 'canta' as const : '' as const, dilim = Math.floor(t / 11 + e.oyuncu!.tohum * 0.37), z = (dilim * 7 + e.oyuncu!.tohum) % 5
     if (a.kind === 5) return [a.step > 0 || z < 3 ? 'banko' : 'otur', '']
+    if (a.kind === 6) return a.step === 2 && e.govde.hiz < 0.2 ? ['masaj', ''] : [e.govde.hiz > 0.2 ? 'dur' : 'bagli', '']
+    if (k?.durum === 9) return ['yat', '']
     if (a.kind === 4) {
       const is = guvenlikIsi(a.template)
       if (is === 'arama') return a.step === 2 ? ['tara', 'dedektor'] : a.step === 1 ? ['dur', 'dedektor'] : ['bagli', '']
@@ -117,6 +121,7 @@ export function People() {
     dolu.current.clear()
     for (const e of pool.current.values()) if (e.govde.koltuk) dolu.current.add(e.govde.koltuk.id)
     const duran: Govde[] = []
+    havlu.visible = false
 
     for (const a of live.agents) {
       seen.add(a.id)
@@ -129,6 +134,8 @@ export function People() {
       const b = e.govde, k9 = kontroller.get(a.id)
 
       if (e.hedef) e.hedef.layers.mask = showPerson ? 1 : 0
+      // kat ve basamak yüksekliği, gövdenin izleme gecikmesiyle
+      if (!showPerson || Math.abs(a.y - b.y) > 3) b.y = a.y; else b.y += (a.y - b.y) * (1 - Math.exp(-dt * 5 * Math.max(1, kat)))
       if (!showPerson) { b.yerlestir({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }); if (e.oyuncu) e.oyuncu.gorunum(-1) }
       else {
         // yer: simülasyonun noktası, üst üste binen iki kişi ayrılır, bankodaki ve girişteki personel gelene döner
@@ -140,16 +147,16 @@ export function People() {
           h.x -= Math.sin(a.heading) * e.geri; h.z -= Math.cos(a.heading) * e.geri
         }
         if (koltuk) dolu.current.add(koltuk.id)
-        else if (a.kind >= 4 || (k9 && k9.durum >= 2 && k9.durum <= 5)) { /* görevli ve hattaki kişi tam yerinde durur */ }
+        else if (a.kind >= 4 || (k9 && ((k9.durum >= 2 && k9.durum <= 5) || k9.durum === 9))) { /* görevli ve hattaki kişi tam yerinde durur */ }
         else if (!a.moving) {
-          for (const d of duran) { const dx = h.x - d.x, dz = h.z - d.z, u = Math.hypot(dx, dz); if (u < 0.6) { const y = u > 0.01 ? Math.atan2(dx, dz) : a.id * 2.4; h.x = d.x + Math.sin(y) * 0.62; h.z = d.z + Math.cos(y) * 0.62 } }
+          for (const d of duran) { if (Math.abs(d.y - b.y) > 1) continue; const dx = h.x - d.x, dz = h.z - d.z, u = Math.hypot(dx, dz); if (u < 0.6) { const y = u > 0.01 ? Math.atan2(dx, dz) : a.id * 2.4; h.x = d.x + Math.sin(y) * 0.62; h.z = d.z + Math.cos(y) * 0.62 } }
           duran.push(b)
         } else if (kat <= 4) {
           // karşılaşan iki kişi kendi sağına açılır, birbirinin içinden geçmez
           const sx = Math.cos(a.heading), sz = -Math.sin(a.heading)
           let yan = 0
           for (const [id, y] of gorunen) {
-            if (id === a.id || live.byId.get(id)?.party === a.party) continue
+            if (id === a.id || live.byId.get(id)?.party === a.party || Math.abs(y.y - b.y) > 1) continue
             const dx = y.x - b.x, dz = y.z - b.z, on = dx * -sz + dz * sx, yanal = dx * sx + dz * sz
             if (on > -0.4 && on < 1.8 && Math.abs(yanal) < 0.7) yan = Math.max(yan, 0.7 - Math.abs(yanal))
           }
@@ -157,10 +164,16 @@ export function People() {
         }
         b.adim(dt, kat, h, koltuk)
         gorunen.set(a.id, b)
-        e.hedef!.position.set(b.x, b.otur > 0.5 ? 0.62 : 0.86, b.z)
+        // masaj: yatağın ayak ucundan yüzüstü uzanır, son saniyelerde kalkar
+        const uzan = k9?.durum === 9 && k9.oran < 0.995 && Math.hypot(a.x - b.x, a.z - b.z) < 0.15
+        e.yatis = Math.max(0, Math.min(1, e.yatis + ((uzan ? 1 : -1) * dt * kat) / 3))
+        const yu = e.yatis * e.yatis * (3 - 2 * e.yatis), ayak = e.gorunum!.boy - 0.93
+        const px = b.x + (YATAK.x - Math.sin(YATAK.yon) * ayak - b.x) * yu, pz = b.z + (YATAK.z - Math.cos(YATAK.yon) * ayak - b.z) * yu
+        if (e.yatis > 0.96) havlu.visible = true
+        e.hedef!.position.set(yu > 0.5 ? YATAK.x : b.x, b.y + (b.otur > 0.5 ? 0.62 : 0.86), yu > 0.5 ? YATAK.z : b.z)
 
         // ayrıntı kademesi: ekrandaki boya göre; kadraj dışındaki kişi çizilmez
-        g.kure.center.set(b.x, 0.9, b.z)
+        g.kure.center.set(b.x, b.y + 0.9, b.z)
         const d = Math.max(0.3, camera.position.distanceTo(g.kure.center)), oran = 0.85 / (d * tan), onceki = e.oyuncu?.kademe ?? 0
         const kademe = d > 170 || !g.kadraj.intersectsSphere(g.kure) || (yuruyor && d < 1.1 && Math.hypot(b.x - camera.position.x, b.z - camera.position.z) < 0.35) ? -1 : kalite !== 'dusuk' && oran > (onceki === 2 ? 0.46 : 0.52) ? 2 : oran > (onceki > 0 ? uzakSinir * 0.88 : uzakSinir) ? 1 : 0
         if (!e.oyuncu && kademe >= 0) { // görünmeyen kişi kurulmaz, modeli de inmez
@@ -182,7 +195,7 @@ export function People() {
             const u = lider ? Math.hypot(lider.x - b.x, lider.z - b.z) : 9
             k.bakis = lider && b.hiz < 0.2 && u < 2.5 && u > 0.3 && poz !== 'tablet' && poz !== 'oturTelefon' && poz !== 'telefon' && !(k9 && k9.durum >= 2 && k9.durum !== 6) ? Math.atan2(Math.sin(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon), Math.cos(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon)) : null
             k.otur = b.otur; if (b.koltuk) { k.oturY = b.koltuk.y; k.basamak = b.koltuk.basamak }
-            k.kok.position.set(b.x, merdivenY(b.x, b.z), b.z); k.kok.rotation.y = b.yon
+            k.kok.position.set(px, b.y + (b.y < 0.1 ? merdivenY(b.x, b.z) : 0) + yu * 0.9 + Math.sin(Math.PI * yu) * 0.12, pz); k.kok.rotation.set((yu * Math.PI) / 2, b.yon, 0, 'YXZ')
             k.guncelle(Math.min(e.bekleyen, 0.1), t, b.hiz)
             e.bekleyen = 0
           }
@@ -219,6 +232,7 @@ export function People() {
   return (
     <>
     <primitive object={bos} />
+    <primitive object={havlu} />
     <group ref={root} onClick={(ev) => {
       const id = ev.object.userData.agentId
       if (typeof id === 'number') { ev.stopPropagation(); const a = live.byId.get(id); setFollow(a && a.kind === 3 ? a.party : id) }

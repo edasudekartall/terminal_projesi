@@ -35,4 +35,5 @@ Belgede yazmayan her ölçü burada listelenir. Gerçek bilgi geldiğinde `data/
 | Üst üste binen eşya | en yakın boş yere kaydırıldı | proje sahibinin isteği, 24.12.2026 | Sığmayan dört parça kaldırıldı: süit 5 ve 6'nın kavisli kanepesi (yerine berjer), bir huni bahçesi, bir bar koltuğu |
 | Araba ve jet sürüşü | araba en çok yaklaşık 150 km/sa, jet kalkışı 165 km/sa | varsayım | Oyun kolaylığı için; gerçek uçuş modeli değil |
 | Batı lobu zemin kat mutfağı | kaldırıldı | proje sahibinin kararı, 24.12.2026 | Bar ile puro odası arasındaki kapalı bölüm boş; asma kattaki, sunumda etiketli mutfak duruyor |
+| Spa | 1 görevli, masaj 15–25 dk, giden partilerin %40'ında bir kişi | varsayım | Görevli ve isteyene masaj proje sahibinin isteği, 24.12.2026; süre ve oran varsayım |
 | Personel alanı (bodrum) | modellenmiyor | proje sahibinin kararı, 22.12.2026 | |

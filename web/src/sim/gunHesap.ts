@@ -13,7 +13,7 @@ export const DILIM_SAYISI = (BITIS - BASLANGIC) / DILIM
 export const TOHUM_SAYISI = 24
 export const KATLAR = [1, 2, 4, 6] as const
 /** agents() içinde bir ajanın kapladığı sayı adedi. */
-const ALAN_SAYISI = 12
+const ALAN_SAYISI = 13
 
 /** Tek koşunun dilim başına ortalama misafir sayısı: ilk satır tüm terminal, sonrakiler alanlar. */
 export type Kosu = number[][]
@@ -40,6 +40,7 @@ export function gunuKos(m: Motor, alanlar: DenemeAlani[], bina: (x: number, z: n
       const x = a[j + 3], z = a[j + 4]
       if (!bina(x, z)) continue
       k[0][d] += 1 / n
+      if (a[j + 12] > 1) continue // spadaki misafir alttaki salonda sayılmaz
       const s = alanlar.findIndex((q) => icinde(q.polygon, x, z))
       if (s >= 0) k[s + 1][d] += 1 / n
     }

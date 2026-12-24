@@ -434,7 +434,7 @@ a = -27; ex, ez = fw[0] + 6.36 * math.cos(math.radians(a)), fw[1] + 6.36 * math.
 put("dev-ekran", ex, ez, toward(ex, ez, ex + math.cos(math.radians(a)), ez + math.sin(math.radians(a))), RE, y=YW + 0.45, **A)
 put("saksi-yaprak", -46.6, -8.6, 0, RE, y=YW, **A)
 x, z = pol(W0, 5.78, 297); put("mavi-pano", x, z, toward(x, z, *W0), "galeri-bati", y=YW + 0.75, **A)
-put("masaj-yatagi", -25.2, -10.3, 45, "spa", y=YW, **A); put("spa-konsol", -27.0, -10.1, 130, "spa", y=YW, **A)
+put("masaj-yatagi", -25.2, -10.3, 45, "spa", y=YW, **A); put("spa-konsol", -27.49, -8.59, 54, "spa", y=YW, **A)
 for x, z in ((-23.6, -4.9), (-24.3, -3.6)): put("sezlong", x, z, 100, "cabin-crew", y=YW, ev="varsayim", **A)
 put("sekizgen-sehpa", -24.8, 1.6, 0, "cabin-crew", y=YW, **A); around("tub-koltuk", -24.8, 1.6, 1.0, 4, 45, sp="cabin-crew", y=YW, **A)
 put("seccade-hali", -28.2, -15.6, 30, "mescit-asma", y=YW, ev="varsayim", **A)
@@ -599,7 +599,7 @@ SIM = {"evidence": "varsayim", "source": "sunum s.13 ve s.14 yolcu akışları; 
        "arrivalSteps": ["Uçak kapısında karşılanır", "Lüks araçla terminale", "Pasaport işlemleri", "Lounge'a alınır", "İkramlar", "Aracına eşlik edilir"],
        "bellSteps": ["Girişte bekler", "Bagajı araçtan alır", "Bagaj X-ray", "Bagaj bekleme odası", "Bagajı araca yükler", "Yerine döner"],
        "geSteps": ["Resepsiyonda", "Misafire atanır", "Misafire eşlik eder", "Yerine döner"],
-       "guvenlikSteps": ["Görev yerinde", "Yolcuyu ve eşyasını kontrol eder", "Üst araması yapar"], "pasaportSteps": ["Kabinde", "Pasaportu kontrol eder"]}
+       "guvenlikSteps": ["Görev yerinde", "Yolcuyu ve eşyasını kontrol eder", "Üst araması yapar"], "pasaportSteps": ["Kabinde", "Pasaportu kontrol eder"], "spaSteps": ["Misafir bekliyor", "Misafirini karşılıyor", "Masaj yapıyor"]}
 
 NAMES = {"bati": "Batı lobu", "orta": "Orta hacim", "dogu": "Doğu lobu"}
 def facades():
@@ -683,6 +683,16 @@ def reroute():
         new.append([prev, b]); cnt += 1
     EDGES[:] = new; print("yeniden çizilen yol", cnt, "düğüm", len(NODES))
 reroute()
+# spa: a la carte'dan dairesel merdivenle (basamaklar web/src/yuru/engel.ts SPIRAL ile aynı) masaj yatağına çıkan yol
+SPA_YATAK = "masaj-yatagi-001"
+def merd(nm, r, a, y=0.0): node(nm, W0[0] + r * math.sin(math.radians(a)), W0[1] + r * math.cos(math.radians(a)), round(y, 3))
+merd("MA0", 4.6, 168); merd("MA1", 4.6, 190); merd("MA2", 2.9, 204); _ad = ["W_f", "MA0", "MA1", "MA2"]
+for i in range(21): merd(f"MB{i}", 2.87, 210 + 15 * i, 5.5 * i / 20); _ad.append(f"MB{i}")
+for nm, r, a in (("MU0", 3.4, 520), ("MU1", 4.8, 518), ("MU2", 4.8, 500), ("MK", 4.9, 487), ("MI", 7.2, 486.3)): merd(nm, r, a, YW); _ad.append(nm)
+node("SM", *yerel(SPA_YATAK, 0, 1.42), YW); chain(*_ad, "SM")
+Y3 = lambda q: [R3(q[0]), YW, R3(q[1])]
+SIM["spa"] = {"evidence": "varsayim", "yatak": SPA_YATAK, "dugum": "SM", "yatis": yon(SPA_YATAK, 0, -1),
+              "ev": Y3((-26.1, -9.15)), "evYon": R3(math.atan2(-29.74 + 26.1, -6.35 + 9.15)), "is": Y3(yerel(SPA_YATAK, -.7, -.44)), "isYon": yon(SPA_YATAK, 1, 0)}
 data["meta"]["counts"] = {"items": len(IT), "catalog": len(CT), "walls": len(WL)}
 with open(OUT, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, indent=1)
 print("eşya", len(IT), "katalog", len(CT), "duvar", len(WL), "alan", len(SP))

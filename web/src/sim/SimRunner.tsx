@@ -40,10 +40,10 @@ export function SimRunner() {
     const raw = s.agents()
     const out: AgentView[] = []
     const byId = new Map<number, AgentView>()
-    for (let i = 0; i < raw.length; i += 12) {
+    for (let i = 0; i < raw.length; i += 13) {
       const a: AgentView = {
         id: raw[i], kind: raw[i + 1], template: raw[i + 2], x: raw[i + 3], z: raw[i + 4], heading: raw[i + 5],
-        moving: raw[i + 6] > 0, inCar: raw[i + 7] > 0, carrying: raw[i + 8] > 0, journey: raw[i + 9], step: raw[i + 10], party: raw[i + 11],
+        moving: raw[i + 6] > 0, inCar: raw[i + 7] > 0, carrying: raw[i + 8] > 0, journey: raw[i + 9], step: raw[i + 10], party: raw[i + 11], y: raw[i + 12],
       }
       out.push(a); byId.set(a.id, a)
     }

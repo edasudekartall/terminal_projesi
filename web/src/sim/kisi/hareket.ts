@@ -11,6 +11,8 @@ const OTURMA_SN = 1.1
 
 export class Govde {
   x: number; z: number; yon: number
+  /** Bulunduğu katın ya da basamağın yüksekliği. */
+  y = 0
   /** m/sn; adım bununla atılır. */
   hiz = 0
   /** Oturma payı 0..1 (yumuşatılmış). */
@@ -65,4 +67,4 @@ export class Govde {
 }
 
 /** Ekranda görünen yer; kamera kişiyi buradan izler. */
-export const gorunen = new Map<number, { x: number; z: number }>()
+export const gorunen = new Map<number, { x: number; z: number; y: number }>()

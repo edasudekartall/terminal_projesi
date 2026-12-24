@@ -2,8 +2,8 @@
 /* eslint-disable */
 
 /**
- * Tarayıcı tarafı. `agents()` her ajan için 12 sayı döner:
- * id, tür, şablon, x, z, yön, hareket, araçta, bagaj, yolculuk, adım, parti.
+ * Tarayıcı tarafı. `agents()` her ajan için 13 sayı döner:
+ * id, tür, şablon, x, z, yön, hareket, araçta, bagaj, yolculuk, adım, parti, yerden yükseklik.
  */
 export class Sim {
     free(): void;
@@ -14,7 +14,7 @@ export class Sim {
     static grid(): Float32Array;
     /**
      * Kontrol noktalarındaki kişiler: her biri için 6 sayı döner:
-     * kimlik, durum (1 sırada, 2 eşyasını koyuyor, 3 dedektörde, 4 aranıyor, 5 eşyasını alıyor, 6 geçti, 7 pasaportta, 8 bagaj x-ray),
+     * kimlik, durum (1 sırada, 2 eşyasını koyuyor, 3 dedektörde, 4 aranıyor, 5 eşyasını alıyor, 6 geçti, 7 pasaportta, 8 bagaj x-ray, 9 masajda, 10 spa yolunda),
      * nokta (hat ya da kabin), tepsinin banttaki yeri (yoksa -99), montu çıkarılmış mı, işin tamamlanan payı.
      */
     kontrol(): Float32Array;

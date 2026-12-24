@@ -30,6 +30,7 @@ export const PLACES: Place[] = [
   { id: 'asansor', label: 'Cam asansör ve merdiven', group: 'İçerisi', ...ic, p: [-27.4, 1.65, -0.4], t: [-34.4, 3.4, -2.4] },
   { id: 'restoran', label: 'A la Carte restoran', group: 'Asma kat', ...ic, p: [-38.2, 7.15, -7.4], t: [-45, 7.3, -14.6] },
   { id: 'spa', label: 'Spa girişi', group: 'Asma kat', ...ic, p: [-29.2, 7.1, 0.6], t: [-31.6, 6.9, -7] },
+  { id: 'spaoda', label: 'Spa ve masaj', group: 'Asma kat', ...ic, p: [-27.2, 7.35, -6.9], t: [-24.9, 6.3, -10.2] },
   { id: 'suit', label: 'Süit 1', group: 'Asma kat', ...ic, p: [-43.7, 7.05, 4.5], t: [-48, 7.0, 2.2] },
   { id: 'suit6', label: 'Süit 6', group: 'Asma kat', ...ic, p: [30.5, 5.1, 11.9], t: [27.4, 4.9, 14.6] },
   { id: 'maket', label: 'Çatısız maket', group: 'Plan', mode: 'maket', roof: 'gizli', p: [-26, 118, 118], t: [-2, 0, 0] },
