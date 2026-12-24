@@ -16,6 +16,12 @@ export class Sim {
     set_time(t: number): void;
     step(dt: number): void;
     time(): number;
+    /**
+     * Uçaklar: her biri için 13 sayı döner:
+     * kimlik, durum (0 yaklaşma, 1 iniş, 2 taksi, 3 park, 4 kapanış, 5 taksi, 6 pist başı, 7 kalkış, 8 tırmanış),
+     * tip, x, y, z, yön (atan2(dx, dz)), yunuslama, kapı, motor, hız, inen toplam, kalkan toplam.
+     */
+    ucaklar(): Float32Array;
 }
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
@@ -31,6 +37,7 @@ export interface InitOutput {
     readonly sim_set_time: (a: number, b: number) => void;
     readonly sim_step: (a: number, b: number) => void;
     readonly sim_time: (a: number) => number;
+    readonly sim_ucaklar: (a: number) => [number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;

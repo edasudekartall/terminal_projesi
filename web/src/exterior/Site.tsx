@@ -1,13 +1,16 @@
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 // Çevre: güneyden gelen yaklaşım yolu, bina önündeki halka yol ve çiçekli ada, korten babalar,
-// terminal tabelası, giriş portalı, peyzaj, otopark, apron, jetler ve arka plandaki tepeler.
+// terminal tabelası, giriş portalı, peyzaj, otopark, apron ve arka plandaki tepeler.
+// Pist ve taksi yolları HavaSahasi.tsx, uçaklar Ucaklar.tsx içindedir.
 // Yerleşim, binanın yoldan çekilmiş fotoğrafından ve sunum s.12, s.17'den görsel yorumdur.
 
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { insideBuilding } from '../shell/roof'
+import { HavaSahasi, PIST } from './HavaSahasi'
+import { Ucaklar } from './Ucaklar'
 import { materials } from './materials'
+import { aracMalzemeleri } from '../sim/araclar'
+import { tasitParcalari, type Tasit } from '../sim/tasit'
 
 // ---------- yardımcılar ----------
 
@@ -303,107 +306,33 @@ function EntranceFurniture() {
 
 // ---------- araçlar ----------
 
-function Car({ p, r = 0, color = '#111315', suv = false }: { p: [number, number, number]; r?: number; color?: string; suv?: boolean }) {
-  const m = materials()
-  const paint = useMemo(() => new THREE.MeshPhysicalMaterial({ color, metalness: 0.6, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }), [color])
-  const L = suv ? 5.0 : 4.7, W = 1.95, H = suv ? 0.95 : 0.75
-  return (
-    <group position={p} rotation={[0, r, 0]}>
-      <mesh position={[0, 0.35 + H / 2, 0]} material={paint} castShadow>
-        <boxGeometry args={[W, H, L]} />
-      </mesh>
-      <mesh position={[0, 0.35 + H + 0.33, -0.25]} material={m.carGlass} castShadow>
-        <boxGeometry args={[W - 0.12, 0.66, L * 0.55]} />
-      </mesh>
-      <mesh position={[0, 0.35 + H + 0.68, -0.25]} material={paint}>
-        <boxGeometry args={[W - 0.16, 0.05, L * 0.5]} />
-      </mesh>
-      {[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz], i) => (
-        <mesh key={i} position={[sx * (W / 2 - 0.08), 0.37, sz * (L / 2 - 0.85)]} rotation={[0, 0, Math.PI / 2]} material={m.tyre}>
-          <cylinderGeometry args={[0.37, 0.37, 0.28, 18]} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
+/** Otoparktaki araçlar: üç gövde tipi, tipe göre tek seferde çizilir. */
 function ParkedCars() {
   const m = materials()
-  const colors = ['#141618', '#e7e7e5', '#5c6066', '#1f2a36', '#2b2b2b', '#8a8d90']
-  const cars: { x: number; z: number; c: string }[] = []
-  seed = 42
-  for (let row = 0; row < 4; row++)
-    for (let i = 0; i < 13; i++) if (rnd() > 0.25) cars.push({ x: -114 + i * 3.1, z: 6 + row * 9 + (row % 2 ? 0 : 0.5), c: colors[Math.floor(rnd() * colors.length)] })
+  const gruplar = useMemo(() => {
+    const colors = ['#141618', '#e7e7e5', '#5c6066', '#1f2a36', '#2b2b2b', '#8a8d90'], yerler: Record<Tasit, { m: THREE.Matrix4; c: THREE.Color }[]> = { sedan: [], arazi: [], transfer: [] }
+    seed = 42
+    let n = 0
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 13; i++) if (rnd() > 0.25) {
+      const c = new THREE.Color(colors[Math.floor(rnd() * colors.length)]), k = n++, tur: Tasit = k % 7 === 3 ? 'transfer' : k % 3 === 1 ? 'arazi' : 'sedan'
+      yerler[tur].push({ m: new THREE.Matrix4().makeRotationY((k % 2 ? Math.PI : 0) + Math.sin(k * 7.3) * 0.025).setPosition(-114 + i * 3.1 + Math.sin(k * 3.1) * 0.12, 0.03, 6 + row * 9 + (row % 2 ? 0 : 0.5) + Math.sin(k * 5.7) * 0.2), c })
+    }
+    const mat = aracMalzemeleri(), boya = mat.boya.clone() as THREE.MeshPhysicalMaterial
+    boya.color.set('#ffffff'); boya.metalness = 0.35; boya.roughness = 0.3
+    const far = new THREE.MeshStandardMaterial({ color: '#cfd3d6', roughness: 0.2 }), stop = new THREE.MeshStandardMaterial({ color: '#6d1414', roughness: 0.3 }) // park hâlinde ışıklar kapalı
+    return (Object.keys(yerler) as Tasit[]).flatMap((tur) => tasitParcalari(tur, 1).map((p) => {
+      const im = new THREE.InstancedMesh(p.geo, p.mat === 'boya' ? boya : p.mat === 'far' ? far : p.mat === 'stop' ? stop : mat[p.mat], yerler[tur].length)
+      yerler[tur].forEach((y, i) => { im.setMatrixAt(i, y.m); if (p.mat === 'boya') im.setColorAt(i, y.c) })
+      im.castShadow = !!p.shadow; im.receiveShadow = true; im.computeBoundingSphere()
+      return im
+    }))
+  }, [])
   return (
     <group>
       <mesh position={[-95, 0.03, 19]} rotation={[-Math.PI / 2, 0, 0]} material={m.asphalt} receiveShadow>
         <planeGeometry args={[50, 42]} />
       </mesh>
-      {cars.map((c, i) => (
-        <Car key={i} p={[c.x, 0.03, c.z]} r={Math.PI / 2 * 0 + (i % 2 ? Math.PI : 0)} color={c.c} />
-      ))}
-    </group>
-  )
-}
-
-// ---------- uçaklar ----------
-
-function jetGeometries() {
-  // gövde: x ekseni boyunca döner profil (burun +x)
-  const prof: [number, number][] = [[0.0, -9.6], [0.22, -9.5], [0.55, -8.4], [0.9, -6.6], [1.12, -4.2], [1.2, -2.0], [1.22, 2.5], [1.18, 4.8], [1.05, 6.4], [0.82, 7.7], [0.52, 8.7], [0.22, 9.35], [0.0, 9.6]]
-  const body = new THREE.LatheGeometry(prof.map(([r, x]) => new THREE.Vector2(r, x)), 48)
-  body.rotateZ(-Math.PI / 2); body.translate(0, 2.05, 0)
-  // kanatlar: ok açılı, uçlarda winglet
-  const wingShape = (sgn: number) => {
-    const sh = new THREE.Shape()
-    sh.moveTo(1.9, 0.8 * sgn); sh.lineTo(-1.9, 0.8 * sgn); sh.lineTo(-3.4, 10.2 * sgn); sh.lineTo(-2.1, 10.2 * sgn); sh.lineTo(1.9, 0.8 * sgn)
-    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 })
-    g.rotateX(Math.PI / 2); g.rotateX(0.07 * sgn); g.translate(0, 1.45, 0)
-    return g
-  }
-  // T kuyruk
-  const fin = new THREE.Shape(); fin.moveTo(-6.2, 0); fin.lineTo(-9.4, 0); fin.lineTo(-10.0, 3.6); fin.lineTo(-8.7, 3.6); fin.lineTo(-6.2, 0)
-  const finG = new THREE.ExtrudeGeometry(fin, { depth: 0.18, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 }); finG.translate(0, 2.7, -0.09)
-  const stab = new THREE.Shape(); stab.moveTo(-8.6, 0); stab.lineTo(-10.0, 0); stab.lineTo(-10.6, 3.4); stab.lineTo(-9.8, 3.4); stab.lineTo(-8.6, 0)
-  const stabs = [-1, 1].map((sgn) => { const g = new THREE.ExtrudeGeometry(stab, { depth: 0.12, bevelEnabled: false }); g.rotateX(Math.PI / 2 * sgn); g.translate(0, 6.25, 0); return g })
-  // arka motorlar ve pilonlar
-  const nac = new THREE.LatheGeometry([[0.0, -1.5], [0.42, -1.5], [0.6, -0.9], [0.66, 0.6], [0.6, 1.5], [0.5, 1.5], [0.5, 1.4], [0.0, 1.4]].map(([r, x]) => new THREE.Vector2(r, x)), 32)
-  nac.rotateZ(-Math.PI / 2)
-  const engines = [-1, 1].map((sgn) => { const g = nac.clone(); g.translate(-5.9, 2.75, 1.95 * sgn); return g })
-  const pylons = [-1, 1].map((sgn) => { const g = new THREE.BoxGeometry(1.6, 0.18, 0.9); g.translate(-5.9, 2.7, 1.2 * sgn); return g })
-  // pencereler ve kokpit camı
-  const wins: THREE.BufferGeometry[] = []
-  for (let k = 0; k < 9; k++) for (const sgn of [-1, 1]) {
-    const g = new RoundedBoxGeometry(0.42, 0.34, 0.06, 2, 0.1); g.translate(-3.0 + k * 0.85, 2.3, 1.19 * sgn); wins.push(g)
-  }
-  const ws = new THREE.SphereGeometry(1, 24, 12, -0.9, 1.8, 1.0, 0.55); ws.scale(1.0, 0.9, 1.0); ws.rotateZ(-Math.PI / 2); ws.rotateY(Math.PI / 2); ws.translate(7.3, 2.05, 0)
-  // iniş takımı
-  const gear: THREE.BufferGeometry[] = [], tyres: THREE.BufferGeometry[] = []
-  for (const [x, z] of [[6.6, 0], [-1.0, 1.7], [-1.0, -1.7]]) {
-    const st = new THREE.CylinderGeometry(0.07, 0.07, 1.3, 8); st.translate(x, 1.0, z); gear.push(st)
-    for (const dz of [-0.2, 0.2]) { const t = new THREE.CylinderGeometry(0.36, 0.36, 0.2, 18); t.rotateX(Math.PI / 2); t.translate(x, 0.36, z + dz); tyres.push(t) }
-  }
-  // açık kapı ve merdiven (sol ön)
-  const stairs: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 6; i++) { const g = new THREE.BoxGeometry(0.85, 0.06, 0.32); g.translate(6.0, 1.55 - i * 0.27, 1.5 + i * 0.3); stairs.push(g) }
-  for (const dx of [-0.42, 0.42]) { const rail = new THREE.CylinderGeometry(0.025, 0.025, 2.2, 6); rail.rotateX(0.85); rail.translate(6.0 + dx, 1.6, 2.3); stairs.push(rail) }
-  const mg = (arr: THREE.BufferGeometry[]) => mergeGeometries(arr.map((g) => (g.index ? g.toNonIndexed() : g)), false)!
-  return {
-    paint: mg([body, wingShape(-1), wingShape(1), finG, ...stabs, ...engines, ...pylons, ...stairs]),
-    glass: mg([...wins, ws]), metal: mg(gear), tyre: mg(tyres),
-  }
-}
-
-/** İş jeti (logosuz, beyaz). Burun +x yönünde. */
-function Jet({ p, r = 0, s = 1 }: { p: [number, number, number]; r?: number; s?: number }) {
-  const m = materials()
-  const g = useMemo(jetGeometries, [])
-  return (
-    <group position={p} rotation={[0, r, 0]} scale={s}>
-      <mesh geometry={g.paint} material={m.jet} castShadow receiveShadow />
-      <mesh geometry={g.glass} material={m.carGlass} />
-      <mesh geometry={g.metal} material={m.steel} castShadow />
-      <mesh geometry={g.tyre} material={m.tyre} castShadow />
+      {gruplar.map((g, i) => <primitive key={i} object={g} />)}
     </group>
   )
 }
@@ -420,7 +349,8 @@ function Hills() {
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i)
       const d = Math.hypot(x / 1.2, (z + 40) / 1.0)
-      const fade = THREE.MathUtils.smoothstep(d, 260, 520)
+      // pist ve yaklaşma hattı boyunca arazi düz
+      const fade = THREE.MathUtils.smoothstep(d, 260, 520) * THREE.MathUtils.smoothstep(Math.abs(z - PIST.z - 25), 110, 260)
       const n = Math.sin(x * 0.011) * Math.cos(z * 0.013) + 0.6 * Math.sin(x * 0.027 + z * 0.019) + 0.3 * Math.sin(x * 0.051 - z * 0.04)
       p.setY(i, -0.3 + fade * (18 + n * 16))
     }
@@ -485,9 +415,8 @@ export function Site() {
       <mesh position={[210, 12, -150]} material={m.hangar} castShadow receiveShadow>
         <boxGeometry args={[90, 24, 110]} />
       </mesh>
-      <Jet p={[-20, 0, -78]} r={0.3} />
-      <Jet p={[25, 0, -96]} r={-0.4} />
-      <Jet p={[62, 0, -72]} r={Math.PI + 0.2} s={0.9} />
+      <HavaSahasi />
+      <Ucaklar />
     </group>
   )
 }

@@ -1,5 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
+import { gorunen } from './kisi/hareket'
 import { live, useSim } from './simStore'
 import { useApp } from '../store'
 import { insideBuilding } from '../shell/roof'
@@ -20,8 +21,9 @@ export function FollowCam() {
     c.minDistance = 0.3; c.maxPolarAngle = 2.6
     const car = a.inCar || a.kind === 3
     const back = car ? 10 : 5.2, up = car ? 5.5 : 4.3
-    tmpT.set(a.x, car ? 1.0 : 1.25, a.z)
-    tmpP.set(a.x - Math.sin(a.heading) * back + Math.cos(a.heading) * 1.2, up, a.z - Math.cos(a.heading) * back - Math.sin(a.heading) * 1.2)
+    const g = (!car && gorunen.get(a.id)) || a // koltuğa oturan kişi simülasyon noktasının biraz yanındadır
+    tmpT.set(g.x, car ? 1.0 : 1.25, g.z)
+    tmpP.set(g.x - Math.sin(a.heading) * back + Math.cos(a.heading) * 1.2, up, g.z - Math.cos(a.heading) * back - Math.sin(a.heading) * 1.2)
     const k = 1 - Math.exp(-dt * 2.5)
     c.target.lerp(tmpT, k)
     camera.position.lerp(tmpP, k * 0.8)

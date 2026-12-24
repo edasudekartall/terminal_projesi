@@ -8,15 +8,17 @@ Genel Havacılık (C-VIP) terminalinin tarayıcıda gezilen 3B dijital ikizi. Yo
 schema/terminal.schema.json   tek veri şeması (metre)
 data/terminal.json            terminal verisi (tools/build_data.py üretir)
 data/varsayimlar.md           belgede olmayan ölçüler ve yorumlar
+data/kaynaklar.md             açık yayın, veri, araç ve modeller; varsayımlarla karşılaştırma
 engine/                       Rust: ortak veri modeli, doğrulama ve simülasyon (WASM)
 web/                          React + TypeScript + Three.js arayüz ve 3B sahne
 web/public/bina/              hazır bina ve mobilya modelleri, dokular, ışık haritaları
 tools/kabuk.py                çatı, cephe ve asma kat geometrisi
 tools/build_data.py           yerleşim, mobilya ve yürüme yolları
+tools/simulasyon-derle.sh     Rust simülasyonunu web için derler (web/src/sim/pkg)
 tools/rota_kontrol.py         yürüme yollarını duvar ve mobilyaya karşı denetler
 tools/blender/                model, doku ve ışık haritası üretimi (Blender Python modülü)
 tools/sikistir.mjs            modelleri web için sıkıştırır (paketle.mjs web biçimine çevirir)
-tools/karakter/               karakterlerin kaynak dosyaları
+tools/karakter/               kişi modellerini paketleyen betik (kaynak ve lisans: web/public/karakter/KAYNAK.md)
 tools/gltest/                 sahneyi tarayıcısız çizip denetler
 prototype/                    önceki denemeler (dokunulmadan saklanıyor)
 ```
@@ -25,8 +27,20 @@ prototype/                    önceki denemeler (dokunulmadan saklanıyor)
 
 ```bash
 cargo test --manifest-path engine/Cargo.toml
+node --test web/test/*.test.ts         # Node 22.18+; paket kurulumu istemez
 cd web && npm install && npm run dev   # http://localhost:5173
 ```
+
+`web/.npmrc`, `postprocessing` paketi three 0.188'i henüz desteklediğini bildirmediği için eş paket denetimini gevşetir; o olmadan kurulum durur.
+
+Her PR'da `.github/workflows/denetim.yml` Rust testlerini, web derlemesini, testleri ve yürüyüş yollarını çalıştırır. Aynı yürüyüş denetimleri elle:
+
+```bash
+node tools/gltest/calistir.mjs yuru-yol   # girişten salonlara ve üst katlara yollar
+node tools/gltest/calistir.mjs erisim     # hangi alana yürünebiliyor
+```
+
+Sahneyi tarayıcısız çizen araçlar için önce `cd tools/gltest && npm install`, sonra `node tools/gltest/calistir.mjs kare gunduz resepsiyon` veya (web derlenmişken) `node tools/gltest/dene-yuru.mjs giris`. Görüntüler `tools/gltest/cikti` içine yazılır.
 
 Yerleşim veya görünüm değiştiğinde üretim sırası:
 
@@ -40,6 +54,12 @@ python blender/birlesim.py && python blender/ortam.py gunduz   # gunbatimi ve ge
 python blender/aktar.py && node sikistir.mjs GIRDI.glb CIKTI.glb
 node paketle.mjs dosya CIKTI.glb CIKTI.json                # GLB ve HDR dosyaları web'e bu biçimde konur
 ```
+
+## Uçaklar ve günlük akış
+
+Uçaklar `engine/sim/src/ucak.rs` içinde yürür: iniş, taksi, park, kapı ve merdiven, kalkış. Pist, park yeri ve park yolu aynı anda tek uçağa verilir. Gelen misafir inen uçaktan iner; giden misafir ancak uçağı parkta, kapısı açık ve hazırsa davet edilir, uçak da partisi binmeden kapıyı kapatmaz. Günler gece yarısından sonra kesilmeden sürer; günlük sayaçlar sıfırlanır, takvim ilerler, ışık isteğe bağlı olarak saati izler. Kurallar `engine/sim/tests/ucaklar.rs` içinde yedi günlük koşuyla denenir.
+
+`Sim.ucaklar()` uçakları, `Sim.agents()` kişileri ve araçları verir. Motor değişince `tools/simulasyon-derle.sh` çalıştırılır.
 
 ## Terminalde yürüme
 
@@ -55,7 +75,13 @@ Sahnede ok veya WASD tuşlarına basınca kişi gözüyle yürüyüş başlar (`
 | E | cam asansöre bin |
 | Esc | yürüyüşü bitir |
 
+Yürürken sağda mini harita görünür: baktığın yön yukarıdadır, noktalar simülasyondaki kişi ve araçlardır.
+
 Duvar, cam ve mobilyadan geçilmez; üst katlara merdivenle veya cam asansörle çıkılır. Kurallar `engel.ts` içinde. `tools/gltest/erisim.ts` girişten hangi alanlara yürünebildiğini, `yuru-yol.ts` uçtan uca yolları, `dene-yuru.mjs` tuşları denetler.
+
+## Gün denemesi
+
+Alt çubuktaki **Gün denemesi**, 07:00–24:00 arasını 24 farklı tohumla koşar ve bekleme salonu, lounge ve A la Carte için saat saat misafir sayısını gösterir. Trafik 2×, 4× ve 6× iken bağımsız günler toplanır; motorda misafirler birbirini bekletmediği için bu, doluluk açısından daha sık gelişe denktir. Motora kuyruk veya masa sınırı eklenirse bu yöntem geçerliliğini yitirir. Hesap `web/src/sim/gunHesap.ts` içinde.
 
 ## Kanıt durumu
 

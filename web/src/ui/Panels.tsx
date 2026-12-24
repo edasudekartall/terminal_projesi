@@ -1,20 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
+import { SaatIsigi, UcakSec } from './UcakPaneli'
 import { catalogById, evidenceCounts, fmtDate, fmtNum, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
 import { EVIDENCE_TR } from '../data/types'
-import type { LightPreset, RoofMode, View } from '../store'
+import type { FloorId, LightPreset, RoofMode, View } from '../store'
 import { PLACES, useApp } from '../store'
 import { itemOf, useEdit } from '../edit/editStore'
+import { Kalite } from './Kalite'
 import { agentName, fmtClock, KIND_TR, live, useSim } from '../sim/simStore'
+import { GunDugmesi } from './GunDenemesi'
 import simData from '../../../data/terminal.json'
 
+/** Dar ekranda tek satırda kayan alt çubuklar. */
+const CUBUK = 'max-w-full max-md:flex-nowrap max-md:overflow-x-auto max-md:[scrollbar-width:none] [&>*]:shrink-0'
 const panel = 'rounded-xl border border-white/10 bg-[#16130f]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
 
 function Seg<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string; disabled?: boolean; hint?: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex gap-1 rounded-full bg-black/30 p-1">
+    <div className="flex shrink-0 gap-1 rounded-full bg-black/30 p-1">
       {options.map((o) => (
         <button key={o.id} disabled={o.disabled} title={o.hint} onClick={() => onChange(o.id)}
-          className={`rounded-full px-3 py-1.5 text-[13px] transition ${value === o.id ? 'bg-[#b9683a] text-white' : o.disabled ? 'cursor-not-allowed text-white/30' : 'text-white/75 hover:bg-white/10'}`}>
+          className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] transition ${value === o.id ? 'bg-[#b9683a] text-white' : o.disabled ? 'cursor-not-allowed text-white/30' : 'text-white/75 hover:bg-white/10'}`}>
           {o.label}
         </button>
       ))}
@@ -28,6 +33,10 @@ function useClock() {
   return now
 }
 
+/** Simülasyonun günü: gece yarısından sonra takvim de ilerler. */
+const ILK_GUN = new Date()
+const simGunu = (t: number) => fmtDate(new Date(ILK_GUN.getFullYear(), ILK_GUN.getMonth(), ILK_GUN.getDate() + Math.floor(t / 86400), 12)).slice(0, 10)
+
 /** Üst şerit: başlık, saat ve canlı sayaçlar (sayaçlar 5. aşamada simülasyondan beslenecek). */
 export function TopBar() {
   const now = useClock()
@@ -39,7 +48,7 @@ export function TopBar() {
     ['Gelen misafir', ready ? String(c[0]) : '–'], ['İçeride', ready ? String(c[1]) : '–'], ['Personel', ready ? String(c[2]) : '–'], ['Bekleyen araç', ready ? String(c[3]) : '–'],
   ]
   return (
-    <div className={`pointer-events-auto flex items-center justify-between gap-4 px-4 py-2 ${panel}`}>
+    <div className={`pointer-events-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 md:px-4 ${panel}`}>
       <div className="flex items-center gap-4">
         <div>
           <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v13</div>
@@ -48,13 +57,13 @@ export function TopBar() {
         <div className="h-8 w-px bg-white/10" />
         <div>
           <div className="text-[22px] font-semibold tabular-nums leading-none text-white">{ready ? fmtClock(simTime) : `${p2(now.getHours())}:${p2(now.getMinutes())}`}</div>
-          <div className="mt-1 text-[11px] text-white/50">{p2(now.getDate())}.{p2(now.getMonth() + 1)}.{now.getFullYear()}{ready ? ' · simülasyon' : ''}</div>
+          <div className="mt-1 text-[11px] text-white/50">{ready ? simGunu(simTime) : fmtDate(now).slice(0, 10)}{ready ? ' · simülasyon' : ''}</div>
         </div>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="grid grid-cols-4 gap-1 max-md:w-full">
         {stats.map(([k, v]) => (
-          <div key={k} className="min-w-[96px] rounded-lg bg-black/25 px-3 py-1.5">
-            <div className="text-[11px] text-white/50">{k}</div>
+          <div key={k} className="rounded-lg bg-black/25 px-2 py-1.5 md:min-w-[96px] md:px-3">
+            <div className="truncate text-[11px] text-white/50">{k}</div>
             <div className="text-[17px] font-semibold tabular-nums text-white">{v}</div>
           </div>
         ))}
@@ -67,32 +76,40 @@ export function TopBar() {
 export function Places() {
   const place = useApp((s) => s.place)
   const goPlace = useApp((s) => s.goPlace)
+  const [acik, setAcik] = useState(false) // yalnız dar ekranda: liste düğmeyle açılır
   const groups = [...new Set(PLACES.map((p) => p.group))]
   return (
-    <div className={`pointer-events-auto w-[200px] p-2 ${panel}`}>
+    <div className={`pointer-events-auto max-h-full shrink-0 overflow-y-auto md:w-[200px] ${panel}`}>
+      <button aria-expanded={acik} onClick={() => setAcik(!acik)} className="block px-4 py-2.5 text-left text-[13px] font-semibold text-white md:hidden">
+        {acik ? 'Listeyi kapat' : 'Yerler'}
+      </button>
+      <div className={`p-2 md:block ${acik ? 'w-[200px]' : 'hidden'}`}>
       {groups.map((g) => (
         <div key={g} className="mb-1">
           <div className="px-2 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">{g}</div>
           {PLACES.filter((p) => p.group === g).map((p) => (
-            <button key={p.id} onClick={() => goPlace(p.id)}
+            <button key={p.id} onClick={() => { goPlace(p.id); setAcik(false) }}
               className={`block w-full rounded-lg px-3 py-1.5 text-left text-[13.5px] transition ${place === p.id ? 'bg-[#b9683a] text-white' : 'text-white/80 hover:bg-white/10'}`}>
               {p.label}
             </button>
           ))}
         </div>
       ))}
+      </div>
     </div>
   )
 }
 
 /** Alt köşe: çatı ve ışık. */
 export function ViewControls() {
-  const { light, setLight, roof, setRoof, mode, view, setView } = useApp()
+  const { light, setLight, roof, setRoof, mode, view, setView, floor, setFloor, selectSpace } = useApp()
   return (
-    <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${panel}`}>
+    <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${CUBUK} ${panel}`}>
       <Seg<RoofMode> value={roof} onChange={setRoof} options={[{ id: 'tam', label: 'Çatılı' }, { id: 'kesit', label: 'Kesit' }, { id: 'gizli', label: 'Çatısız' }]} />
       <Seg<LightPreset> value={light} onChange={setLight} options={[{ id: 'gunduz', label: 'Gündüz' }, { id: 'gunbatimi', label: 'Gün batımı' }, { id: 'gece', label: 'Gece' }]} />
+      <Kalite />
       {mode === 'maket' && <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />}
+      {mode === 'maket' && view === '2b' && <Seg<FloorId> value={floor} onChange={(k) => { if (k !== floor) { setFloor(k); selectSpace(null) } }} options={[{ id: 'giris', label: 'Giriş katı' }, { id: 'asma', label: 'Asma kat' }]} />}
     </div>
   )
 }
@@ -186,15 +203,18 @@ export function SimBar() {
   if (!ready) return null
   const people = live.agents.filter((a) => (a.kind === 0 && a.party === a.id) || ((a.kind === 1 || a.kind === 2)))
   return (
-    <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${panel}`}>
+    <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${CUBUK} ${panel}`}>
       <button onClick={() => setRunning(!running)} className="rounded-full bg-[#b9683a] px-3 py-1.5 text-[13px] text-white">{running ? 'Duraklat' : 'Oynat'}</button>
       <Seg<string> value={String(speed)} onChange={(v) => setSpeed(+v)} options={[{ id: '1', label: '1×' }, { id: '10', label: '10×' }, { id: '30', label: '30×' }, { id: '120', label: '120×' }]} />
       <button onClick={() => setDensity(!density)} className={`rounded-full px-3 py-1.5 text-[13px] ${density ? 'bg-[#b9683a] text-white' : 'bg-black/30 text-white/75 hover:bg-white/10'}`}>Yoğunluk</button>
+      <GunDugmesi />
       <select value={follow ?? ''} onChange={(e) => setFollow(e.target.value === '' ? null : +e.target.value)}
         className="rounded-full bg-black/30 px-3 py-1.5 text-[13px] text-white outline-none">
         <option value="">Kişi takip et…</option>
         {people.map((a) => <option key={a.id} value={a.id}>{agentName(a)}{a.kind === 0 ? (a.journey === 1 ? ' · giden' : ' · gelen') : ''}</option>)}
       </select>
+      <UcakSec />
+      <SaatIsigi />
     </div>
   )
 }
@@ -228,7 +248,7 @@ export function FollowPanel() {
       <div className="mt-3 flex items-center">
         {steps.map((s, i) => (
           <div key={s} className="flex flex-1 items-center">
-            <div title={s} className={`h-3 w-3 shrink-0 rounded-full border ${i < cur ? 'border-[#d79a6c] bg-[#d79a6c]' : i === cur ? 'border-white bg-[#b9683a] ring-4 ring-[#b9683a]/30' : 'border-white/30 bg-transparent'}`} />
+            <div title={s} className={`h-3 w-3 rounded-full border ${i < cur ? 'border-[#d79a6c] bg-[#d79a6c]' : i === cur ? 'border-white bg-[#b9683a] ring-4 ring-[#b9683a]/30' : 'border-white/30 bg-transparent'}`} />
             {i < steps.length - 1 && <div className={`h-px flex-1 ${i < cur ? 'bg-[#d79a6c]' : 'bg-white/20'}`} />}
           </div>
         ))}
