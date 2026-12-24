@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { catalogById, SPACE_TYPE_TR, terminal } from '../data/terminal'
 import type { P2 } from '../data/types'
+import { useEdit } from '../edit/editStore'
 import { useApp } from '../store'
 
 // 2B plan: 3B sahneyle aynı JSON'dan çizilir. Kuzey (apron) yukarıda.
@@ -37,7 +38,8 @@ export function Plan2D() {
 
   const spaces = useMemo(() => terminal.spaces.filter((s) => s.floorId === floor), [floor])
   const walls = useMemo(() => terminal.walls.filter((w) => w.kind === 'cam_cephe' || w.floorId === floor), [floor])
-  const items = useMemo(() => terminal.items.filter((i) => i.floorId === floor && catalogById.get(i.catalogId)!.category !== 'aydinlatma'), [floor])
+  const all = useEdit((s) => s.items)
+  const items = useMemo(() => all.filter((i) => i.floorId === floor && catalogById.get(i.catalogId)!.category !== 'aydinlatma'), [floor, all])
   const slabs = (terminal.slabs ?? []).filter((s) => s.floorId === floor)
 
   const toWorld = (cx: number, cy: number) => {

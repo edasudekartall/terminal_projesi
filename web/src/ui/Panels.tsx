@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { catalogById, evidenceCounts, fmtDate, fmtNum, itemById, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
+import { catalogById, evidenceCounts, fmtDate, fmtNum, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
 import { EVIDENCE_TR } from '../data/types'
 import type { LightPreset, RoofMode, View } from '../store'
 import { PLACES, useApp } from '../store'
+import { itemOf, useEdit } from '../edit/editStore'
 import { agentName, fmtClock, KIND_TR, live, useSim } from '../sim/simStore'
 import simData from '../../../data/terminal.json'
 
@@ -41,7 +42,7 @@ export function TopBar() {
     <div className={`pointer-events-auto flex items-center justify-between gap-4 px-4 py-2 ${panel}`}>
       <div className="flex items-center gap-4">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v10</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v11</div>
           <div className="text-[15px] font-semibold text-white">Terminal</div>
         </div>
         <div className="h-8 w-px bg-white/10" />
@@ -109,7 +110,7 @@ export function Catalog() {
       <div className="px-4 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">Katalog</div>
       <div className="flex-1 overflow-y-auto px-2 pb-3">
         {rows.map(({ c, items }) => {
-          const active = selected ? itemById.get(selected)?.catalogId === c.id : false
+          const active = selected ? itemOf(selected)?.catalogId === c.id : false
           return (
             <button key={c.id} onClick={() => pick(items.map((i) => i.id))}
               className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] ${active ? 'bg-[#b9683a]/25 text-white' : 'text-white/80 hover:bg-white/5'}`}>
@@ -131,7 +132,8 @@ function Row({ k, v }: { k: string; v: string }) {
 export function Details() {
   const selected = useApp((s) => s.selected)
   const selectedSpace = useApp((s) => s.selectedSpace)
-  const it = selected ? itemById.get(selected) : null
+  useEdit((s) => s.items)
+  const it = itemOf(selected)
   const c = it ? catalogById.get(it.catalogId)! : null
   const sp = selectedSpace ? spaceById.get(selectedSpace) : null
   if (sp) return (

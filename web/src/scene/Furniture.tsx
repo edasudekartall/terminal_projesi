@@ -2,7 +2,8 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { catalogById, itemById, terminal } from '../data/terminal'
+import { catalogById } from '../data/terminal'
+import { itemOf, useEdit } from '../edit/editStore'
 import type { Item } from '../data/types'
 import { useApp } from '../store'
 import { wallCut } from './Architecture'
@@ -72,7 +73,7 @@ function SingleItem({ it }: { it: Item }) {
       case 'proc:organic_rug': return organicRug(it.id, entry.dims.w, entry.dims.d)
       default: return []
     }
-  }, [it, entry])
+  }, [it.params, it.id, entry])
   const m = mats()
   // banko lob merkezine göre çizilir; diğerleri kendi konum ve dönüşüyle
   const isCounter = entry.model === 'proc:curved_counter'
@@ -84,9 +85,10 @@ function SingleItem({ it }: { it: Item }) {
 }
 
 /** Tıklama için görünmez seçim kutuları (eşya başına bir örnek). */
-function PickProxies() {
+function PickProxies({ items }: { items: Item[] }) {
   const ref = useRef<THREE.InstancedMesh>(null)
-  const list = useMemo(() => terminal.items.filter((i) => catalogById.get(i.catalogId)!.category !== 'zemin'), [])
+  const editing = useEdit((s) => s.editing)
+  const list = useMemo(() => items.filter((i) => editing || catalogById.get(i.catalogId)!.category !== 'zemin'), [items, editing])
   const select = useApp((s) => s.select)
   const hover = useApp((s) => s.hover)
   useLayoutEffect(() => {
@@ -118,6 +120,13 @@ function PickProxies() {
   return (
     <instancedMesh ref={ref} args={[geo, mat, list.length]}
       onClick={(e) => { e.stopPropagation(); select(idOf(e)) }}
+      onPointerDown={(e) => {
+        if (!useEdit.getState().editing) return
+        const id = idOf(e)
+        if (!id) return
+        e.stopPropagation(); select(id)
+        window.dispatchEvent(new CustomEvent('duzen-surukle', { detail: { id, x: e.point.x, z: e.point.z } }))
+      }}
       onPointerMove={(e) => { e.stopPropagation(); const id = idOf(e); if (useApp.getState().hovered !== id) { hover(id); document.body.style.cursor = 'pointer' } }}
       onPointerOut={() => { hover(null); document.body.style.cursor = '' }}
     />
@@ -127,7 +136,8 @@ function PickProxies() {
 /** Seçili eşyanın zeminde ince bakır çizgili ayak izi. */
 function SelectionRing() {
   const selected = useApp((s) => s.selected)
-  const it = selected ? itemById.get(selected) : null
+  useEdit((s) => s.items)
+  const it = itemOf(selected)
   const ref = useRef<THREE.Mesh>(null)
   const geo = useMemo(() => {
     const s = new THREE.Shape()
@@ -149,25 +159,27 @@ function SelectionRing() {
     p = [it.position[0] + Math.cos(a) * pp.radius, 0, it.position[2] + Math.sin(a) * pp.radius]
     size = 4
   }
-  return <mesh ref={ref} geometry={geo} material={mat} position={[p[0], 0.02, p[2]]} scale={[size, 1, size]} renderOrder={3} />
+  return <mesh ref={ref} geometry={geo} material={mat} position={[p[0], p[1] + 0.03, p[2]]} scale={[size, 1, size]} renderOrder={3} />
 }
 
 export function Furniture() {
+  const items = useEdit((s) => s.items)
+  const editing = useEdit((s) => s.editing)
   const groups = useMemo(() => {
     const byType = new Map<string, Item[]>()
     const singles: Item[] = []
-    for (const it of terminal.items) {
+    for (const it of items) {
       const model = catalogById.get(it.catalogId)!.model
       if (INSTANCED_MODELS[model]) { if (!byType.has(it.catalogId)) byType.set(it.catalogId, []); byType.get(it.catalogId)!.push(it) }
       else singles.push(it)
     }
     return { byType: [...byType.entries()], singles }
-  }, [])
+  }, [items])
   return (
     <group>
-      {groups.byType.map(([cid, items]) => <InstancedType key={cid} catalogId={cid} items={items} />)}
+      {groups.byType.map(([cid, its]) => <InstancedType key={cid + ':' + its.length} catalogId={cid} items={its} />)}
       {groups.singles.map((it) => <SingleItem key={it.id} it={it} />)}
-      <PickProxies />
+      <PickProxies key={'p' + items.length + String(editing)} items={items} />
       <SelectionRing />
     </group>
   )

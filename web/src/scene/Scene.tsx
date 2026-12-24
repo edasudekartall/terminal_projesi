@@ -19,6 +19,7 @@ import { SimRunner } from '../sim/SimRunner'
 import { People } from '../sim/People'
 import { Density } from '../sim/Density'
 import { FollowCam } from '../sim/FollowCam'
+import { EditDrag } from '../edit/EditDrag'
 
 
 const PRESETS: Record<LightPreset, {
@@ -199,6 +200,10 @@ function CameraBridge() {
     }
   }, [goal, camera, controls])
   useEffect(() => {
+    ;(window as unknown as { __target: () => number[] }).__target = () => {
+      const c = controls as unknown as { target: THREE.Vector3 } | null
+      return c ? [c.target.x, c.target.y, c.target.z] : [0, 0, 0]
+    }
     ;(window as unknown as { __view: (p: number[], t: number[]) => void }).__view = (p, t) => {
       camera.position.set(p[0], p[1], p[2])
       const c = controls as unknown as { target: THREE.Vector3; update: () => void } | null
@@ -247,6 +252,7 @@ export function Scene() {
       <Suspense fallback={null}><People /></Suspense>
       <Density />
       <FollowCam />
+      <EditDrag />
       <Effects />
     </Canvas>
   )

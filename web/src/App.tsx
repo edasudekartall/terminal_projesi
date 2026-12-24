@@ -1,6 +1,7 @@
 import { Scene } from './scene/Scene'
 import { Details, FollowPanel, Places, SimBar, TopBar, ViewControls } from './ui/Panels'
 import { useSim } from './sim/simStore'
+import { EditBar, EditToggle } from './edit/EditBar'
 import { Plan2D } from './ui/Plan2D'
 import { useApp } from './store'
 
@@ -20,7 +21,8 @@ export default function App() {
         </div>
         <div className="flex flex-col gap-2">
           <FollowPanel />
-          <div className="flex flex-wrap items-end justify-between gap-2"><ViewControls /><SimBar /></div>
+          <EditBar />
+          <div className="flex flex-wrap items-end justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><ViewControls /><EditToggle /></div><SimBar /></div>
         </div>
       </div>
     </div>
