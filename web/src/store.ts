@@ -15,6 +15,8 @@ export const PLACES: Place[] = [
   { id: 'kus', label: 'Kuşbakışı', group: 'Dışarısı', ...ic, p: [-58, 62, 84], t: [0, 2, 0] },
   { id: 'giris', label: 'Giriş ve araçlar', group: 'Dışarısı', ...ic, p: [7, 2.6, 40], t: [-2.6, 2.4, 20] },
   { id: 'apron', label: 'Apron', group: 'Dışarısı', ...ic, p: [-34, 5, -56], t: [4, 3, -20] },
+  { id: 'ucaklar', label: 'Uçaklar', group: 'Dışarısı', ...ic, p: [-78, 13, -44], t: [-14, 2, -104] },
+  { id: 'pist', label: 'Pist', group: 'Dışarısı', ...ic, p: [40, 16, -222], t: [-90, 4, -310] },
   { id: 'giriskapi', label: 'Giriş kapısı', group: 'İçerisi', ...ic, p: [-2.4, 1.65, 11.5], t: [-2.4, 1.9, 19] },
   { id: 'resepsiyon', label: 'Resepsiyon', group: 'İçerisi', ...ic, p: [-3.6, 1.65, 10.8], t: [3.0, 2.0, 1.5] },
   { id: 'piyano', label: 'Lobi ve piyano', group: 'İçerisi', ...ic, p: [0.8, 1.6, 15.2], t: [4.6, 1.8, 9.5] },
@@ -50,10 +52,13 @@ interface AppState {
   setFloor: (f: FloorId) => void
   selectSpace: (id: string | null) => void
   light: LightPreset
+  /** Işık simülasyonun saatini izler; elle ışık seçilince kapanır. */
+  saateGore: boolean
   quality: Quality
   selected: string | null
   hovered: string | null
   setLight: (l: LightPreset) => void
+  setSaateGore: (a: boolean) => void
   setQuality: (q: Quality) => void
   select: (id: string | null) => void
   hover: (id: string | null) => void
@@ -79,10 +84,12 @@ export const useApp = create<AppState>((set) => ({
   setFloor: (floor) => set({ floor }),
   selectSpace: (selectedSpace) => set({ selectedSpace, selected: null }),
   light: 'gunduz',
+  saateGore: true,
   quality: 'orta',
   selected: null,
   hovered: null,
-  setLight: (light) => set({ light }),
+  setLight: (light) => set({ light, saateGore: false }),
+  setSaateGore: (saateGore) => set({ saateGore }),
   setQuality: (quality) => set({ quality }),
   select: (selected) => set({ selected, selectedSpace: null }),
   hover: (hovered) => set({ hovered }),

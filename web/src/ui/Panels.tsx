@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { SaatIsigi, UcakSec } from './UcakPaneli'
 import { catalogById, evidenceCounts, fmtDate, fmtNum, lounge, polygonArea, SPACE_TYPE_TR, spaceById, terminal } from '../data/terminal'
 import { EVIDENCE_TR } from '../data/types'
 import type { FloorId, LightPreset, RoofMode, View } from '../store'
@@ -32,6 +33,10 @@ function useClock() {
   return now
 }
 
+/** Simülasyonun günü: gece yarısından sonra takvim de ilerler. */
+const ILK_GUN = new Date()
+const simGunu = (t: number) => fmtDate(new Date(ILK_GUN.getFullYear(), ILK_GUN.getMonth(), ILK_GUN.getDate() + Math.floor(t / 86400), 12)).slice(0, 10)
+
 /** Üst şerit: başlık, saat ve canlı sayaçlar (sayaçlar 5. aşamada simülasyondan beslenecek). */
 export function TopBar() {
   const now = useClock()
@@ -52,7 +57,7 @@ export function TopBar() {
         <div className="h-8 w-px bg-white/10" />
         <div>
           <div className="text-[22px] font-semibold tabular-nums leading-none text-white">{ready ? fmtClock(simTime) : `${p2(now.getHours())}:${p2(now.getMinutes())}`}</div>
-          <div className="mt-1 text-[11px] text-white/50">{p2(now.getDate())}.{p2(now.getMonth() + 1)}.{now.getFullYear()}{ready ? ' · simülasyon' : ''}</div>
+          <div className="mt-1 text-[11px] text-white/50">{ready ? simGunu(simTime) : fmtDate(now).slice(0, 10)}{ready ? ' · simülasyon' : ''}</div>
         </div>
       </div>
       <div className="grid grid-cols-4 gap-1 max-md:w-full">
@@ -208,6 +213,8 @@ export function SimBar() {
         <option value="">Kişi takip et…</option>
         {people.map((a) => <option key={a.id} value={a.id}>{agentName(a)}{a.kind === 0 ? (a.journey === 1 ? ' · giden' : ' · gelen') : ''}</option>)}
       </select>
+      <UcakSec />
+      <SaatIsigi />
     </div>
   )
 }

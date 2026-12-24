@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import init, { Sim } from './pkg/terminal_sim'
 import data from '../../../data/terminal.json'
 import { live, useSim, type AgentView } from './simStore'
+import { canliUcak, isikSaati, ucaklariOku, useUcak } from './ucakStore'
 
 /** Rust (WASM) simülasyonunu her karede ilerletir; ajanları `live` içine yazar. */
 export function SimRunner() {
@@ -22,7 +23,11 @@ export function SimRunner() {
       sim.current = s
       live.grid = Array.from(Sim.grid())
       setReady(true)
-      ;(window as unknown as { __sim: unknown }).__sim = { live, useSim }
+      ;(window as unknown as { __sim: unknown }).__sim = {
+        live, useSim, canliUcak, useUcak,
+        /** Deneme için: çizim beklemeden ilerletir. */
+        ilerlet: (dt: number) => { s.step(dt); ucaklariOku(s.ucaklar()); return s.time() },
+      }
     })
     return () => { alive = false }
   }, [setReady])
@@ -42,11 +47,13 @@ export function SimRunner() {
       out.push(a); byId.set(a.id, a)
     }
     live.agents = out; live.byId = byId
+    ucaklariOku(s.ucaklar())
     acc.current += dt
     if (acc.current > 0.5) {
       acc.current = 0
       live.density = s.density()
       useSim.getState().setSnapshot(s.time(), Array.from(s.counters()))
+      isikSaati(s.time())
       const f = useSim.getState().follow
       if (f !== null && !byId.has(f)) useSim.getState().setFollow(null)
     }

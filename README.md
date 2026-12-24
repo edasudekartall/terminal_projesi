@@ -14,6 +14,7 @@ web/                          React + TypeScript + Three.js arayüz ve 3B sahne
 web/public/bina/              hazır bina ve mobilya modelleri, dokular, ışık haritaları
 tools/kabuk.py                çatı, cephe ve asma kat geometrisi
 tools/build_data.py           yerleşim, mobilya ve yürüme yolları
+tools/simulasyon-derle.sh     Rust simülasyonunu web için derler (web/src/sim/pkg)
 tools/rota_kontrol.py         yürüme yollarını duvar ve mobilyaya karşı denetler
 tools/blender/                model, doku ve ışık haritası üretimi (Blender Python modülü)
 tools/sikistir.mjs            modelleri web için sıkıştırır (paketle.mjs web biçimine çevirir)
@@ -53,6 +54,12 @@ python blender/birlesim.py && python blender/ortam.py gunduz   # gunbatimi ve ge
 python blender/aktar.py && node sikistir.mjs GIRDI.glb CIKTI.glb
 node paketle.mjs dosya CIKTI.glb CIKTI.json                # GLB ve HDR dosyaları web'e bu biçimde konur
 ```
+
+## Uçaklar ve günlük akış
+
+Uçaklar `engine/sim/src/ucak.rs` içinde yürür: iniş, taksi, park, kapı ve merdiven, kalkış. Pist, park yeri ve park yolu aynı anda tek uçağa verilir. Gelen misafir inen uçaktan iner; giden misafir ancak uçağı parkta, kapısı açık ve hazırsa davet edilir, uçak da partisi binmeden kapıyı kapatmaz. Günler gece yarısından sonra kesilmeden sürer; günlük sayaçlar sıfırlanır, takvim ilerler, ışık isteğe bağlı olarak saati izler. Kurallar `engine/sim/tests/ucaklar.rs` içinde yedi günlük koşuyla denenir.
+
+`Sim.ucaklar()` uçakları, `Sim.agents()` kişileri ve araçları verir. Motor değişince `tools/simulasyon-derle.sh` çalıştırılır.
 
 ## Terminalde yürüme
 

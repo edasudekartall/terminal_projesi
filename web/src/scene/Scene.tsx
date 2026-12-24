@@ -2,7 +2,7 @@ import { Environment, Grid, Lightformer, OrbitControls, PerformanceMonitor, Sky 
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { HdrYukleyici } from '../yukle'
 import { useApp } from '../store'
@@ -16,6 +16,7 @@ import { SimRunner } from '../sim/SimRunner'
 import { People } from '../sim/People'
 import { Density } from '../sim/Density'
 import { FollowCam } from '../sim/FollowCam'
+import { UcakKamera } from '../sim/UcakKamera'
 import { Yuruyus } from '../yuru/Yuruyus'
 import { useYuru, yerineGit } from '../yuru/yuruStore'
 import { EditDrag } from '../edit/EditDrag'
@@ -100,7 +101,7 @@ function DisOrtam() {
   )
 }
 function IcOrtam() {
-  const light = useApp((s) => s.light)
+  const light = useDeferredValue(useApp((s) => s.light))
   const scene = useThree((s) => s.scene)
   const t = useLoader(HdrYukleyici, `${BINA}isik/ortam_${light}.json`)
   useEffect(() => {
@@ -209,6 +210,7 @@ export function Scene() {
       <Suspense fallback={null}><People /></Suspense>
       <Density />
       <FollowCam />
+      <UcakKamera />
       <Yuruyus />
       <EditDrag />
       <Effects />
