@@ -1,11 +1,11 @@
-// Buradaki .ts araçlarını derleyip çalıştırır: node tools/gltest/calistir.mjs <erisim|yuru-yol|kare> [seçenekler]
+// Buradaki .ts araçlarını derleyip çalıştırır: node tools/gltest/calistir.mjs <erisim|yuru-yol|oyun|kare> [seçenekler]
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { CIKTI, KOK, paket, WEB, webPaket } from './ortam.mjs'
 const [arac] = process.argv.splice(2, 1)
-if (!['erisim', 'yuru-yol', 'kare'].includes(arac)) { console.error('Kullanım: node tools/gltest/calistir.mjs <erisim|yuru-yol|kare> [seçenekler]'); process.exit(2) }
+if (!['erisim', 'yuru-yol', 'oyun', 'kare'].includes(arac)) { console.error('Kullanım: node tools/gltest/calistir.mjs <erisim|yuru-yol|oyun|kare> [seçenekler]'); process.exit(2) }
 if (arac === 'kare') { // yalnız bu araç çizer
   globalThis.__gl = paket('gl'); globalThis.__jpeg = paket('jpeg-js'); globalThis.__png = paket('pngjs'); globalThis.self = globalThis; globalThis.window ??= globalThis
   globalThis.document ??= { createElementNS: () => ({ style: {}, addEventListener() {} }) }

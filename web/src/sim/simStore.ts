@@ -7,10 +7,12 @@ export interface AgentView {
   moving: boolean; inCar: boolean; carrying: boolean; journey: number; step: number; party: number
 }
 
-export const KIND_TR = ['Misafir', 'Yolcu hizmet memuru (GE)', 'Bell Attendant', 'Araç']
+export const KIND_TR = ['Misafir', 'Yolcu hizmet memuru (GE)', 'Bell Attendant', 'Araç', 'Güvenlik görevlisi', 'Pasaport memuru']
 export const GUEST_TR = ['İş insanı', 'Beyaz elbiseli misafir', 'Aile babası', 'Aile annesi', 'Çocuk']
-export const GE_TR = ['Selin', 'Defne', 'Ada']
-export const BELL_TR = ['Kerem', 'Emre']
+export const GE_TR = ['Selin', 'Defne', 'Ada', 'Elif']
+export const BELL_TR = ['Kerem', 'Emre', 'Mert', 'Can']
+export const GUVENLIK_TR = ['Murat', 'Zeynep', 'Hakan', 'Burak', 'Okan', 'Derya', 'Serkan']
+export const PASAPORT_TR = ['Cem', 'Aylin', 'Tolga', 'Nur', 'Volkan']
 
 export const live: { agents: AgentView[]; byId: Map<number, AgentView>; density: Float32Array | null; grid: number[] } = {
   agents: [], byId: new Map(), density: null, grid: [-56, -30, 112, 64],
@@ -46,6 +48,8 @@ export function agentName(a: AgentView) {
   if (a.kind === 0) return GUEST_TR[a.template] ?? 'Misafir'
   if (a.kind === 1) return `GE ${GE_TR[a.template] ?? ''}`.trim()
   if (a.kind === 2) return `Bell Attendant ${BELL_TR[a.template] ?? ''}`.trim()
+  if (a.kind === 4) return `Güvenlik ${GUVENLIK_TR[a.template] ?? ''}`.trim()
+  if (a.kind === 5) return `Pasaport ${PASAPORT_TR[a.template] ?? ''}`.trim()
   return 'Araç'
 }
 

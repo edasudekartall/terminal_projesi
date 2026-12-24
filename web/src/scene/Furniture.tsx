@@ -6,8 +6,10 @@ import { catalogById } from '../data/terminal'
 import { itemOf, useEdit } from '../edit/editStore'
 import type { Item } from '../data/types'
 import { useApp } from '../store'
+import { kalanEsya, useFilo } from '../yuru/tasitlar'
 import { useBina } from './Architecture'
 import type { Parca } from './bina'
+import { donanimEkle } from './donanim'
 import { aracMalzemeleri, sedan } from '../sim/araclar'
 
 const D2R = Math.PI / 180
@@ -94,7 +96,9 @@ function SelectionRing() {
 export function Furniture() {
   const { katalog } = useBina()
   if (!katalog.has('proc:sedan')) katalog.set('proc:sedan', sedan().map((p) => ({ geo: p.geo, mat: aracMalzemeleri()[p.mat], yerel: new THREE.Matrix4(), golge: !!p.shadow })))
-  const items = useEdit((s) => s.items)
+  donanimEkle(katalog)
+  const tum = useEdit((s) => s.items), alinmis = useFilo((s) => s.esya)
+  const items = useMemo(() => (alinmis.size ? kalanEsya(tum) : tum), [tum, alinmis])
   const editing = useEdit((s) => s.editing)
   const groups = useMemo(() => {
     const m = new Map<string, Item[]>()

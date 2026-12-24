@@ -48,8 +48,8 @@ export function gunuKos(m: Motor, alanlar: DenemeAlani[], bina: (x: number, z: n
 }
 
 /**
- * `kat` katı trafik: bağımsız günler üst üste toplanır. Motorda misafirler birbirini bekletmediği için
- * doluluk açısından bu, misafir partilerinin `kat` kat sık gelmesine denktir.
+ * `kat` katı trafik: bağımsız günler üst üste toplanır. Doluluk açısından bu, misafir partilerinin
+ * `kat` kat sık gelmesine yakındır; tek istisna güvenlik ve pasaport kuyruklarıdır, artan trafikte uzamaları görünmez.
  */
 export function katla(kosular: Kosu[], kat: number): Kosu[] {
   const out: Kosu[] = []

@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 
 type Golgelendirici = { uniforms: Record<string, THREE.IUniform>; vertexShader: string; fragmentShader: string }
-export interface Bukum { bKol: { value: THREE.Vector2 }; bDiz: { value: THREE.Vector2 }; bBel: { value: number } }
+export interface Bukum { bKol: { value: THREE.Vector2 }; bDiz: { value: THREE.Vector2 }; bBel: { value: number }; bCeket: { value: number } }
 
 let gurultu: THREE.Data3DTexture | null = null
 /** 64³ yumuşak gürültü: rgb eğim, a yükseklik. */
@@ -156,7 +156,8 @@ export function kumasYap(m: THREE.Material, orgu: THREE.SkinnedMesh, bukum: Buku
     if (kat) sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', KAT_KES(kat)).replace('#include <map_fragment>', KAT_RENK)
     else if (kravat) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', KRAVAT)
     if (ceketUcu !== undefined) sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-  if ( vDin.y > ${ceketUcu.toFixed(4)} && ( abs( vDin.x ) > .06 || vDin.z < om.z + .02 ) ) discard;`)
+  if ( bCeket > .5 && vDin.y > ${ceketUcu.toFixed(4)} && ( abs( vDin.x ) > .06 || vDin.z < om.z + .02 ) ) discard;`)
+    if (ceketUcu !== undefined) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float bCeket;')
     if (altta) sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', ICERIDE)
   }
   return `kumas-${rol === 'ust'}-${kat ?? ''}-${!!kravat}-${!!altta}-${!!etek}-${ceketUcu?.toFixed(4) ?? ''}`

@@ -2,9 +2,12 @@
 // Saf hesap; React sahnesi ve test aracı aynı kodu kullanır.
 import { catalogById, terminal } from '../data/terminal'
 import type { Item, P2 } from '../data/types'
+import { arazi } from '../shell/arazi'
 import { insideBuilding, shellHeight, SHELL_THICKNESS } from '../shell/roof'
 
 export const GOZ = 1.65
+/** Yürünebilen alanın yarıçapı (m). */
+const SINIR_YURU = 740
 const YARICAP = 0.24, BOY = 1.75, BASAMAK = 0.42
 export const GIRIS: [number, number] = [-2.4, 27.6]
 /** Asansör ve çevresindeki dairesel merdiven (tools/blender/mobilya.py ile aynı ölçüler). */
@@ -43,14 +46,14 @@ export function merdiven(x: number, z: number): number | null {
 }
 /** Bulunulan yükseklikten basılabilecek en yüksek zemin (en çok bir basamak yukarı). */
 export function zemin(x: number, z: number, y: number): number {
-  let en = 0
+  let en = arazi(x, z)
   const m = merdiven(x, z)
   if (m !== null && m <= y + BASAMAK) en = Math.max(en, m)
   for (const s of DOSEME) if (s.y <= y + BASAMAK && x > s.b[0] && z > s.b[1] && x < s.b[2] && z < s.b[3] && icinde(s.p, x, z) && !s.d.some((q) => icinde(q, x, z))) en = Math.max(en, s.y)
   return en
 }
 
-interface Engel { x: number; z: number; w: number; d: number; c: number; s: number; r: number; y0: number; y1: number; b: number }
+interface Engel { x: number; z: number; w: number; d: number; c: number; s: number; r: number; y0: number; y1: number; b: number; yumusak: boolean }
 /** Eşya sayılmayanlar: içinden geçilen ya da ayrı hesaplananlar. */
 const GECILIR = new Set(['metal-dedektor', 'cam-asansor', 'dairesel-merdiven', 'perde', 'perde-kisa', 'ucus-ekrani'])
 let esyaKey: Item[] | null = null, esya: Engel[] = []
@@ -61,7 +64,7 @@ function engeller(items: Item[]) {
     const c = catalogById.get(it.catalogId)
     if (!c || c.category === 'zemin' || (c.category === 'aydinlatma' && c.id !== 'ayakli-lamba') || GECILIR.has(c.id)) continue
     const a = (it.rotation * Math.PI) / 180, yuv = Math.abs(c.dims.w - c.dims.d) < 0.05
-    esya.push({ x: it.position[0], z: it.position[2], w: c.dims.w / 2, d: c.dims.d / 2, c: Math.cos(a), s: Math.sin(a), r: yuv ? (c.dims.w / 2) * 0.92 : 0, y0: it.position[1], y1: it.position[1] + c.dims.h, b: Math.hypot(c.dims.w, c.dims.d) / 2 })
+    esya.push({ x: it.position[0], z: it.position[2], w: c.dims.w / 2, d: c.dims.d / 2, c: Math.cos(a), s: Math.sin(a), r: yuv ? (c.dims.w / 2) * 0.92 : 0, y0: it.position[1], y1: it.position[1] + c.dims.h, b: Math.hypot(c.dims.w, c.dims.d) / 2, yumusak: TIRMANILMAZ.has(c.category) })
   }
   return esya
 }
@@ -78,7 +81,8 @@ function kemer(z: number, dx: number, pay: number) {
 /** (x, z) noktasında y yüksekliğinde ayakta durulamıyorsa nedenini döndürür. */
 export function engel(x: number, z: number, y: number, items: Item[]): string | null {
   const R = YARICAP, alt = y + 0.3, ust = y + BOY
-  if (Math.hypot(x, z) > 140) return 'sınır'
+  if (Math.hypot(x, z) > SINIR_YURU) return 'sınır'
+  if (Math.hypot(x, z) > 75) return null // terminalden uzakta duvar ve eşya yok
   const ic = insideBuilding(x, z)
   if (ic && shellHeight(x, z) - SHELL_THICKNESS < ust + 0.1) return 'tavan'
   // merdivenin altı ve korkuluğu
@@ -139,6 +143,34 @@ export function yuru(k: Konum, dx: number, dz: number, items: Item[]): Konum {
     p = q
   }
   return p
+}
+/** Ayağın altındaki en yüksek yüzey: zemin ya da üstüne çıkılabilen eşya (en çok `BASIS` kadar yukarıda). */
+const BASIS = 0.3, TIRMANILMAZ = new Set(['bitki', 'aydinlatma', 'dekor'])
+export function destek(x: number, z: number, y: number, items: Item[]) {
+  let en = zemin(x, z, y)
+  if (Math.hypot(x, z) > 75) return en
+  for (const e of engeller(items)) {
+    if (e.yumusak || e.y1 <= en || e.y1 > y + BASIS) continue
+    const dx = x - e.x, dz = z - e.z
+    if (Math.abs(dx) > e.b || Math.abs(dz) > e.b) continue
+    if (e.r ? Math.hypot(dx, dz) < e.r : Math.abs(dx * e.c - dz * e.s) < e.w && Math.abs(dx * e.s + dz * e.c) < e.d) en = e.y1
+  }
+  return en
+}
+export const ZIPLAMA = 4.9, YERCEKIMI = 12.5
+/** Havadaki adım: yatayda engele çarpınca durur, dikeyde yerçekimiyle iner; konunca `vy` 0 döner. */
+export function havada(k: Konum, dx: number, dz: number, vy: number, dt: number, items: Item[]): { k: Konum; vy: number; kondu: boolean } {
+  const n = Math.max(1, Math.ceil(Math.max(Math.hypot(dx, dz), Math.abs(vy) * dt) / 0.08)); let { x, y, z } = k
+  for (let i = 0; i < n; i++) {
+    for (const [ax, az] of [[dx / n, dz / n], [dx / n, 0], [0, dz / n]]) if ((ax || az) && !engel(x + ax, z + az, y, items)) { x += ax; z += az; break }
+    vy -= (YERCEKIMI * dt) / n
+    const ny = y + (vy * dt) / n
+    if (vy > 0) { if (engel(x, z, ny, items) === 'tavan') vy = 0; else y = ny; continue }
+    const yer = destek(x, z, y, items)
+    if (ny <= yer) return { k: { x, y: yer, z }, vy: 0, kondu: true }
+    y = ny
+  }
+  return { k: { x, y, z }, vy, kondu: false }
 }
 /** İstenen noktaya en yakın, ayakta durulabilen yer. */
 export function bosYer(x: number, z: number, y: number, items: Item[]): Konum {

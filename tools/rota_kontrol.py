@@ -24,11 +24,21 @@ for a, b in D["sim"]["edges"]:
         if q > .12: bad.append((a, b, n, round(q, 2)))
 for q in bad: print(*q)
 print(len(bad), "çakışma")
-# eşya-eşya ve eşya-duvar çakışması
-S = [(n, g) for n, g in obs if g.area > 0]; k = 0
-for i in range(len(S)):
-    for j in range(i + 1, len(S)):
-        if S[i][1].intersects(S[j][1]):
-            a = S[i][1].intersection(S[j][1]).area; m = min(S[i][1].area, S[j][1].area)
-            if a > .12 * m and a > .05 and not (S[i][0].startswith("huni") and "huni" in S[j][0]) and "duvar" not in S[i][0][:0]: 
-                if S[j][0] in [x["id"] for x in D["items"]]: print("  üst üste:", S[i][0], S[j][0], round(a, 2)); k += 1
+# kontrol noktalarında duran kişiler ve hat içi yürüyüş
+KN = D["sim"]["kontrol"]; kotu = 0
+def dene(ad, g, pay, haric=()):
+    global kotu
+    for n, o in obs:
+        if n not in haric and o.distance(g) < pay: print("  kontrol:", ad, n, round(o.distance(g), 2)); kotu += 1
+for h in KN["hatlar"]:
+    for i, p in enumerate(h["sira"]): dene("sıra", LineString([p, h["koseOn"], h["koy"]]), .25); dene("dağılma", LineString([h["al"], h["koseSon"], h["dagil"][i]]), .25)
+    dene("geçiş", LineString([h["koy"], h["kapiOn"], h["kapiSon"], h["arama"], h["al"]]), .25)
+for g in KN["gorevliler"]: dene(g["gorev"], Point(g["konum"]), .25, [k["esya"] for k in KN["kabinler"]] if g["tur"] == "pasaport" else ())
+for p in KN["bagaj"]["bekle"]: dene("bagaj bekleme", Point(p), .25)
+print(kotu, "sıkışık kontrol noktası")
+# eşya-eşya ve eşya-duvar çakışması (iki kat, aynı yükseklikte)
+from yerlestir import Yer
+C = Yer(D["spaces"], D["walls"], D["openings"], D["catalog"], D["items"], None).cakisan()
+for a, b, m in C: print("  üst üste:", a["id"], b if isinstance(b, str) else b["id"], round(m, 2))
+print(len(C), "üst üste eşya")
+sys.exit(1 if bad or kotu or C else 0)

@@ -5,12 +5,14 @@
 
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { tepe } from '../shell/arazi'
 import { insideBuilding } from '../shell/roof'
-import { HavaSahasi, PIST } from './HavaSahasi'
+import { HavaSahasi } from './HavaSahasi'
 import { Ucaklar } from './Ucaklar'
 import { materials } from './materials'
 import { aracMalzemeleri } from '../sim/araclar'
 import { tasitParcalari, type Tasit } from '../sim/tasit'
+import { otopark } from '../yuru/tasitlar'
 
 // ---------- yardımcılar ----------
 
@@ -317,15 +319,25 @@ function ParkedCars() {
       const c = new THREE.Color(colors[Math.floor(rnd() * colors.length)]), k = n++, tur: Tasit = k % 7 === 3 ? 'transfer' : k % 3 === 1 ? 'arazi' : 'sedan'
       yerler[tur].push({ m: new THREE.Matrix4().makeRotationY((k % 2 ? Math.PI : 0) + Math.sin(k * 7.3) * 0.025).setPosition(-114 + i * 3.1 + Math.sin(k * 3.1) * 0.12, 0.03, 6 + row * 9 + (row % 2 ? 0 : 0.5) + Math.sin(k * 5.7) * 0.2), c })
     }
+    const kume = new Map<Tasit, THREE.InstancedMesh[]>()
     const mat = aracMalzemeleri(), boya = mat.boya.clone() as THREE.MeshPhysicalMaterial
     boya.color.set('#ffffff'); boya.metalness = 0.35; boya.roughness = 0.3
     const far = new THREE.MeshStandardMaterial({ color: '#cfd3d6', roughness: 0.2 }), stop = new THREE.MeshStandardMaterial({ color: '#6d1414', roughness: 0.3 }) // park hâlinde ışıklar kapalı
-    return (Object.keys(yerler) as Tasit[]).flatMap((tur) => tasitParcalari(tur, 1).map((p) => {
+    const hepsi = (Object.keys(yerler) as Tasit[]).flatMap((tur) => tasitParcalari(tur, 1).map((p) => {
       const im = new THREE.InstancedMesh(p.geo, p.mat === 'boya' ? boya : p.mat === 'far' ? far : p.mat === 'stop' ? stop : mat[p.mat], yerler[tur].length)
       yerler[tur].forEach((y, i) => { im.setMatrixAt(i, y.m); if (p.mat === 'boya') im.setColorAt(i, y.c) })
       im.castShadow = !!p.shadow; im.receiveShadow = true; im.computeBoundingSphere()
+      kume.set(tur, [...(kume.get(tur) ?? []), im])
       return im
     }))
+    // oyuncu binince otoparktaki örneği gizlenir
+    const e = new THREE.Euler(), sifir = new THREE.Matrix4().makeScale(0, 0, 0)
+    otopark.length = 0
+    for (const tur of Object.keys(yerler) as Tasit[]) yerler[tur].forEach((y, i) => {
+      const p = new THREE.Vector3().setFromMatrixPosition(y.m); e.setFromRotationMatrix(y.m, 'YXZ')
+      otopark.push({ x: p.x, z: p.z, yon: e.y, tur, renk: `#${y.c.getHexString()}`, alindi: false, gizle: (g) => { for (const im of kume.get(tur)!) { im.setMatrixAt(i, g ? sifir : y.m); im.instanceMatrix.needsUpdate = true } } })
+    })
+    return hepsi
   }, [])
   return (
     <group>
@@ -347,17 +359,18 @@ function Hills() {
     g.rotateX(-Math.PI / 2)
     const p = g.attributes.position
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i)
-      const d = Math.hypot(x / 1.2, (z + 40) / 1.0)
-      // pist ve yaklaşma hattı boyunca arazi düz
-      const fade = THREE.MathUtils.smoothstep(d, 260, 520) * THREE.MathUtils.smoothstep(Math.abs(z - PIST.z - 25), 110, 260)
-      const n = Math.sin(x * 0.011) * Math.cos(z * 0.013) + 0.6 * Math.sin(x * 0.027 + z * 0.019) + 0.3 * Math.sin(x * 0.051 - z * 0.04)
-      p.setY(i, -0.3 + fade * (18 + n * 16))
+      p.setY(i, tepe(p.getX(i), p.getZ(i)))
     }
     g.computeVertexNormals()
     return g
   }, [])
-  return <mesh geometry={geo} material={m.grassFar} receiveShadow />
+  return (
+    <>
+      <mesh geometry={geo} material={m.grassFar} receiveShadow />
+      {/* uçarken görünen uzak ova */}
+      <mesh position={[0, -1.6, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.grassFar}><planeGeometry args={[7000, 7000]} /></mesh>
+    </>
+  )
 }
 
 export function Site() {

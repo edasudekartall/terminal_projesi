@@ -10,7 +10,7 @@ function yolBul(B: [number, number], H: [number, number]) {
   const yol: [number, number][] = []; for (let k = son; k; k = on.get(k)!) yol.push(k.split(',').map((v) => +v * A) as [number, number]); return yol.reverse().filter((_, i) => i % 4 === 0)
 }
 const yollar: [string, [number, number][]][] = [
-  ['giriş → bekleme salonu', n('D_out', 'D_door', 'D_in', 'H1', 'H2', 'PD', 'PD2', 'X1', 'X2', 'X3', 'K1', 'r1_0', 'K2')],
+  ['giriş → bekleme salonu', n('D_out', 'D_door', 'D_in', 'H1', 'H2', 'PD', 'PD2', 'X1', 'XP1', 'XP2', 'X3', 'K1', 'r1_0', 'K2')],
   ['bekleme → lounge', yolBul(n('K2')[0], n('L_g')[0])],
   ['lounge → doğu merdiveni → süit 5', [...yolBul(n('L_g')[0], E(14.8, -54)), ...dizi(-53, -19, 3).map((a) => E(14.8, a)), [44.5, -1.5], [44.4, 0.45], [40, 0.45], [37.4, 0.9], ...dizi(20, 117, 6).map((a) => E(7.0, a)), E(7.0, 117.4), E(8.6, 117.4), E(10.4, 117)]],
   ['girişten batıya → dairesel merdiven → restoran', [...n('X3', 'K1', 'r9_0', 'W_a', 'W_b', 'W_d', 'W_e'), W(4.6, 140), W(4.6, 190), W(2.9, 200), ...dizi(212, 505, 7).map((a) => W(2.87, a)), W(3.4, 520), W(5.0, 535), [-38.2, -7.4], [-41.5, -9.4]]],

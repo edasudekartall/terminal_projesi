@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import init, { Sim } from './pkg/terminal_sim'
 import data from '../../../data/terminal.json'
+import { kontrolOku } from './kontrol'
 import { live, useSim, type AgentView } from './simStore'
 import { canliUcak, isikSaati, ucaklariOku, useUcak } from './ucakStore'
 
@@ -47,6 +48,7 @@ export function SimRunner() {
       out.push(a); byId.set(a.id, a)
     }
     live.agents = out; live.byId = byId
+    kontrolOku(s.kontrol())
     ucaklariOku(s.ucaklar())
     acc.current += dt
     if (acc.current > 0.5) {

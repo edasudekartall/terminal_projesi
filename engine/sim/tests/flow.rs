@@ -13,7 +13,7 @@ fn bir_gun_akisi() {
     let c = w.counters();
     assert!(c[0] > 20, "gelen misafir az: {:?}", c);
     assert!(c[4] > 5, "uçağa binen az: {:?}", c);
-    assert_eq!(c[2], 6, "personel sayısı");
+    assert_eq!(c[2], 20, "personel: 4 GE, 4 Bell Attendant, 7 güvenlik, 5 pasaport");
     // herkes terminal, apron ve giriş yolu sınırları içinde
     for a in w.agents.iter().filter(|a| a.alive) {
         assert!(a.pos[0].abs() < 200.0 && a.pos[2] > -100.0 && a.pos[2] < 240.0, "ajan dışarıda: {:?}", a.pos);

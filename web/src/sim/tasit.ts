@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export interface Part { geo: THREE.BufferGeometry; mat: string; shadow?: boolean }
+export interface Part { geo: THREE.BufferGeometry; mat: string; shadow?: boolean; /** Bagaj arabasının üstündeki bavullar. */ yuk?: boolean }
 export type Tasit = 'sedan' | 'arazi' | 'transfer'
 
 type P2 = [number, number]

@@ -12,6 +12,12 @@ export class Sim {
     counters(): Uint32Array;
     density(): Float32Array;
     static grid(): Float32Array;
+    /**
+     * Kontrol noktalarındaki kişiler: her biri için 6 sayı döner:
+     * kimlik, durum (1 sırada, 2 eşyasını koyuyor, 3 dedektörde, 4 aranıyor, 5 eşyasını alıyor, 6 geçti, 7 pasaportta, 8 bagaj x-ray),
+     * nokta (hat ya da kabin), tepsinin banttaki yeri (yoksa -99), montu çıkarılmış mı, işin tamamlanan payı.
+     */
+    kontrol(): Float32Array;
     constructor(json: string, seed: number);
     set_time(t: number): void;
     step(dt: number): void;
@@ -33,6 +39,7 @@ export interface InitOutput {
     readonly sim_counters: (a: number) => [number, number];
     readonly sim_density: (a: number) => [number, number];
     readonly sim_grid: () => [number, number];
+    readonly sim_kontrol: (a: number) => [number, number];
     readonly sim_new: (a: number, b: number, c: number) => [number, number, number];
     readonly sim_set_time: (a: number, b: number) => void;
     readonly sim_step: (a: number, b: number) => void;

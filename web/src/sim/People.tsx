@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import data from '../../../data/terminal.json'
 import { useEdit } from '../edit/editStore'
 import { useApp } from '../store'
+import { alinan } from '../yuru/tasitlar'
 import { useYuru } from '../yuru/yuruStore'
 import { aracMalzemeleri, bellCart, sedan, type Part } from './araclar'
 import { esyaYap, type Esya } from './kisi/esya'
@@ -12,7 +13,9 @@ import { gorunumSec, type Gorunum } from './kisi/kadro'
 import { esyaVar, koltukBul, type Koltuk } from './kisi/oturma'
 import { Oyuncu, type Poz } from './kisi/oyuncu'
 import { sablonAl } from './kisi/sablon'
+import { guvenlikIsi, kontroller, type KontrolDurum } from './kontrol'
 import { live, useSim, type AgentView } from './simStore'
+import { bagajYuku, bosTepsiler, misafirTepsisi, type Tepsi } from './tepsi'
 import { merdivenY } from './ucakStore'
 import { aracGrubu, aracMi, aracSur, ustUste } from './araclar'
 
@@ -22,7 +25,7 @@ function partsGroup(parts: Part[]) {
   if (aracMi(parts)) return aracGrubu() // tekerlekleri ayrı dönen araç
   const g = new THREE.Group()
   const m = aracMalzemeleri()
-  for (const p of parts) { const mesh = new THREE.Mesh(p.geo, m[p.mat]); mesh.castShadow = !!p.shadow; mesh.receiveShadow = true; g.add(mesh) }
+  for (const p of parts) { const mesh = new THREE.Mesh(p.geo, m[p.mat]); mesh.castShadow = !!p.shadow; mesh.receiveShadow = true; mesh.userData.yuk = p.yuk; g.add(mesh) }
   return g
 }
 
@@ -33,7 +36,7 @@ const yakin = (a: { x: number; z: number }, p: number[], d: number) => Math.hypo
 
 interface Kisi {
   kind: number; template: number; gorunum: Gorunum | null; oyuncu: Oyuncu | null; govde: Govde; esya: string; esyalar: Map<string, THREE.Object3D>; hedef: THREE.Mesh | null; bekleyen: number; durus: number
-  car: THREE.Group | null; cart: THREE.Group | null; sap: number; engel: boolean | null; geri: number | null
+  car: THREE.Group | null; cart: THREE.Group | null; sap: number; engel: boolean | null; geri: number | null; tepsi: Tepsi | null
 }
 /** Bagaj arabasının kişiden uzaklığı ve tutulan borular (araclar.ts, bellCart). */
 const ARABA = 0.98, BORU = new THREE.Vector3(0.26, 1.08, ARABA - 0.5)
@@ -48,6 +51,7 @@ export function People() {
   const dolu = useRef(new Set<string>())
   const g = useMemo(() => ({ kadraj: new THREE.Frustum(), m: new THREE.Matrix4(), kure: new THREE.Sphere(new THREE.Vector3(), 2) }), [])
   const setFollow = useSim((s) => s.setFollow)
+  const bos = useMemo(() => bosTepsiler(), [])
 
   const make = (a: AgentView): Kisi => {
     const insan = a.kind !== 3
@@ -58,19 +62,22 @@ export function People() {
     if (cart) root.current!.add(cart)
     const hedef = insan ? new THREE.Mesh(VURUS, GIZLI) : null // tıklama hedefi: iskeletli ağ yerine sade kapsül
     if (hedef) { hedef.userData.agentId = a.id; root.current!.add(hedef) }
-    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, sap: 0, engel: null, geri: null, car, cart }
+    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, sap: 0, engel: null, geri: null, tepsi: null, car, cart }
   }
   const birak = (id: number, e: Kisi) => {
     e.oyuncu?.birak()
     if (e.hedef) root.current!.remove(e.hedef)
     if (e.car) root.current!.remove(e.car)
     if (e.cart) root.current!.remove(e.cart)
+    if (e.tepsi) root.current!.remove(e.tepsi.kok)
     pool.current.delete(id); gorunen.delete(id)
   }
 
   /** Kişinin şu an oturacağı koltuk. */
   const koltukSec = (a: AgentView, e: Kisi, items: Parameters<typeof koltukBul>[0]): Koltuk | null => {
-    if (a.moving) return null
+    if (a.moving || kontroller.has(a.id)) return null
+    if (a.kind === 5) { const s = Math.sin(a.heading), c = Math.cos(a.heading), x = a.x - s * 0.07, z = a.z - c * 0.07; return { id: `kabin-${a.template}`, x, z, yon: a.heading, y: 0.53, basamak: 0, onX: x, onZ: z } }
+    if (a.kind === 4) return null
     const personel = a.kind === 1
     if (personel ? !(a.step === 0 && yakin(a, BANKO, 2.2)) : a.kind !== 0 || !DURAKLAR.some((p) => yakin(a, p, 2.6))) return null
     if (e.govde.koltuk && items.some((i) => i.id === e.govde.koltuk!.id)) return e.govde.koltuk
@@ -78,8 +85,21 @@ export function People() {
   }
 
   /** Duruş ve eldeki eşya; aynı kişi birkaç saniyede bir değiştirir. */
-  const pozSec = (a: AgentView, e: Kisi, t: number, yalniz: boolean): [Poz, Esya | ''] => {
+  const pozSec = (a: AgentView, e: Kisi, t: number, yalniz: boolean, k: KontrolDurum | undefined): [Poz, Esya | ''] => {
     const o = e.govde.otur > 0.4, canta = e.gorunum!.canta ? 'canta' as const : '' as const, dilim = Math.floor(t / 11 + e.oyuncu!.tohum * 0.37), z = (dilim * 7 + e.oyuncu!.tohum) % 5
+    if (a.kind === 5) return [a.step > 0 || z < 3 ? 'banko' : 'otur', '']
+    if (a.kind === 4) {
+      const is = guvenlikIsi(a.template)
+      if (is === 'arama') return a.step === 2 ? ['tara', 'dedektor'] : a.step === 1 ? ['dur', 'dedektor'] : ['bagli', '']
+      return a.step > 0 ? ['banko', ''] : [z < 3 ? 'bagli' : 'dur', '']
+    }
+    if (k && a.kind === 0 && e.govde.hiz < 0.2) {
+      if (k.durum === 2 || k.durum === 5) return ['bant', '']
+      if (k.durum === 4) return ['kollar', '']
+      if (k.durum === 7 && !e.gorunum!.cocuk) return ['belge', 'pasaport']
+    }
+    if (k && k.durum >= 2 && k.durum <= 4) return ['dur', ''] // çantası ve telefonu tepside
+    if (k?.durum === 8 && k.bant === null && e.govde.hiz < 0.2) return ['bant', '']
     if (a.kind === 2) return a.carrying && e.sap < 0.15 ? ['it', ''] : [e.govde.hiz > 0.2 ? 'dur' : 'bagli', '']
     if (a.kind === 1) return o ? ['banko', ''] : e.govde.hiz > 0.2 ? [z < 2 ? 'dur' : 'tablet', z < 2 ? '' : 'tablet'] : z < 2 ? ['tablet', 'tablet'] : z === 2 && !yalniz ? ['anlat', ''] : ['bagli', '']
     if (o) return z < 2 ? ['oturTelefon', 'telefon'] : !yalniz && z === 2 ? ['oturAnlat', ''] : ['otur', '']
@@ -106,7 +126,7 @@ export function People() {
       const follower = a.inCar && (a.kind !== 0 || a.party !== a.id)
       const showCar = a.kind === 3 || (a.kind === 0 && a.inCar && a.party === a.id)
       const showPerson = a.kind !== 3 && !a.inCar
-      const b = e.govde
+      const b = e.govde, k9 = kontroller.get(a.id)
 
       if (e.hedef) e.hedef.layers.mask = showPerson ? 1 : 0
       if (!showPerson) { b.yerlestir({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }); if (e.oyuncu) e.oyuncu.gorunum(-1) }
@@ -114,12 +134,13 @@ export function People() {
         // yer: simülasyonun noktası, üst üste binen iki kişi ayrılır, bankodaki ve girişteki personel gelene döner
         const evde = a.kind !== 0 && !a.moving && a.step === 0, koltuk = koltukSec(a, e, items), h = { x: a.x, z: a.z, yon: evde && (yakin(a, BANKO, 2.2) || yakin(a, GIRIS, 1.8)) ? 0 : a.heading, yuruyor: a.moving }
         // bekleme noktası bir masanın içine düşen görevli, masanın önüne kadar geri durur
-        if (a.moving || a.kind !== 2 || evde) e.geri = null
+        if (a.moving || a.kind !== 2 || evde || k9) e.geri = null
         else {
           if (e.geri === null) for (e.geri = 0; e.geri < 1.8 && esyaVar(items, a.x - Math.sin(a.heading) * e.geri, a.z - Math.cos(a.heading) * e.geri, 0.22);) e.geri += 0.1
           h.x -= Math.sin(a.heading) * e.geri; h.z -= Math.cos(a.heading) * e.geri
         }
         if (koltuk) dolu.current.add(koltuk.id)
+        else if (a.kind >= 4 || (k9 && k9.durum >= 2 && k9.durum <= 5)) { /* görevli ve hattaki kişi tam yerinde durur */ }
         else if (!a.moving) {
           for (const d of duran) { const dx = h.x - d.x, dz = h.z - d.z, u = Math.hypot(dx, dz); if (u < 0.6) { const y = u > 0.01 ? Math.atan2(dx, dz) : a.id * 2.4; h.x = d.x + Math.sin(y) * 0.62; h.z = d.z + Math.cos(y) * 0.62 } }
           duran.push(b)
@@ -153,12 +174,13 @@ export function People() {
           e.bekleyen += dt
           // uzaktaki kişinin iskeleti iki karede bir güncellenir
           if (kademe > 0 || (kademe === 0 && (d < 25 || (a.id + e.durus++) % 2 === 0))) {
-            const lider = a.party !== a.id ? pool.current.get(a.party)?.govde : undefined, [poz, esya] = pozSec(a, e, t, a.kind === 0 && !lider)
+            const lider = a.party !== a.id ? pool.current.get(a.party)?.govde : undefined, [poz, esya] = pozSec(a, e, t, a.kind === 0 && !lider, k9)
             k.hedefPoz = poz; k.tut = a.carrying ? BORU : null
             if (esya !== e.esya) { e.esya = esya; if (esya && !e.esyalar.has(esya)) e.esyalar.set(esya, esyaYap(esya, e.gorunum!.canta)); k.esyaTut(esya ? e.esyalar.get(esya)! : null) }
+            k.ceket(!k9?.montsuz)
             // durup beklerken yanındakine bakar
             const u = lider ? Math.hypot(lider.x - b.x, lider.z - b.z) : 9
-            k.bakis = lider && b.hiz < 0.2 && u < 2.5 && u > 0.3 && poz !== 'tablet' && poz !== 'oturTelefon' && poz !== 'telefon' ? Math.atan2(Math.sin(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon), Math.cos(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon)) : null
+            k.bakis = lider && b.hiz < 0.2 && u < 2.5 && u > 0.3 && poz !== 'tablet' && poz !== 'oturTelefon' && poz !== 'telefon' && !(k9 && k9.durum >= 2 && k9.durum !== 6) ? Math.atan2(Math.sin(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon), Math.cos(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon)) : null
             k.otur = b.otur; if (b.koltuk) { k.oturY = b.koltuk.y; k.basamak = b.koltuk.basamak }
             k.kok.position.set(b.x, merdivenY(b.x, b.z), b.z); k.kok.rotation.y = b.yon
             k.guncelle(Math.min(e.bekleyen, 0.1), t, b.hiz)
@@ -168,13 +190,19 @@ export function People() {
       }
 
       if (e.car) {
-        e.car.visible = showCar && !follower && !ustUste(a, live.agents)
+        e.car.visible = showCar && !follower && !alinan.araba.has(a.id) && !ustUste(a, live.agents)
         if (e.car.visible) aracSur(e.car, a)
       }
+
+      // x-ray'deki eşya
+      if (k9 && (k9.durum <= 5 || k9.durum === 8) && k9.bant !== null && !e.tepsi) { e.tepsi = k9.durum === 8 ? bagajYuku() : misafirTepsisi(e.gorunum!); root.current.add(e.tepsi.kok) }
+      if (e.tepsi) { if (k9 && k9.bant !== null) e.tepsi.ciz(k9); else e.tepsi.kok.visible = false }
 
       if (e.cart) {
         e.cart.visible = showPerson && a.carrying
         if (e.cart.visible) {
+          const yuklu = !(k9?.durum === 8 && k9.bant !== null)
+          for (const p of e.cart.children) if (p.userData.yuk) p.visible = yuklu
           // durduğu yerin önü doluysa arabayı geldiği yöne, arkasına çeker
           if (b.hiz > 0.2) e.engel = null
           else e.engel ??= esyaVar(items, b.x + Math.sin(b.yon) * ARABA, b.z + Math.cos(b.yon) * ARABA, 0.3)
@@ -189,9 +217,12 @@ export function People() {
   })
 
   return (
+    <>
+    <primitive object={bos} />
     <group ref={root} onClick={(ev) => {
       const id = ev.object.userData.agentId
       if (typeof id === 'number') { ev.stopPropagation(); const a = live.byId.get(id); setFollow(a && a.kind === 3 ? a.party : id) }
     }} />
+    </>
   )
 }

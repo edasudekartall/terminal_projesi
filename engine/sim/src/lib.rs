@@ -1,9 +1,12 @@
 //! Terminal simülasyonu: giden ve gelen misafirler, yolcu hizmet memurları (GE), Bell Attendant'lar ve araçlar.
 //! Akışlar sunumun s.13 (giden yolcu, 10 adım) ve s.14 (gelen yolcu, 6 adım) sayfalarından; süreler varsayımdır.
 //! Yürüyüş, terminal.json içindeki `sim.nodes`/`sim.edges` ağı üzerinde en kısa yolla yapılır.
+//! Güvenlik (kişi kişi x-ray ve dedektör) ile pasaport kabinleri `kontrol.rs` içindedir.
 //! Uçaklar `ucak.rs` içindedir: gelen misafir inen uçaktan iner, giden misafir yalnız parkta bekleyen uçağa biner.
 
+mod kontrol;
 mod ucak;
+pub use kontrol::{Faz, Gorunum, Kontrol, KontrolVeri};
 pub use ucak::{Hal, Hava, Iz, Ucak, Yer};
 
 use serde::Deserialize;
@@ -21,6 +24,7 @@ struct SimData {
     edges: Vec<[String; 2]>,
     routes: HashMap<String, Vec<V3>>,
     apron: ucak::Apron,
+    kontrol: KontrolVeri,
 }
 
 #[derive(Deserialize)]
@@ -29,7 +33,10 @@ struct Root {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Kind { Guest = 0, Ge = 1, Bell = 2, Car = 3 }
+pub enum Kind { Guest = 0, Ge = 1, Bell = 2, Car = 3, Guvenlik = 4, Pasaport = 5 }
+impl Kind {
+    pub fn personel(self) -> bool { !matches!(self, Kind::Guest | Kind::Car) }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Journey { None = 0, Departure = 1, Arrival = 2 }
@@ -63,6 +70,14 @@ enum Task {
     Karsila(u32),          // uçaktan inen lideri bekle
     Takip(usize, [f32; 2]),
     Serbest,               // araç yeniden çağrılabilir
+    Git(String),           // o anki yerden düğüme yürü
+    Guvenlik,              // boş hat bekle, partiyi kişi kişi kontrolden geçir
+    KabinBekle(bool),      // boş pasaport kabini bekle ve önüne yürü (true: geliş)
+    Goster(f32),           // memur pasaportları inceler
+    KabinBirak,
+    BantAl,                // bagaj x-ray sırası
+    BantKoy(f32),          // bavulu banda koy
+    BantBekle(f32),        // bavul banttan çıkınca al
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -112,6 +127,11 @@ pub struct Agent {
     /// Kullandığı apron aracı, uçağı ve bileti.
     arac: Option<usize>,
     pub ucak: Option<u32>,
+    /// Güvenlik hattındaki durumu.
+    pub kontrol: Option<Kontrol>,
+    /// Tamamladığı güvenlik ve pasaport kontrolleri.
+    pub gecis: u8,
+    pub pasaport: u8,
     bilet: Option<u32>,
     pub binis: bool,
     refakat: bool,
@@ -163,6 +183,12 @@ pub struct World {
     pub density: Vec<f32>,
     seat_rot: usize,
     next_uid: u32,
+    pub noktalar: KontrolVeri,
+    /// Hattı ve kabini kullanan partinin liderinin kimliği.
+    hat_dolu: Vec<Option<u32>>,
+    kabin_dolu: Vec<Option<u32>>,
+    /// Bagaj x-ray bandı: görevlinin kimliği ve konduysa bavulun banttaki yeri.
+    bagaj: Option<(u32, Option<f32>)>,
 }
 
 /// Liderden okunan anlık durum.
@@ -192,10 +218,13 @@ impl World {
             names, pts, adj, routes: root.sim.routes, hava: Hava::yeni(root.sim.apron), biletler: Vec::new(), inis_sirasi: VecDeque::new(), next_bilet: 0, agents: Vec::new(), rng: Rng(seed ^ 0x9E3779B97F4A7C15),
             time: 9.0 * 3600.0, next_dep: 30.0, next_arr: 400.0,
             arrived_today: 0, departed_today: 0, density: vec![0.0; GRID_W * GRID_H], seat_rot: 0, next_uid: 0,
+            hat_dolu: vec![None; root.sim.kontrol.hatlar.len()], kabin_dolu: vec![None; root.sim.kontrol.kabinler.len()], bagaj: None, noktalar: root.sim.kontrol,
         };
-        // personel: 4 GE bankoda, 2 Bell Attendant girişte
-        for i in 0..4 { let p = w.node("G"); let off = [p[0] + (i as f32 - 1.5) * 0.9, 0.0, p[2]]; w.spawn_staff(Kind::Ge, (i % 3) as u8, off); }
-        for i in 0..2 { let p = w.node("B"); let off = [p[0] + i as f32 * 1.2, 0.0, p[2] - i as f32 * 0.6]; w.spawn_staff(Kind::Bell, i as u8, off); }
+        w.noktalari_denetle()?;
+        // personel: 4 GE bankoda, 4 Bell Attendant girişte; güvenlik ve pasaport görevlileri kontrol noktalarında
+        for i in 0..4 { let p = w.node("G"); let off = [p[0] + (i as f32 - 1.5) * 0.9, 0.0, p[2]]; w.spawn_staff(Kind::Ge, i as u8, off); }
+        for i in 0..4 { let p = w.node("B"); let off = [p[0] + (i as f32 - 1.0) * 1.0, 0.0, p[2] - (i as f32 - 1.0) * 0.45]; w.spawn_staff(Kind::Bell, i as u8, off); }
+        w.gorevlileri_koy();
         // apron araçları ve geceden kalan uçaklar
         for i in 0..w.hava.a.arac_yeri.len() {
             let p = w.hava.a.arac_yeri[i];
@@ -246,6 +275,7 @@ impl World {
             journey: Journey::None, step: 0, party: id, follow: None, tasks, ti: 0, path: Vec::new(), pi: 0, wait: 0.0,
             speed: WALK * (0.92 + 0.16 * self.rng.next()), busy: false, home: pos,
             hiz: 1.0, iz: None, s: 0.0, v: 0.0, tikali: 0.0, filo: false, yer: None, arac: None, ucak: None, bilet: None, binis: false, refakat: false, asil_parti: id,
+            kontrol: None, gecis: 0, pasaport: 0,
         });
         id
     }
@@ -268,19 +298,19 @@ impl World {
         let p0 = route[0];
         let lead_t = [0u8, 1, 2, 3, 2][self.rng.pick(5)];
         let mut tasks = vec![Task::Step(0), Task::Drive(route.clone()), Task::Wait(15.0), Task::Step(1)];
-        tasks.push(Task::Walk(self.path(self.node("curb_drop"), &seat)));
-        tasks.extend([Task::Step(2), Task::Wait(self.rng.range(90.0, 150.0)), Task::Step(3), Task::Wait(self.rng.range(240.0, 360.0)),
+        tasks.push(Task::Walk(self.path(self.node("curb_drop"), "PD2")));
+        tasks.extend([Task::Guvenlik, Task::Git(seat.clone()), Task::Step(2), Task::Wait(self.rng.range(90.0, 150.0)), Task::Step(3), Task::Wait(self.rng.range(240.0, 360.0)),
                       Task::Step(4), Task::Wait(self.rng.range(150.0, 240.0)), Task::Step(5)]);
         tasks.push(Task::Walk(self.path(self.node(&seat), &table)));
         tasks.extend([Task::Wait(self.rng.range(1200.0, 1800.0)), Task::Step(6)]);
         tasks.push(Task::Walk(self.path(self.node(&table), "BT")));
         tasks.push(Task::Wait(self.rng.range(420.0, 720.0)));
-        let sure = tasks.iter().map(|t| match t { Task::Wait(s) => *s, Task::Walk(p) => boy(p) / WALK, Task::Drive(p) => boy(p) / CAR, _ => 0.0 }).sum();
+        let sure = tasks.iter().map(|t| match t { Task::Wait(s) => *s, Task::Walk(p) => boy(p) / WALK, Task::Drive(p) => boy(p) / CAR, Task::Guvenlik => 150.0, _ => 0.0 }).sum();
         // uçak hazır olunca davet edilir
         tasks.extend([Task::UcakBekle, Task::Step(7)]);
         tasks.push(Task::Walk(self.path(self.node("BT"), "PD")));
-        tasks.extend([Task::Wait(60.0), Task::Step(8), Task::AracCagir, Task::Wait(self.rng.range(120.0, 220.0)), Task::Step(9)]);
-        tasks.push(Task::Walk(self.path(self.node("PD"), "GO")));
+        tasks.extend([Task::Step(8), Task::KabinBekle(false), Task::Goster(self.rng.range(35.0, 55.0)), Task::KabinBirak, Task::Git("PD2".into()), Task::Guvenlik,
+                      Task::Step(9), Task::AracCagir, Task::Git("GO".into())]);
         tasks.extend([Task::AracBekle, Task::Toplan, Task::Sur(Hedef::Ucak), Task::ApronYuru(Nokta::Toplanma([0.0, 0.0])), Task::Toplan, Task::Wait(12.0), Task::BinisAc,
                       Task::KalanYok, Task::Hiz(0.5), Task::ApronYuru(Nokta::Esik), Task::Bindi, Task::Birak, Task::Despawn]);
         let lead = self.spawn(Kind::Guest, lead_t, p0, tasks);
@@ -312,8 +342,9 @@ impl World {
         if let Some(b) = self.free_staff(Kind::Bell) {
             let home = self.agents[b].home;
             let tasks = vec![Task::WaitStep(lead, 1), Task::Step(1), Task::Walk(self.path(home, "curb_drop")), Task::Wait(25.0), Task::Carry(true),
-                             Task::Step(2), Task::Walk(self.path(self.node("curb_drop"), "X")), Task::Wait(120.0), Task::Step(3), Task::WaitStep(lead, 9),
-                             Task::Step(4), Task::Walk(self.path(self.node("X"), "GO")), Task::Wait(40.0), Task::Carry(false), Task::Step(5),
+                             Task::Step(2), Task::Walk(self.path(self.node("curb_drop"), "XW")), Task::BantAl, Task::Git("X".into()), Task::BantKoy(18.0), Task::Git("XT".into()), Task::BantBekle(12.0),
+                             Task::Git("XW".into()), Task::Walk(self.bagaj_bekleme(b)), Task::Step(3), Task::WaitStep(lead, 8),
+                             Task::Step(4), Task::Walk(self.path(self.node("XW"), "GO")), Task::Wait(40.0), Task::Carry(false), Task::Step(5),
                              Task::Walk(self.path(self.node("GO"), "B")), Task::Walk(vec![self.node("B"), home]), Task::Step(0)];
             let a = &mut self.agents[b];
             a.busy = true; a.tasks = tasks; a.ti = 0; a.party = lead; a.step = 0;
@@ -345,8 +376,7 @@ impl World {
         let mut tasks = vec![Task::Step(0), Task::Hiz(0.5), Task::Walk(vec![esik, ayak]), Task::Hiz(1.0), Task::Walk(vec![ayak, top]), Task::BinisAc, Task::Toplan, Task::Wait(20.0),
                              Task::Step(1), Task::AracBekle, Task::Toplan, Task::Sur(Hedef::Gelis), Task::Birak, Task::Step(2)];
         tasks.push(Task::Walk(self.path(self.node("WGO"), "PA")));
-        tasks.extend([Task::Wait(self.rng.range(120.0, 240.0)), Task::Step(3)]);
-        tasks.push(Task::Walk(self.path(self.node("PA"), &lounge)));
+        tasks.extend([Task::KabinBekle(true), Task::Goster(self.rng.range(60.0, 110.0)), Task::KabinBirak, Task::Step(3), Task::Git(lounge.clone())]);
         tasks.extend([Task::Step(4), Task::Wait(self.rng.range(900.0, 1800.0)), Task::Step(5)]);
         tasks.push(Task::Walk(self.path(self.node(&lounge), "curb_pick")));
         tasks.extend([Task::Wait(10.0), Task::Step(6)]); // araca bindi
@@ -369,8 +399,9 @@ impl World {
         if let Some(b) = self.free_staff(Kind::Bell) {
             let home = self.agents[b].home;
             let tasks = vec![Task::WaitStep(lead, 2), Task::Walk(self.path(home, "WGI")), Task::Step(1), Task::Wait(30.0), Task::Carry(true), Task::Step(2),
-                             Task::Walk(self.path(self.node("WGI"), "X")), Task::Wait(120.0), Task::Step(3), Task::WaitStep(lead, 5), Task::Step(4),
-                             Task::Walk(self.path(self.node("X"), "curb_pick")), Task::Wait(30.0), Task::Carry(false), Task::Step(5),
+                             Task::Walk(self.path(self.node("WGI"), "XW")), Task::BantAl, Task::Git("X".into()), Task::BantKoy(18.0), Task::Git("XT".into()), Task::BantBekle(12.0),
+                             Task::Git("XW".into()), Task::Walk(self.bagaj_bekleme(b)), Task::Step(3), Task::WaitStep(lead, 5), Task::Step(4),
+                             Task::Walk(self.path(self.node("XW"), "curb_pick")), Task::Wait(30.0), Task::Carry(false), Task::Step(5),
                              Task::Walk(self.path(self.node("curb_pick"), "B")), Task::Walk(vec![self.node("B"), home]), Task::Step(0)];
             let a = &mut self.agents[b];
             a.busy = true; a.tasks = tasks; a.ti = 0; a.party = lead; a.step = 0;
@@ -472,6 +503,7 @@ impl World {
         if self.next_arr <= 0.0 { self.inis_sirasi.push_back(1); self.next_arr = self.rng.range(800.0, 1500.0); }
         self.ucuslar(dt);
         for i in 0..self.agents.len() { self.tick(i, dt); }
+        self.noktalar_adim(dt);
         // yoğunluk: üstel sönümlü doluluk
         let k = (-dt / 600.0).exp();
         for v in self.density.iter_mut() { *v *= k; }
@@ -494,7 +526,7 @@ impl World {
 
     fn compact(&mut self) {
         // personel, canlı ajanlar ve henüz görünmemiş araçlar korunur; `id` yeniden numaralanır, `uid` değişmez
-        let keep: Vec<usize> = self.agents.iter().filter(|a| a.alive || a.kind == Kind::Ge || a.kind == Kind::Bell || a.filo || (a.kind == Kind::Car && a.ti == 0)).map(|a| a.id).collect();
+        let keep: Vec<usize> = self.agents.iter().filter(|a| a.alive || a.kind.personel() || a.filo || (a.kind == Kind::Car && a.ti == 0)).map(|a| a.id).collect();
         let map: HashMap<usize, usize> = keep.iter().enumerate().map(|(n, &o)| (o, n)).collect();
         let mut out = Vec::new();
         for &o in &keep {
@@ -515,6 +547,8 @@ impl World {
     fn tick(&mut self, i: usize, dt: f32) {
         if !self.agents[i].alive && self.agents[i].kind != Kind::Car { return; }
         if self.agents[i].kind == Kind::Car && !self.agents[i].alive { return; }
+        // güvenlik hattındaki kişi görevlerini ve takibi bırakır, sırasını izler
+        if self.agents[i].kontrol.is_some() { self.kontrol_adim(i, dt); return; }
         // takip: lider partiyle birlikte hareket
         if let Some((l, off)) = self.agents[i].follow {
             match self.agents.get(l).map(|a| Onde { pos: a.pos, heading: a.heading, moving: a.moving, in_car: a.in_car, alive: a.alive, step: a.step }) {
@@ -727,6 +761,49 @@ impl World {
                     self.advance(i);
                 }
                 Task::Takip(l, o) => { if l != usize::MAX { self.agents[i].follow = Some((l, o)); } self.advance(i); }
+                Task::Git(n) => { let p = self.path(self.agents[i].pos, &n); let t = self.agents[i].ti; self.agents[i].tasks[t] = Task::Walk(p); }
+                Task::Guvenlik => {
+                    self.agents[i].moving = false;
+                    if !self.hatta_gir(i) { return; }
+                    self.advance(i); return;
+                }
+                Task::KabinBekle(gelis) => {
+                    self.agents[i].moving = false;
+                    let Some(k) = self.bos_kabin(gelis) else { return };
+                    self.kabin_dolu[k] = Some(self.agents[i].uid);
+                    let (d, t) = (self.noktalar.kabinler[k].dugum.clone(), self.agents[i].ti);
+                    self.agents[i].tasks[t] = Task::Git(d);
+                }
+                Task::Goster(s) => {
+                    // parti büyüdükçe inceleme uzar
+                    let kisi = self.agents.iter().filter(|q| q.alive && q.kind == Kind::Guest && q.party == i && q.id != i).count();
+                    if let Some(k) = self.kabini(i) { let y = self.noktalar.kabinler[k].yon; self.agents[i].heading = y; }
+                    let t = self.agents[i].ti; self.agents[i].tasks[t] = Task::Wait(s + 20.0 * kisi as f32);
+                }
+                Task::KabinBirak => {
+                    if let Some(k) = self.kabini(i) { self.kabin_dolu[k] = None; }
+                    for q in self.agents.iter_mut() { if q.kind == Kind::Guest && q.party == i { q.pasaport += 1; } }
+                    self.advance(i);
+                }
+                Task::BantAl => {
+                    self.agents[i].moving = false;
+                    if self.bagaj.is_some() { return; }
+                    self.bagaj = Some((self.agents[i].uid, None));
+                    self.advance(i);
+                }
+                Task::BantKoy(s) | Task::BantBekle(s) => {
+                    let koy = matches!(task, Task::BantKoy(_));
+                    let y = self.noktalar.bagaj.yon;
+                    let hazir = koy || self.bagaj.is_some_and(|b| b.1 == Some(kontrol::BANT_SON));
+                    let a = &mut self.agents[i];
+                    a.moving = false; a.heading = y;
+                    if !hazir { return; }
+                    a.wait += budget;
+                    if a.wait < s { return; }
+                    budget = a.wait - s;
+                    self.bagaj = if koy { Some((self.agents[i].uid, Some(kontrol::BANT_BAS))) } else { None };
+                    self.advance(i);
+                }
                 Task::Serbest => { self.agents[i].busy = false; self.advance(i); }
             }
         }
@@ -794,7 +871,7 @@ impl World {
 
     pub fn counters(&self) -> [u32; 5] {
         let inside = self.agents.iter().filter(|a| a.alive && a.kind == Kind::Guest && !a.in_car && a.pos[2] < 26.0 && a.pos[2] > -32.0).count() as u32;
-        let staff = self.agents.iter().filter(|a| a.alive && (a.kind == Kind::Ge || a.kind == Kind::Bell)).count() as u32;
+        let staff = self.agents.iter().filter(|a| a.alive && a.kind.personel()).count() as u32;
         let curb = self.agents.iter().filter(|a| a.alive && a.kind == Kind::Car && !a.moving && a.pos[2] > 27.0 && a.pos[2] < 31.0 && a.pos[0].abs() < 6.0).count() as u32;
         [self.arrived_today, inside, staff, curb, self.departed_today]
     }
@@ -835,6 +912,12 @@ impl Sim {
                 a.moving as u8 as f32, a.in_car as u8 as f32, a.carrying as u8 as f32, a.journey as u8 as f32, a.step as f32, self.w.agents[a.party].uid as f32]);
         }
         v
+    }
+    /// Kontrol noktalarındaki kişiler: her biri için 6 sayı döner:
+    /// kimlik, durum (1 sırada, 2 eşyasını koyuyor, 3 dedektörde, 4 aranıyor, 5 eşyasını alıyor, 6 geçti, 7 pasaportta, 8 bagaj x-ray),
+    /// nokta (hat ya da kabin), tepsinin banttaki yeri (yoksa -99), montu çıkarılmış mı, işin tamamlanan payı.
+    pub fn kontrol(&self) -> Vec<f32> {
+        self.w.kontrol_gorunum().iter().flat_map(|g| [g.uid as f32, g.durum as f32, g.nokta as f32, g.bant.unwrap_or(-99.0), g.montsuz as u8 as f32, g.oran]).collect()
     }
     pub fn counters(&self) -> Vec<u32> { self.w.counters().to_vec() }
     pub fn density(&self) -> Vec<f32> { self.w.density.clone() }

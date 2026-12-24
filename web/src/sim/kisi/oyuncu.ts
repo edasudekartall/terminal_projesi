@@ -26,10 +26,15 @@ export const POZLAR = {
   otur: P(DIZDE, DIZDE, [-0.1, 0, 0.1, 0]),
   oturTelefon: P([0.2, -0.93, 0.26, -0.4, 0.22, 0.88], DIZDE, [-0.04, 0, 0.44, 0]),
   oturAnlat: P([0.24, -0.86, 0.34, 0.16, 0.12, 0.95], DIZDE, [0.03, 0.06, 0.04, 0]),
+  // kontrol noktaları: banda eşya koyma/alma, kolları açma, pasaport uzatma, el dedektörü
+  bant: P([0.16, -0.84, 0.5, -0.1, -0.22, 0.96], [0.16, -0.84, 0.5, -0.1, -0.22, 0.96], [0.16, 0, 0.34, 0]),
+  kollar: P([1, -0.08, 0.05, 1, 0.02, 0.1], [1, -0.08, 0.05, 1, 0.02, 0.1], [0, 0, 0, 0]),
+  belge: P([0.14, -0.7, 0.62, -0.06, 0.22, 0.95], SARKIK, [0.05, 0, 0.08, 0]),
+  tara: P([0.2, -0.7, 0.6, 0.05, -0.05, 1], SARKIK, [0.08, 0, 0.14, 0]),
 }
 export type Poz = keyof typeof POZLAR
 /** Gülümseme ve dikkat payı. */
-const YUZ: Record<Poz, [number, number]> = { dur: [0.25, 0.05], telefon: [0.12, 0.5], tablet: [0, 0.6], anlat: [0.55, 0], bagli: [0.45, 0], kolda: [0.3, 0.1], banko: [0.4, 0.15], it: [0.1, 0.3], otur: [0.25, 0.05], oturTelefon: [0.12, 0.5], oturAnlat: [0.5, 0] }
+const YUZ: Record<Poz, [number, number]> = { dur: [0.25, 0.05], telefon: [0.12, 0.5], tablet: [0, 0.6], anlat: [0.55, 0], bagli: [0.45, 0], kolda: [0.3, 0.1], banko: [0.4, 0.15], it: [0.1, 0.3], otur: [0.25, 0.05], oturTelefon: [0.12, 0.5], oturAnlat: [0.5, 0], bant: [0.1, 0.4], kollar: [0.15, 0.2], belge: [0.4, 0.05], tara: [0.1, 0.4] }
 const KEMIK = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'neck_01', 'head', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r', 'foot_l', 'foot_r', 'ball_l', 'ball_r', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r']
 const PURUZ: Record<string, number> = { ten: 0.5, goz: 0.3, kornea: 0.04, sac: 0.62, kas: 0.95, kirpik: 0.8, ayakkabi: 0.5, dis: 0.35 }
 
@@ -126,7 +131,7 @@ export class Oyuncu {
   private yonler: Record<string, THREE.Vector3> = {}
   private orgu: Orgu[] = []; private ayrinti: Orgu[] = []; private uzak: Orgu[] = []; private dis: Orgu[] = []; private tel: Orgu[] = []; private kapak: Orgu[] = []
   private yuz = new Float32Array(5)
-  private bukum: Bukum = { bKol: { value: new THREE.Vector2() }, bDiz: { value: new THREE.Vector2() }, bBel: { value: 0 } }
+  private bukum: Bukum = { bKol: { value: new THREE.Vector2() }, bDiz: { value: new THREE.Vector2() }, bBel: { value: 0 }, bCeket: { value: 1 } }
   private poz = Float32Array.from(POZLAR.dur)
   private olcu = { ust: 0.42, alt: 0.4, kalca: 0.9, kalcaZ: 0, bilek: 0.08, bilekZ: 0, top: 0.13, a0: 0, b0: 0, acik: 0 }
   private faz: number; private hizi = 0; private basY = 0; private inis = 0
@@ -312,9 +317,11 @@ export class Oyuncu {
     const is = this.hedefPoz, r = Array.from(p.subarray(0, 6)), l = Array.from(p.subarray(6, 12))
     if (is === 'anlat' || is === 'oturAnlat') { r[3] += Math.sin(T * 2.4) * 0.2; r[4] += Math.sin(T * 3.1) * 0.22 }
     else if (is === 'banko') { r[4] += Math.sin(T * 5.2) * 0.05; l[4] += Math.sin(T * 4.3 + 1) * 0.05; r[3] += Math.sin(T * 0.8) * 0.1 }
+    else if (is === 'bant') { const a = Math.sin(T * 2.1), b = Math.sin(T * 1.7 + 2); r[2] += a * 0.16; r[4] += a * 0.12; l[2] += b * 0.16; l[4] += b * 0.12; r[3] += b * 0.12 }
+    else if (is === 'tara') { r[4] += Math.sin(T * 1.6) * 0.55; r[3] += Math.sin(T * 2.7) * 0.3 }
     else if (is === 'telefon' || is === 'oturTelefon' || is === 'tablet') r[4] += Math.sin(T * 1.4) * 0.03
     const genis = Math.min(0.42, 0.16 + v * 0.2) * w
-    this.kol('r', r, s * genis * (is === 'dur' ? 1 : 0.15)); this.kol('l', l, -s * genis * (is === 'dur' || is === 'telefon' || is === 'kolda' || is === 'anlat' ? 1 : 0.15))
+    this.kol('r', r, s * genis * (is === 'dur' ? 1 : 0.15)); this.kol('l', l, -s * genis * (is === 'dur' || is === 'telefon' || is === 'kolda' || is === 'anlat' || is === 'belge' || is === 'tara' ? 1 : 0.15))
     this.tutus += ((is === 'it' && this.tut ? 1 : 0) - this.tutus) * (1 - Math.exp(-dt * 7))
     if (this.tutus > 0.01) { this.kok.updateMatrixWorld(true); this.kavra('r'); this.kavra('l') }
     if (this.esya) this.esyaYerlestir(this.esya)
@@ -356,9 +363,18 @@ export class Oyuncu {
     for (const o of this.ayrinti) o.visible = kademe > 0
     for (const o of this.dis) o.visible = kademe > 1
     for (const o of this.uzak) if (!o.castShadow) o.visible = kademe === 0
+    this.ceketGoster()
     if (kademe > 1) void this.telKur()
     for (const o of this.tel) o.visible = kademe > 1 && !!o.userData.hazir
   }
+
+  /** Ceket ya da mont üstünde mi; güvenlikte çıkarılır. */
+  private giyik = true
+  ceket(giyik: boolean) {
+    if (giyik === this.giyik) return
+    this.giyik = giyik; this.bukum.bCeket.value = giyik ? 1 : 0; this.ceketGoster()
+  }
+  private ceketGoster() { for (const o of this.orgu) if (o.userData.rol === 'ceket') o.visible = this.giyik && (this.uzak.includes(o) || this.kademe > 0) }
 
   /** Saç tellerini ilk yakın çekimde indirir ve kurar; aynı şablondaki kişiler paylaşır. */
   private async telKur() {
@@ -375,7 +391,7 @@ export class Oyuncu {
     } catch { this.sablon.telSoz = undefined } // inmezse dokulu saç yeter; sonraki yakın çekimde yine denenir
   }
 
-  /** Eldeki eşya; userData.tur: telefon, tablet, canta. */
+  /** Eldeki eşya; userData.tur: telefon, tablet, canta, pasaport, dedektor. */
   esyaTut(nesne: THREE.Object3D | null) {
     if (this.esya === nesne) return
     if (this.esya) this.kok.remove(this.esya)
@@ -386,6 +402,8 @@ export class Oyuncu {
     this.kok.updateMatrixWorld(true)
     const el = this.kok.worldToLocal(this.kemik.hand_r.getWorldPosition(v1)), tur = n.userData.tur
     if (tur === 'telefon') n.position.set(el.x + 0.03, el.y + 0.05, el.z + 0.05)
+    else if (tur === 'pasaport') n.position.set(el.x + 0.02, el.y + 0.03, el.z + 0.1)
+    else if (tur === 'dedektor') { const on = this.kok.worldToLocal(this.kemik.lowerarm_r.getWorldPosition(v2)); n.position.copy(el); n.lookAt(this.kok.localToWorld(on.sub(el).multiplyScalar(-1).add(el))) }
     else if (tur === 'canta') { const on = this.kok.worldToLocal(this.kemik.lowerarm_r.getWorldPosition(v2)); n.position.copy(on).lerp(el, 0.55); n.position.y -= 0.01 }
     else { const sol = this.kok.worldToLocal(this.kemik.hand_l.getWorldPosition(v2)); n.position.copy(el).add(sol).multiplyScalar(0.5); n.position.y += 0.05; n.position.z += 0.05 }
   }

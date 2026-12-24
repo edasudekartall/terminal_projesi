@@ -28,4 +28,11 @@ Belgede yazmayan her ölçü burada listelenir. Gerçek bilgi geldiğinde `data/
 | Gün içi yoğunluk | saat saat katsayı (`World::yogunluk`): gece 0,12–0,25, öğle ve akşam 1,65 | varsayım | Gündüz toplamı önceki sürüme yakın, gece daha sakin |
 | Apron araçları | 5 araç, en çok 8,5 m/s | varsayım | |
 | Işığın saati | gündüz 07–17, gün batımı 17–19, sonrası gece | varsayım | Mevsime göre değişmez |
+| Güvenlik ve pasaport kadrosu | her hatta 2 görevli, üç x-ray'de birer, her kabinde bir memur | varsayım | GE ve Bell Attendant sayısı (4 ve 4) proje sahibinin kararı, 24.12.2026 |
+| Güvenlik kontrolü | terminal girişinde ve davetten sonra; eşya koyma 20–32 sn, bant 0,22 m/s, üst araması %15 | varsayım | Personel yan geçidi kullanır, taranmaz |
+| Pasaport incelemesi | gidiş 35–55 sn, geliş 60–110 sn, ek kişi başına 20 sn | varsayım | |
+| Süit banyoları, WC, duş, mutfak, ofis ve servis odalarının donanımı | lavabo, klozet, duş, kabin, tezgah, dolap, masa | varsayım | Fotoğraf yok; duvar boyunca, kapı ve geçiş payı bırakılarak yerleştirildi (`tools/yerlestir.py`) |
+| Üst üste binen eşya | en yakın boş yere kaydırıldı | proje sahibinin isteği, 24.12.2026 | Sığmayan dört parça kaldırıldı: süit 5 ve 6'nın kavisli kanepesi (yerine berjer), bir huni bahçesi, bir bar koltuğu |
+| Araba ve jet sürüşü | araba en çok yaklaşık 150 km/sa, jet kalkışı 165 km/sa | varsayım | Oyun kolaylığı için; gerçek uçuş modeli değil |
+| Batı lobu zemin kat mutfağı | kaldırıldı | proje sahibinin kararı, 24.12.2026 | Bar ile puro odası arasındaki kapalı bölüm boş; asma kattaki, sunumda etiketli mutfak duruyor |
 | Personel alanı (bodrum) | modellenmiyor | proje sahibinin kararı, 22.12.2026 | |

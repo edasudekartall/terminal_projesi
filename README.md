@@ -15,7 +15,7 @@ web/public/bina/              hazır bina ve mobilya modelleri, dokular, ışık
 tools/kabuk.py                çatı, cephe ve asma kat geometrisi
 tools/build_data.py           yerleşim, mobilya ve yürüme yolları
 tools/simulasyon-derle.sh     Rust simülasyonunu web için derler (web/src/sim/pkg)
-tools/rota_kontrol.py         yürüme yollarını duvar ve mobilyaya karşı denetler
+tools/rota_kontrol.py         yürüme yollarını denetler, üst üste eşya arar
 tools/blender/                model, doku ve ışık haritası üretimi (Blender Python modülü)
 tools/sikistir.mjs            modelleri web için sıkıştırır (paketle.mjs web biçimine çevirir)
 tools/karakter/               kişi modellerini paketleyen betik (kaynak ve lisans: web/public/karakter/KAYNAK.md)
@@ -38,6 +38,7 @@ Her PR'da `.github/workflows/denetim.yml` Rust testlerini, web derlemesini, test
 ```bash
 node tools/gltest/calistir.mjs yuru-yol   # girişten salonlara ve üst katlara yollar
 node tools/gltest/calistir.mjs erisim     # hangi alana yürünebiliyor
+node tools/gltest/calistir.mjs oyun       # zıplama, araba ve jet kuralları
 ```
 
 Sahneyi tarayıcısız çizen araçlar için önce `cd tools/gltest && npm install`, sonra `node tools/gltest/calistir.mjs kare gunduz resepsiyon` veya (web derlenmişken) `node tools/gltest/dene-yuru.mjs giris`. Görüntüler `tools/gltest/cikti` içine yazılır.
@@ -61,6 +62,14 @@ Uçaklar `engine/sim/src/ucak.rs` içinde yürür: iniş, taksi, park, kapı ve 
 
 `Sim.ucaklar()` uçakları, `Sim.agents()` kişileri ve araçları verir. Motor değişince `tools/simulasyon-derle.sh` çalıştırılır.
 
+## Güvenlik ve pasaport
+
+Personel 20 kişidir: 4 GE, 4 Bell Attendant, 7 güvenlik görevlisi, 5 pasaport memuru. Kurallar `engine/sim/src/kontrol.rs`, yerler `sim.kontrol` (tools/build_data.py) içindedir.
+
+Giden parti terminale girerken ve uçağa davetten sonra iki güvenlik hattından boş olana girer; bir hatta aynı anda tek parti bulunur. Her kişi sırayla montunu, çantasını ve telefonunu tepsiye koyar, tepsi x-ray'den geçerken metal dedektörden yürür, bazen üstü aranır, sonra eşyasını alır. Davetten sonra ve ülkeye girişte pasaport kabinde incelenir. Personel dedektörün yanındaki geçidi kullanır. Bavullar bagaj x-ray'inden sırayla geçer.
+
+`Sim.kontrol()` kontrol noktalarındaki kişileri verir. Kurallar `engine/sim/tests/guvenlik.rs` içinde denenir.
+
 ## Terminalde yürüme
 
 Sahnede ok veya WASD tuşlarına basınca kişi gözüyle yürüyüş başlar (`web/src/yuru/`).
@@ -72,8 +81,24 @@ Sahnede ok veya WASD tuşlarına basınca kişi gözüyle yürüyüş başlar (`
 | ← → | sola, sağa dön |
 | Fareyle sürükle | etrafa bak |
 | Shift | hızlı yürü |
-| E | cam asansöre bin |
+| Boşluk | zıpla; alçak masa ve koltukların üstüne çıkılabilir |
+| E veya F | yakındaki arabaya ya da jete bin, taşıttan in, asansörü kullan |
 | Esc | yürüyüşü bitir |
+
+### Araba ve jet kullanma
+
+Duran arabaların, otoparktaki araçların ve parktaki jetlerin yanına gidip E'ye basınca binilir. Apronun terminale yakın kenarında her zaman boş bir jet bekler.
+
+| Tuş | Araba | Jet |
+|---|---|---|
+| W / S | gaz / fren ve geri | gaz / gazı kes ve fren |
+| A / D | direksiyon | dönüş |
+| Boşluk | el freni | yüksel (kalkış hızı yaklaşık 165 km/sa) |
+| Shift | | alçal |
+| Fareyi sürükle | etrafa bak | etrafa bak |
+| E veya F | in (dururken) | in (yerde ve dururken) |
+
+Alınan taşıt bırakıldığı yerde kalır, simülasyondaki yolcu akışı bundan etkilenmez; **Araçları yerine koy** hepsini eski yerine döndürür. Fizik `web/src/yuru/surus.ts`, binilebilen taşıtlar `tasitlar.ts` içindedir.
 
 Yürürken sağda mini harita görünür: baktığın yön yukarıdadır, noktalar simülasyondaki kişi ve araçlardır.
 
@@ -81,7 +106,7 @@ Duvar, cam ve mobilyadan geçilmez; üst katlara merdivenle veya cam asansörle 
 
 ## Gün denemesi
 
-Alt çubuktaki **Gün denemesi**, 07:00–24:00 arasını 24 farklı tohumla koşar ve bekleme salonu, lounge ve A la Carte için saat saat misafir sayısını gösterir. Trafik 2×, 4× ve 6× iken bağımsız günler toplanır; motorda misafirler birbirini bekletmediği için bu, doluluk açısından daha sık gelişe denktir. Motora kuyruk veya masa sınırı eklenirse bu yöntem geçerliliğini yitirir. Hesap `web/src/sim/gunHesap.ts` içinde.
+Alt çubuktaki **Gün denemesi**, 07:00–24:00 arasını 24 farklı tohumla koşar ve bekleme salonu, lounge ve A la Carte için saat saat misafir sayısını gösterir. Trafik 2×, 4× ve 6× iken bağımsız günler toplanır; bu, doluluk açısından daha sık gelişe yakındır. Güvenlik hatlarında ve pasaport kabinlerinde ise partiler birbirini bekler; artan trafikte bu kuyrukların uzaması gün denemesinde görünmez. Hesap `web/src/sim/gunHesap.ts` içinde.
 
 ## Kanıt durumu
 
