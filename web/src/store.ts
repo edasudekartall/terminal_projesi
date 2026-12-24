@@ -9,25 +9,28 @@ export type Mode = 'maket' | 'dis'
 export type FloorId = 'giris' | 'asma'
 
 export interface Place { id: string; label: string; group: string; mode: Mode; roof: RoofMode; p: [number, number, number]; t: [number, number, number] }
+const ic = { mode: 'dis', roof: 'tam' } as const
 export const PLACES: Place[] = [
-  { id: 'dis', label: 'Dış görünüm', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [0, 4.2, 112], t: [0, 7.5, 16] },
-  { id: 'kus', label: 'Kuşbakışı', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [-75, 85, 120], t: [0, 0, 0] },
-  { id: 'giris', label: 'Giriş ve araçlar', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [14, 3.2, 46], t: [0, 1.6, 27] },
-  { id: 'apron', label: 'Apron', group: 'Dışarısı', mode: 'dis', roof: 'tam', p: [-34, 5, -56], t: [4, 1.5, -84] },
-  { id: 'karsilama', label: 'Karşılama', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-3, 1.65, 4.5], t: [7.4, 1.2, 14] },
-  { id: 'giriskapi', label: 'Giriş kapısı', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [0, 1.65, 12.5], t: [0, 1.2, 19] },
-  { id: 'checkin', label: 'Check-in', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-4, 1.65, 5.5], t: [6, 1.0, 4] },
-  { id: 'bekleme', label: 'Bekleme salonu', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [12, 1.65, -3], t: [-4, 0.9, -13] },
-  { id: 'lounge', label: 'Lounge', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [41, 1.65, 9], t: [30, 1.0, -3] },
-  { id: 'alacarte', label: 'A la Carte ve bar', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-37, 1.65, 3], t: [-29, 0.9, -10] },
-  { id: 'suit', label: 'Süit', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [31.39, 7.3, 16.44], t: [28.69, 6.2, 12.35] },
-  { id: 'spa', label: 'Spa ve cam asansör', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [-29.63, 7.15, -2.85], t: [-31.5, 6.8, -5.8] },
-  { id: 'asansor', label: 'Asansör ve merdiven', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-29.5, 1.65, 4.5], t: [-34.7, 3.2, -1] },
-  { id: 'mescit', label: 'Mescit', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [36.6, 1.65, 16.9], t: [33.8, 0.8, 13.6] },
-  { id: 'restoran', label: 'Üst kat restoran', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [-40.01, 7.2, -8.88], t: [-45.59, 7.0, -2.53] },
-  { id: 'bar', label: 'Üst kat bar', group: 'Asma kat', mode: 'dis', roof: 'tam', p: [-35.33, 7.2, -12.98], t: [-37.3, 6.5, -8.14] },
-  { id: 'piyano', label: 'Lobi ve piyano', group: 'İçerisi', mode: 'dis', roof: 'tam', p: [-2.63, 1.65, 8.08], t: [-8.53, 0.9, 9.81] },
-  { id: 'maket', label: 'Kesit maket', group: 'Plan', mode: 'maket', roof: 'kesit', p: [-30, 120, 150], t: [0, 0, 0] },
+  { id: 'dis', label: 'Dış görünüm', group: 'Dışarısı', ...ic, p: [-16, 5.2, 78], t: [-1, 5.0, 6] },
+  { id: 'kus', label: 'Kuşbakışı', group: 'Dışarısı', ...ic, p: [-58, 62, 84], t: [0, 2, 0] },
+  { id: 'giris', label: 'Giriş ve araçlar', group: 'Dışarısı', ...ic, p: [7, 2.6, 40], t: [-2.6, 2.4, 20] },
+  { id: 'apron', label: 'Apron', group: 'Dışarısı', ...ic, p: [-34, 5, -56], t: [4, 3, -20] },
+  { id: 'giriskapi', label: 'Giriş kapısı', group: 'İçerisi', ...ic, p: [-2.4, 1.65, 11.5], t: [-2.4, 1.9, 19] },
+  { id: 'resepsiyon', label: 'Resepsiyon', group: 'İçerisi', ...ic, p: [-3.6, 1.65, 10.8], t: [3.0, 2.0, 1.5] },
+  { id: 'piyano', label: 'Lobi ve piyano', group: 'İçerisi', ...ic, p: [0.8, 1.6, 15.2], t: [4.6, 1.8, 9.5] },
+  { id: 'pasaport', label: 'Pasaport ve güvenlik', group: 'İçerisi', ...ic, p: [-2.0, 1.65, 8.2], t: [-9, 1.5, 1.6] },
+  { id: 'bekleme', label: 'Bekleme salonu', group: 'İçerisi', ...ic, p: [-15.6, 1.65, -8.4], t: [-4, 1.7, -12.4] },
+  { id: 'dutyfree', label: 'Duty Free', group: 'İçerisi', ...ic, p: [-0.6, 1.65, -14.0], t: [13, 2.4, -3.0] },
+  { id: 'lounge', label: 'Lounge', group: 'İçerisi', ...ic, p: [23.4, 1.7, -1.6], t: [34, 2.5, -0.4] },
+  { id: 'oyun', label: 'Oyun alanı', group: 'İçerisi', ...ic, p: [36.0, 1.65, -10.6], t: [28.4, 1.2, -8.6] },
+  { id: 'bar', label: 'Bar', group: 'İçerisi', ...ic, p: [-19.4, 1.65, -9.2], t: [-28.0, 1.9, -8.2] },
+  { id: 'mescit', label: 'Mescit', group: 'İçerisi', ...ic, p: [22.0, 1.65, 12.2], t: [24.6, 1.2, 6.8] },
+  { id: 'asansor', label: 'Cam asansör ve merdiven', group: 'İçerisi', ...ic, p: [-27.4, 1.65, -0.4], t: [-34.4, 3.4, -2.4] },
+  { id: 'restoran', label: 'A la Carte restoran', group: 'Asma kat', ...ic, p: [-38.2, 7.15, -7.4], t: [-45, 7.3, -14.6] },
+  { id: 'spa', label: 'Spa girişi', group: 'Asma kat', ...ic, p: [-29.2, 7.1, 0.6], t: [-31.6, 6.9, -7] },
+  { id: 'suit', label: 'Süit 1', group: 'Asma kat', ...ic, p: [-43.7, 7.05, 4.5], t: [-48, 7.0, 2.2] },
+  { id: 'suit6', label: 'Süit 6', group: 'Asma kat', ...ic, p: [30.5, 5.1, 11.9], t: [27.4, 4.9, 14.6] },
+  { id: 'maket', label: 'Çatısız maket', group: 'Plan', mode: 'maket', roof: 'gizli', p: [-26, 118, 118], t: [-2, 0, 0] },
 ]
 
 interface AppState {
@@ -64,7 +67,7 @@ export const useApp = create<AppState>((set) => ({
     return { place: id, inside: pl.group === 'İçerisi' || pl.group === 'Asma kat', mode: pl.mode, roof: pl.roof, view: '3b', camGoal: { p: pl.p, t: pl.t, n: (st.camGoal?.n ?? 0) + 1 } }
   }),
   mode: 'dis',
-  setMode: (mode) => set((st) => ({ mode, inside: false, roof: mode === 'dis' ? 'tam' : 'kesit', camGoal: { p: mode === 'dis' ? [0, 4.2, 112] : [-30, 120, 150], t: mode === 'dis' ? [0, 7.5, 16] : [0, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),
+  setMode: (mode) => set((st) => ({ mode, inside: false, roof: mode === 'dis' ? 'tam' : 'gizli', camGoal: { p: mode === 'dis' ? [-16, 5.2, 78] : [-26, 118, 118], t: mode === 'dis' ? [-1, 5.0, 6] : [-2, 0, 0], n: (st.camGoal?.n ?? 0) + 1 } })),
   roof: 'tam',
   setRoof: (roof) => set({ roof }),
   camGoal: null,

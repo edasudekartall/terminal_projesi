@@ -77,12 +77,7 @@ export function Plan2D() {
           : <circle key={l.id} cx={l.center[0]} cy={l.center[1]} r={l.radius + 0.3} fill="#22382c" stroke="#7c9a86" strokeWidth={0.12} strokeDasharray="0.8 0.5" />)}
         {floor === 'asma' && <text x={0} y={0.4} fontSize={1.2} textAnchor="middle" fill="#9fbaa7" style={{ pointerEvents: 'none' }}>Galeri boşluğu (aşağısı giriş katı)</text>}
         {slabs.map((sl) => (
-          <path key={sl.id} d={(() => {
-            const pts: P2[] = []
-            for (let i = 0; i <= 90; i++) { const a = (sl.start + ((sl.end - sl.start) * i) / 90) * Math.PI / 180; pts.push([sl.center[0] + sl.outer * Math.cos(a), sl.center[1] + sl.outer * Math.sin(a)]) }
-            for (let i = 90; i >= 0; i--) { const a = (sl.start + ((sl.end - sl.start) * i) / 90) * Math.PI / 180; pts.push([sl.center[0] + sl.inner * Math.cos(a), sl.center[1] + sl.inner * Math.sin(a)]) }
-            return path(pts)
-          })()} fill="#cbbfa9" />
+          <path key={sl.id} fillRule="evenodd" d={path(sl.polygon) + (sl.holes ?? []).map(path).join('')} fill="#cbbfa9" />
         ))}
         {spaces.map((s) => (
           <path key={s.id} d={path(s.polygon)} fill={FILL[s.type] ?? '#e5ddd0'} stroke={selectedSpace === s.id ? '#b9683a' : '#9c8e7a'}
@@ -96,8 +91,8 @@ export function Plan2D() {
         ))}
         {items.map((it) => {
           const c = catalogById.get(it.catalogId)!
-          if (c.model === 'proc:curved_counter' || c.category === 'zemin' || c.category === 'dekor') return null
-          const round = ['proc:coffee_table', 'proc:stepped_desk', 'proc:bar_stool', 'proc:tub_chair', 'proc:orchid', 'proc:flower_bowl'].includes(c.model)
+          if (c.category === 'zemin' || c.category === 'dekor') return null
+          const round = Math.abs(c.dims.w - c.dims.d) < 0.02 && c.category !== 'yatak'
           return (
             <g key={it.id} transform={`translate(${it.position[0]} ${it.position[2]}) rotate(${-it.rotation})`} className="cursor-pointer"
               onClick={(e) => { e.stopPropagation(); select(it.id) }}>

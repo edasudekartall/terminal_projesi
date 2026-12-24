@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { catalogById, terminal } from '../data/terminal'
+import { asmaKotu } from '../shell/building'
 import { useApp } from '../store'
 import { exportJson, itemOf, useEdit } from './editStore'
 
 const panel = 'rounded-xl border border-white/10 bg-[#16130f]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,0.35)]'
 const btn = 'rounded-full px-3 py-1.5 text-[13px] transition disabled:cursor-not-allowed disabled:text-white/30'
 const CAT_TR: Record<string, string> = {
-  oturma: 'Oturma', masa: 'Masa', aydinlatma: 'Aydınlatma', dekor: 'Dekor', zemin: 'Halı ve zemin', banko: 'Banko', ekipman: 'Ekipman', yapi: 'Yapı', arac: 'Araç',
+  oturma: 'Oturma', masa: 'Masa', aydinlatma: 'Aydınlatma', dekor: 'Dekor', zemin: 'Halı ve zemin', banko: 'Banko', ekipman: 'Ekipman', yapi: 'Yapı', arac: 'Araç', raf: 'Raf ve dolap', bitki: 'Bitki',
 }
 
 /** Düzenleme düğmesi (görünüm kontrollerinin yanında). */
@@ -55,7 +56,7 @@ export function EditBar() {
   if (!editing) return null
   const addAt = (cid: string) => {
     const t = (window as unknown as { __target?: () => number[] }).__target?.() ?? [0, 0, 0]
-    const y = t[1] > 4.5 ? 5.5 : 0
+    const y = t[1] > asmaKotu(t[0]) - 0.6 ? asmaKotu(t[0]) : 0
     const id = add(cid, t[0], y, t[2])
     select(id); setAdding(false)
   }

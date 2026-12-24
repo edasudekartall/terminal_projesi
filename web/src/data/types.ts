@@ -25,6 +25,7 @@ export interface Item {
 }
 export interface Slab {
   id: string; floorId: string; center: P2; inner: number; outer: number; start: number; end: number
+  polygon: P2[]; holes?: P2[][]
   elevation: number; thickness: number; railing?: string; evidence: Evidence; source?: string
 }
 export interface Terminal {

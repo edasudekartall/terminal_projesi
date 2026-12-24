@@ -1,9 +1,9 @@
 import { useFrame, useLoader } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { mats } from '../scene/materials'
-import { bellCart, sedan, type Part } from '../scene/models'
+import { GlbYukleyici } from '../yukle'
+import { isikBagla } from '../scene/bina'
+import { aracMalzemeleri, bellCart, sedan, type Part } from './araclar'
 import { live, useSim, type AgentView } from './simStore'
 
 // Simülasyondaki insanlar ve araçlar. İnsanlar karakter dosyalarından (MakeHuman, CC0) gelir.
@@ -16,13 +16,13 @@ const ALL = [...GUEST, ...GE, ...BELL]
 
 function partsGroup(parts: Part[]) {
   const g = new THREE.Group()
-  const m = mats()
+  const m = aracMalzemeleri()
   for (const p of parts) { const mesh = new THREE.Mesh(p.geo, m[p.mat]); mesh.castShadow = !!p.shadow; mesh.receiveShadow = true; g.add(mesh) }
   return g
 }
 
 export function People() {
-  const gltfs = useLoader(GLTFLoader, ALL.map((n) => BASE + n + '.gltf'))
+  const gltfs = useLoader(GlbYukleyici, ALL.map((n) => BASE + n + '.json'))
   const templates = useMemo(() => {
     const map = new Map<string, THREE.Object3D>()
     gltfs.forEach((g, i) => {
@@ -32,7 +32,7 @@ export function People() {
           mesh.castShadow = true
           const mat = mesh.material as THREE.MeshStandardMaterial
           if (mat && mat.map) mat.map.colorSpace = THREE.SRGBColorSpace
-          if (mat) { mat.envMapIntensity = 0.7; if (mat.transparent) { mat.alphaTest = 0.4; mat.transparent = false } }
+          if (mat && !mat.userData.isik) { mat.userData.isik = true; mat.envMapIntensity = 0.7; isikBagla(mat, false); if (mat.transparent) { mat.alphaTest = 0.4; mat.transparent = false } }
         }
       })
       map.set(ALL[i], g.scene)

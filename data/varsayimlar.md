@@ -5,13 +5,16 @@ Belgede yazmayan her ölçü burada listelenir. Gerçek bilgi geldiğinde `data/
 | Konu | Kullanılan değer | Durum | Not |
 |---|---|---|---|
 | Giriş katı döşeme kotu | ±0,00 m | varsayım | |
-| Asma kat kotu | +5,50 m | varsayım | Plandaki "+5.50 Kotu Kaplama" etiketine yakın alındı |
-| Cam cephe görünen yüksekliği (lounge) | 7,0 m | varsayım | Çatı birleşimi 3. aşamada |
-| Doğu lobu yarıçapı | 16,5 m | görsel yorum | Plan oranından |
-| Lounge sınırı | ~551 m² | görsel yorum | Planda lounge etiketi yok |
-| İç duvar yüksekliği | 4,2 m | varsayım | |
-| İç duvar kalınlığı | 0,20–0,30 m | varsayım | |
-| Kapı genişliği | 1,0 m tek, 1,8 m çift | varsayım | |
-| Mobilya ölçüleri | standart ölçüler | varsayım | Katalogda tek tek |
+| Batı asma kat kotu | +5,50 m | görsel yorum | Plandaki +5.50 etiketi |
+| Doğu asma kat kotu | +3,50 m | görsel yorum | Plandaki +3.50 etiketi |
+| Çatı yükseklikleri | orta bölümde en çok 16 m, yanlarda 14 m | varsayım | Fotoğraflardaki cam bölmelerinden oranlandı |
+| Çatının on hunisi | plandaki daireler | görsel yorum | Eğim ve tavan şeritleri fotoğraflardan |
+| Giriş kemeri ve döner kapı | genişlik 5,1–14,3 m, yükseklik 3,5–4,9 m | görsel yorum | Fotoğraf ve videodan |
+| İç duvar kalınlığı | 0,20–0,35 m | varsayım | |
+| Mobilya ölçüleri | fotoğraftan oranla | varsayım | Katalogda tek tek |
 | Lounge kapasitesi | 60 kişi | varsayım | |
-| Personel alanı (bodrum) | modellenmiyor | Eda'nın kararı, 22.12.2026 | |
+| Mescit, WC ve crew lounge iç düzeni | plan ve mescit fotoğrafları | görsel yorum | Crew lounge ve WC'nin genel fotoğrafı yok |
+| Süitlerin iç düzeni | tek süitin fotoğrafı bütün süitlere uygulandı | varsayım | |
+| Bagaj, ofis, polis ve mutfak alanları | mantıklı yerleşim | varsayım | Fotoğraf yok |
+| Dış saha (yol, bahçe, apron) | videodaki kuşbakışı kareler | görsel yorum | |
+| Personel alanı (bodrum) | modellenmiyor | proje sahibinin kararı, 22.12.2026 | |

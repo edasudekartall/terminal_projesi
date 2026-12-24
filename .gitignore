@@ -4,3 +4,4 @@ dist/
 *.tsbuildinfo
 .DS_Store
 prototype/bevy-ilk-deneme/web/pkg/
+__pycache__/

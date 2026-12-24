@@ -246,59 +246,6 @@ function Planting() {
   )
 }
 
-// ---------- giriş portalı ----------
-
-/** Orta lobun önündeki bakır çerçeveli giriş: oval kesitli kalın bir bakır halka ve döner kapı. */
-function EntrancePortal() {
-  const m = materials()
-  const geo = useMemo(() => {
-    const W = 6.2, H = 6.4, R = 3.0, T = 0.9
-    const outer = new THREE.Shape()
-    outer.moveTo(-W, 0)
-    outer.lineTo(-W, H - R)
-    outer.quadraticCurveTo(-W, H, -W + R, H)
-    outer.lineTo(W - R, H)
-    outer.quadraticCurveTo(W, H, W, H - R)
-    outer.lineTo(W, 0)
-    outer.lineTo(W - T, 0)
-    outer.lineTo(W - T, H - R)
-    outer.quadraticCurveTo(W - T, H - T, W - R, H - T)
-    outer.lineTo(-W + R, H - T)
-    outer.quadraticCurveTo(-W + T, H - T, -W + T, H - R)
-    outer.lineTo(-W + T, 0)
-    outer.lineTo(-W, 0)
-    const g = new THREE.ExtrudeGeometry(outer, { depth: 4.2, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 6, curveSegments: 32 })
-    const p = g.attributes.position, uv = g.attributes.uv
-    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + p.getZ(i)) / 1.7, p.getY(i) / 1.7)
-    return g
-  }, [])
-  const doorGlass = useMemo(() => new THREE.CylinderGeometry(1.6, 1.6, 2.7, 40, 1, true), [])
-  return (
-    <group position={[0, 0, 18.6]}>
-      <mesh geometry={geo} material={m.copper} castShadow receiveShadow />
-      {/* portal içindeki cam cephe ve döner kapı */}
-      <mesh position={[0, 2.8, 0.6]} material={m.glass}>
-        <boxGeometry args={[10.4, 5.4, 0.05]} />
-      </mesh>
-      <group position={[0, 0, 2.2]}>
-        <mesh position={[0, 1.35, 0]} geometry={doorGlass} material={m.glass} />
-        <mesh position={[0, 2.85, 0]} material={m.copperEdge} castShadow>
-          <cylinderGeometry args={[1.75, 1.75, 0.35, 40]} />
-        </mesh>
-        {[0, Math.PI / 2].map((r) => (
-          <mesh key={r} position={[0, 1.35, 0]} rotation={[0, r, 0]} material={m.glass}>
-            <boxGeometry args={[3.1, 2.6, 0.04]} />
-          </mesh>
-        ))}
-      </group>
-      {/* zeminde koyu paspas */}
-      <mesh position={[0, 0.04, 3.6]} rotation={[-Math.PI / 2, 0, 0]} material={m.darkWall} receiveShadow>
-        <planeGeometry args={[6, 2.4]} />
-      </mesh>
-    </group>
-  )
-}
-
 /** Adanın önündeki korten terminal tabelası (fotoğraf). */
 function SignMonolith() {
   const m = materials()
@@ -319,7 +266,7 @@ function EntranceFurniture() {
   const m = materials()
   return (
     <group>
-      <group position={[9, 0, 22.5]}>
+      <group position={[10.4, 0, 23.0]}>
         <mesh position={[0, 1.4, 0]} material={m.steel}>
           <cylinderGeometry args={[0.05, 0.05, 2.8, 8]} />
         </mesh>
@@ -335,7 +282,7 @@ function EntranceFurniture() {
           <cylinderGeometry args={[0.45, 0.45, 0.05, 20]} />
         </mesh>
       </group>
-      {[[5.8, 22.0], [13.2, 22.2], [16.5, 21.6]].map(([x, z], i) => (
+      {[[7.4, 23.4], [13.2, 22.8], [16.5, 21.9]].map(([x, z], i) => (
         <group key={i} position={[x, 0, z]}>
           <mesh position={[0, 1.1, 0]} material={m.steel}>
             <cylinderGeometry args={[0.07, 0.22, 2.2, 12]} />
@@ -345,7 +292,7 @@ function EntranceFurniture() {
           </mesh>
         </group>
       ))}
-      {[[-7.5, 22.6], [7.2, 22.6], [-11, 22.2]].map(([x, z], i) => (
+      {[[-11.5, 22.4], [-14.0, 20.6], [6.6, 24.6]].map(([x, z], i) => (
         <mesh key={i} position={[x, 0.45, z]} material={m.corten} castShadow>
           <cylinderGeometry args={[0.42, 0.34, 0.9, 20]} />
         </mesh>
@@ -493,7 +440,7 @@ export function Site() {
       const a = (i / 360) * Math.PI * 2
       // her açı için lob çemberlerinin birleşiminin dış sınırı (merkezden ışın)
       let best = 0
-      for (const l of [{ x: -34.7, z: -1, r: 25 }, { x: 0, z: 0, r: 27 }, { x: 34.7, z: 1.5, r: 25 }]) {
+      for (const l of [{ x: -33.8, z: -2, r: 25 }, { x: 0, z: 0, r: 27 }, { x: 29.3, z: 0.5, r: 25 }]) {
         const dx = Math.cos(a), dz = Math.sin(a)
         const b = dx * (0 - l.x) + dz * (0 - l.z)
         const c = l.x * l.x + l.z * l.z - l.r * l.r
@@ -525,7 +472,6 @@ export function Site() {
       <Bollards />
       <Planting />
       <SignMonolith />
-      <EntrancePortal />
       <EntranceFurniture />
       <ParkedCars />
       {/* otoparkın kuzeyindeki gölgelikli yapı */}

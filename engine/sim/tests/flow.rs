@@ -26,5 +26,6 @@ fn yol_bulma() {
     let p = w.path([0.0, 0.0, 29.2], "T0");
     assert!(p.len() > 4);
     let last = p.last().unwrap();
-    assert!(last[0] < -25.0, "a la carte batı lobunda olmalı: {:?}", last);
+    // batı lobu x = -50,5 … -17,1 arası (merkez -33,8, yarıçap 16,7)
+    assert!(last[0] < -17.1 && last[0] > -50.5, "a la carte batı lobunda olmalı: {:?}", last);
 }

@@ -1,0 +1,602 @@
+{
+"abajur": {
+"renk": "#fff3df",
+"puruz": 0.8,
+"metal": 0,
+"emit": 1.7
+},
+"altin": {
+"renk": "#d3ac68",
+"puruz": 0.26,
+"metal": 1
+},
+"ampul": {
+"renk": "#ffe2b0",
+"puruz": 0.4,
+"metal": 0,
+"emit": 9
+},
+"aydinlik_kapi": {
+"renk": "#fff1dd",
+"puruz": 0.4,
+"metal": 0,
+"emit": 1.2
+},
+"ayna": {
+"renk": "#dfe5e6",
+"puruz": 0.02,
+"metal": 1
+},
+"bakir": {
+"renk": "#b4683f",
+"puruz": 0.34,
+"metal": 0.75
+},
+"bakir_cati": {
+"renk": "#ffffff",
+"puruz": 0.42,
+"metal": 0.55,
+"doku": "bakir_cati"
+},
+"bakir_parlak": {
+"renk": "#c07748",
+"puruz": 0.25,
+"metal": 1
+},
+"bej_kumas": {
+"renk": "#b7a48c",
+"puruz": 0.92,
+"metal": 0
+},
+"bej_mermer": {
+"renk": "#ffffff",
+"puruz": 0.15,
+"metal": 0,
+"doku": "bej_mermer",
+"coat": 0.4
+},
+"beton": {
+"renk": "#a39a8e",
+"puruz": 0.8,
+"metal": 0,
+"doku": "gri_siva"
+},
+"beyaz_kompozit": {
+"renk": "#efeae1",
+"puruz": 0.35,
+"metal": 0
+},
+"beyaz_kumas": {
+"renk": "#f2efe9",
+"puruz": 0.9,
+"metal": 0
+},
+"beyaz_lake": {
+"renk": "#f3f0ea",
+"puruz": 0.12,
+"metal": 0,
+"coat": 0.7
+},
+"beyaz_mermer": {
+"renk": "#ffffff",
+"puruz": 0.15,
+"metal": 0,
+"doku": "beyaz_mermer",
+"coat": 0.3
+},
+"beyaz_tavan": {
+"renk": "#efe6da",
+"puruz": 0.9,
+"metal": 0
+},
+"bronz": {
+"renk": "#6f4d30",
+"puruz": 0.35,
+"metal": 1
+},
+"cakil": {
+"renk": "#e6e1d8",
+"puruz": 0.8,
+"metal": 0
+},
+"cam": {
+"renk": "#cfe0dc",
+"puruz": 0.03,
+"metal": 0,
+"alpha": 0.16
+},
+"cam_cephe": {
+"renk": "#b9d2d2",
+"puruz": 0.03,
+"metal": 0,
+"alpha": 0.12
+},
+"celik": {
+"renk": "#b9bcbf",
+"puruz": 0.25,
+"metal": 1
+},
+"ceviz": {
+"renk": "#ffffff",
+"puruz": 0.4,
+"metal": 0,
+"doku": "ceviz"
+},
+"cicek_beyaz": {
+"renk": "#f4f0e8",
+"puruz": 0.6,
+"metal": 0
+},
+"cicek_limon": {
+"renk": "#ecdf5a",
+"puruz": 0.7,
+"metal": 0
+},
+"cicek_mor": {
+"renk": "#4a1c5e",
+"puruz": 0.7,
+"metal": 0
+},
+"cicek_sari": {
+"renk": "#f0c21c",
+"puruz": 0.7,
+"metal": 0
+},
+"cicek_turuncu": {
+"renk": "#e2581d",
+"puruz": 0.6,
+"metal": 0
+},
+"deck": {
+"renk": "#ffffff",
+"puruz": 0.8,
+"metal": 0,
+"doku": "deck"
+},
+"deri_adacayi": {
+"renk": "#a9a184",
+"puruz": 0.45,
+"metal": 0
+},
+"deri_bordo": {
+"renk": "#6e1720",
+"puruz": 0.42,
+"metal": 0
+},
+"deri_kirmizi": {
+"renk": "#7c161b",
+"puruz": 0.38,
+"metal": 0
+},
+"deri_krem": {
+"renk": "#ded0b4",
+"puruz": 0.42,
+"metal": 0
+},
+"deri_siyah": {
+"renk": "#191715",
+"puruz": 0.38,
+"metal": 0
+},
+"deri_taba": {
+"renk": "#a67e58",
+"puruz": 0.42,
+"metal": 0
+},
+"deri_turuncu": {
+"renk": "#d9601c",
+"puruz": 0.4,
+"metal": 0
+},
+"deri_zeytin": {
+"renk": "#565438",
+"puruz": 0.45,
+"metal": 0
+},
+"duvar_kagidi": {
+"renk": "#ffffff",
+"puruz": 0.85,
+"metal": 0,
+"doku": "duvar_kagidi"
+},
+"ekran_dev": {
+"renk": "#ffffff",
+"puruz": 0.4,
+"metal": 0,
+"doku": "ekran_dev",
+"emitmap": 1.0
+},
+"ekran_dikey": {
+"renk": "#ffffff",
+"puruz": 0.4,
+"metal": 0,
+"doku": "ekran_dikey",
+"emitmap": 1.0
+},
+"ekran_siyah": {
+"renk": "#0a0b0d",
+"puruz": 0.1,
+"metal": 0
+},
+"fume_cam": {
+"renk": "#3a2c24",
+"puruz": 0.04,
+"metal": 0,
+"alpha": 0.62
+},
+"govde": {
+"renk": "#6b5138",
+"puruz": 0.85,
+"metal": 0
+},
+"gri_desen": {
+"renk": "#ffffff",
+"puruz": 0.9,
+"metal": 0,
+"doku": "gri_desen"
+},
+"gri_kumas": {
+"renk": "#b7b2ab",
+"puruz": 0.92,
+"metal": 0,
+"sheen": 0.3
+},
+"gri_plastik": {
+"renk": "#b9b9b4",
+"puruz": 0.45,
+"metal": 0
+},
+"gri_siva": {
+"renk": "#ffffff",
+"puruz": 0.8,
+"metal": 0,
+"doku": "gri_siva"
+},
+"hali_kok": {
+"renk": "#ffffff",
+"puruz": 1,
+"metal": 0,
+"doku": "kok_hali",
+"normal": "hali_n"
+},
+"hali_koyu": {
+"renk": "#ffffff",
+"puruz": 0.95,
+"metal": 0,
+"doku": "hali_koyu"
+},
+"hali_suit": {
+"renk": "#ffffff",
+"puruz": 1,
+"metal": 0,
+"doku": "hali_suit"
+},
+"hali_yesil": {
+"renk": "#ffffff",
+"puruz": 1,
+"metal": 0,
+"doku": "hali_yesil"
+},
+"hasir": {
+"renk": "#ffffff",
+"puruz": 0.85,
+"metal": 0,
+"doku": "hasir",
+"normal": "hasir_n"
+},
+"ince_cam": {
+"renk": "#dfe8e6",
+"puruz": 0.03,
+"metal": 0,
+"alpha": 0.22
+},
+"kadife_yesil": {
+"renk": "#123f35",
+"puruz": 0.75,
+"metal": 0,
+"sheen": 0.6
+},
+"kahve_kumas": {
+"renk": "#4b3a30",
+"puruz": 0.9,
+"metal": 0
+},
+"kakma": {
+"renk": "#8d765c",
+"puruz": 0.14,
+"metal": 0,
+"coat": 0.35
+},
+"kapi": {
+"renk": "#241c18",
+"puruz": 0.45,
+"metal": 0.2
+},
+"kayit": {
+"renk": "#554b40",
+"puruz": 0.45,
+"metal": 0.5
+},
+"kok_ceviz": {
+"renk": "#ffffff",
+"puruz": 0.18,
+"metal": 0,
+"doku": "kok_ceviz",
+"coat": 0.7
+},
+"kok_ceviz_panel": {
+"renk": "#c9b0a0",
+"puruz": 0.3,
+"metal": 0,
+"doku": "kok_ceviz",
+"coat": 0.4
+},
+"kok_hali": {
+"renk": "#ffffff",
+"puruz": 1,
+"metal": 0,
+"doku": "kok_hali",
+"normal": "hali_n"
+},
+"koltuk_desen": {
+"renk": "#ffffff",
+"puruz": 0.9,
+"metal": 0,
+"doku": "koltuk_desen"
+},
+"koyu_bant": {
+"renk": "#1d1815",
+"puruz": 0.6,
+"metal": 0
+},
+"koyu_cam_panel": {
+"renk": "#0c0f11",
+"puruz": 0.06,
+"metal": 0,
+"coat": 0.6
+},
+"koyu_desen": {
+"renk": "#ffffff",
+"puruz": 0.7,
+"metal": 0,
+"doku": "koyu_desen"
+},
+"koyu_dokuma": {
+"renk": "#23211e",
+"puruz": 0.92,
+"metal": 0,
+"doku": "hasir",
+"normal": "hasir_n",
+"tint": 1
+},
+"koyu_kok": {
+"renk": "#7a5344",
+"puruz": 0.14,
+"metal": 0,
+"doku": "kok_ceviz",
+"coat": 0.7
+},
+"koyu_mermer": {
+"renk": "#ffffff",
+"puruz": 0.12,
+"metal": 0,
+"doku": "koyu_mermer",
+"coat": 0.4
+},
+"koyu_metal": {
+"renk": "#2b2522",
+"puruz": 0.4,
+"metal": 0.8
+},
+"koyu_plastik": {
+"renk": "#25272a",
+"puruz": 0.5,
+"metal": 0
+},
+"krem_tas": {
+"renk": "#ffffff",
+"puruz": 0.5,
+"metal": 0,
+"doku": "krem_tas"
+},
+"led": {
+"renk": "#ffd79a",
+"puruz": 0.5,
+"metal": 0,
+"emit": 7
+},
+"mavi_buz": {
+"renk": "#dfeef0",
+"puruz": 0.5,
+"metal": 0,
+"alpha": 0.55
+},
+"mavi_pano": {
+"renk": "#ffffff",
+"puruz": 0.15,
+"metal": 0,
+"doku": "mavi_pano",
+"coat": 0.5
+},
+"mermer": {
+"renk": "#f3ebe2",
+"puruz": 0.1,
+"metal": 0,
+"doku": "mermer",
+"coat": 0.35
+},
+"mermer_kucuk": {
+"renk": "#ffffff",
+"puruz": 0.22,
+"metal": 0,
+"doku": "mermer_kucuk"
+},
+"mese": {
+"renk": "#ffffff",
+"puruz": 0.5,
+"metal": 0,
+"doku": "mese"
+},
+"mese_acik": {
+"renk": "#ffffff",
+"puruz": 0.5,
+"metal": 0,
+"doku": "mese_acik"
+},
+"mese_tavan": {
+"renk": "#ffffff",
+"puruz": 0.5,
+"metal": 0,
+"doku": "mese_tavan",
+"normal": "mese_tavan_n"
+},
+"mor_tablo": {
+"renk": "#ffffff",
+"puruz": 0.5,
+"metal": 0,
+"doku": "mor_tablo"
+},
+"nervur_ahsap": {
+"renk": "#e9d6bd",
+"puruz": 0.55,
+"metal": 0,
+"doku": "mese_acik"
+},
+"oyun_turuncu": {
+"renk": "#e0632a",
+"puruz": 0.8,
+"metal": 0
+},
+"parke_acik": {
+"renk": "#ffffff",
+"puruz": 0.42,
+"metal": 0,
+"doku": "parke_acik"
+},
+"parke_koyu": {
+"renk": "#ffffff",
+"puruz": 0.35,
+"metal": 0,
+"doku": "parke_koyu"
+},
+"paspas": {
+"renk": "#24221f",
+"puruz": 0.95,
+"metal": 0
+},
+"perde": {
+"renk": "#5d4a3f",
+"puruz": 0.9,
+"metal": 0
+},
+"pirinc": {
+"renk": "#bd9c66",
+"puruz": 0.3,
+"metal": 1
+},
+"pirinc_fircali": {
+"renk": "#b6a27e",
+"puruz": 0.42,
+"metal": 1
+},
+"pul_desen": {
+"renk": "#ffffff",
+"puruz": 0.6,
+"metal": 0,
+"doku": "pul_desen",
+"normal": "pul_n"
+},
+"sarap": {
+"renk": "#ffffff",
+"puruz": 0.4,
+"metal": 0,
+"doku": "sarap",
+"emitmap": 0.8
+},
+"sarmasik": {
+"renk": "#2c5227",
+"puruz": 0.55,
+"metal": 0
+},
+"seccade": {
+"renk": "#ffffff",
+"puruz": 1,
+"metal": 0,
+"doku": "seccade"
+},
+"seramik": {
+"renk": "#5a4a40",
+"puruz": 0.5,
+"metal": 0
+},
+"seramik_bej": {
+"renk": "#b9a78f",
+"puruz": 0.35,
+"metal": 0
+},
+"siyah_lake": {
+"renk": "#15110f",
+"puruz": 0.15,
+"metal": 0,
+"coat": 0.6
+},
+"spot": {
+"renk": "#1b1917",
+"puruz": 0.4,
+"metal": 0.3
+},
+"spot_isik": {
+"renk": "#fff0d6",
+"puruz": 0.4,
+"metal": 0,
+"emit": 6
+},
+"taba_kadife": {
+"renk": "#7a4b2b",
+"puruz": 0.8,
+"metal": 0,
+"sheen": 0.5
+},
+"toprak": {
+"renk": "#2a2018",
+"puruz": 1,
+"metal": 0
+},
+"ucus": {
+"renk": "#ffffff",
+"puruz": 0.4,
+"metal": 0,
+"doku": "ucus",
+"emitmap": 1.3
+},
+"yaprak": {
+"renk": "#1f4a22",
+"puruz": 0.45,
+"metal": 0
+},
+"yaprak_acik": {
+"renk": "#3f6b2c",
+"puruz": 0.5,
+"metal": 0
+},
+"yesil_cam": {
+"renk": "#ffffff",
+"puruz": 0.25,
+"metal": 0,
+"doku": "yesil_cam",
+"emitmap": 0.62
+},
+"yesil_led": {
+"renk": "#48e07a",
+"puruz": 0.5,
+"metal": 0,
+"emit": 3
+},
+"yesil_mermer": {
+"renk": "#ffffff",
+"puruz": 0.08,
+"metal": 0,
+"doku": "yesil_mermer",
+"coat": 0.5
+}
+}

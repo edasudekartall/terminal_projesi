@@ -42,7 +42,7 @@ export function TopBar() {
     <div className={`pointer-events-auto flex items-center justify-between gap-4 px-4 py-2 ${panel}`}>
       <div className="flex items-center gap-4">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v11</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#d79a6c]">Dijital ikiz v12</div>
           <div className="text-[15px] font-semibold text-white">Terminal</div>
         </div>
         <div className="h-8 w-px bg-white/10" />
@@ -93,34 +93,6 @@ export function ViewControls() {
       <Seg<RoofMode> value={roof} onChange={setRoof} options={[{ id: 'tam', label: 'Çatılı' }, { id: 'kesit', label: 'Kesit' }, { id: 'gizli', label: 'Çatısız' }]} />
       <Seg<LightPreset> value={light} onChange={setLight} options={[{ id: 'gunduz', label: 'Gündüz' }, { id: 'gunbatimi', label: 'Gün batımı' }, { id: 'gece', label: 'Gece' }]} />
       {mode === 'maket' && <Seg<View> value={view} onChange={setView} options={[{ id: '3b', label: '3B' }, { id: '2b', label: '2B plan' }]} />}
-    </div>
-  )
-}
-
-export function Catalog() {
-  const select = useApp((s) => s.select)
-  const selected = useApp((s) => s.selected)
-  const rows = useMemo(() => terminal.catalog.map((c) => ({ c, items: terminal.items.filter((i) => i.catalogId === c.id) })), [])
-  const pick = (ids: string[]) => {
-    const cur = selected ? ids.indexOf(selected) : -1
-    select(ids[(cur + 1) % ids.length])
-  }
-  return (
-    <div className={`pointer-events-auto flex w-[230px] flex-col overflow-hidden ${panel}`}>
-      <div className="px-4 pb-2 pt-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d79a6c]">Katalog</div>
-      <div className="flex-1 overflow-y-auto px-2 pb-3">
-        {rows.map(({ c, items }) => {
-          const active = selected ? itemOf(selected)?.catalogId === c.id : false
-          return (
-            <button key={c.id} onClick={() => pick(items.map((i) => i.id))}
-              className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] ${active ? 'bg-[#b9683a]/25 text-white' : 'text-white/80 hover:bg-white/5'}`}>
-              <span className="leading-tight">{c.name}</span>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/70">{items.length}</span>
-            </button>
-          )
-        })}
-      </div>
-      <div className="border-t border-white/10 px-4 py-2.5 text-[11.5px] leading-snug text-white/50">Sürükle-bırak ve yeni eşya ekleme 4. aşamada gelecek.</div>
     </div>
   )
 }
@@ -192,7 +164,7 @@ export function Summary() {
     ['Alan sayısı / toplam', `${fl.length} · ${fmtNum(fl.reduce((a, s) => a + polygonArea(s.polygon), 0), 0)} m²`],
     ['Eşya', String(terminal.items.length)],
     ['Varsayım / görsel yorum', `${ev.varsayim} / ${ev.gorsel_yorum}`],
-    ['Veri güncelleme', '22.12.2026'],
+    ['Veri güncelleme', '24.12.2026'],
     ['Şu an', fmtDate(now)],
   ]
   return (

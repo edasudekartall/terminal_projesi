@@ -4,7 +4,7 @@ import type { Item } from '../data/types'
 
 // Düzenleme durumu: eşya listesi, geri al / yinele geçmişi ve tarayıcıya otomatik kayıt.
 
-const KEY = 'terminal-duzen-v1'
+const KEY = 'terminal-duzen-v2'
 const base = terminal.items as Item[]
 
 function load(): Item[] {
