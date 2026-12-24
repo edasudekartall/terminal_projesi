@@ -13,6 +13,7 @@ import { esyaVar, koltukBul, type Koltuk } from './kisi/oturma'
 import { Oyuncu, type Poz } from './kisi/oyuncu'
 import { sablonAl } from './kisi/sablon'
 import { live, useSim, type AgentView } from './simStore'
+import { merdivenY } from './ucakStore'
 import { aracGrubu, aracMi, aracSur, ustUste } from './araclar'
 
 // Simülasyondaki insanlar ve araçlar. İnsanlar mağaza simülasyonunun iskeletli kişileri (MPFB2 / MakeHuman, CC0; web/public/karakter/KAYNAK.md).
@@ -159,7 +160,7 @@ export function People() {
             const u = lider ? Math.hypot(lider.x - b.x, lider.z - b.z) : 9
             k.bakis = lider && b.hiz < 0.2 && u < 2.5 && u > 0.3 && poz !== 'tablet' && poz !== 'oturTelefon' && poz !== 'telefon' ? Math.atan2(Math.sin(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon), Math.cos(Math.atan2(lider.x - b.x, lider.z - b.z) - b.yon)) : null
             k.otur = b.otur; if (b.koltuk) { k.oturY = b.koltuk.y; k.basamak = b.koltuk.basamak }
-            k.kok.position.set(b.x, 0, b.z); k.kok.rotation.y = b.yon
+            k.kok.position.set(b.x, merdivenY(b.x, b.z), b.z); k.kok.rotation.y = b.yon
             k.guncelle(Math.min(e.bekleyen, 0.1), t, b.hiz)
             e.bekleyen = 0
           }
