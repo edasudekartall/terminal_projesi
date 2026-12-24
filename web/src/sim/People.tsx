@@ -13,10 +13,12 @@ import { esyaVar, koltukBul, type Koltuk } from './kisi/oturma'
 import { Oyuncu, type Poz } from './kisi/oyuncu'
 import { sablonAl } from './kisi/sablon'
 import { live, useSim, type AgentView } from './simStore'
+import { aracGrubu, aracMi, aracSur, ustUste } from './araclar'
 
 // Simülasyondaki insanlar ve araçlar. İnsanlar mağaza simülasyonunun iskeletli kişileri (MPFB2 / MakeHuman, CC0; web/public/karakter/KAYNAK.md).
 
 function partsGroup(parts: Part[]) {
+  if (aracMi(parts)) return aracGrubu() // tekerlekleri ayrı dönen araç
   const g = new THREE.Group()
   const m = aracMalzemeleri()
   for (const p of parts) { const mesh = new THREE.Mesh(p.geo, m[p.mat]); mesh.castShadow = !!p.shadow; mesh.receiveShadow = true; g.add(mesh) }
@@ -165,8 +167,8 @@ export function People() {
       }
 
       if (e.car) {
-        e.car.visible = showCar && !follower
-        if (e.car.visible) { e.car.position.set(a.x, 0, a.z); e.car.rotation.y = a.heading }
+        e.car.visible = showCar && !follower && !ustUste(a, live.agents)
+        if (e.car.visible) aracSur(e.car, a)
       }
 
       if (e.cart) {

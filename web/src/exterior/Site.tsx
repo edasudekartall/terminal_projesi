@@ -8,6 +8,8 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { insideBuilding } from '../shell/roof'
 import { materials } from './materials'
+import { aracMalzemeleri } from '../sim/araclar'
+import { tasitParcalari, type Tasit } from '../sim/tasit'
 
 // ---------- yardımcılar ----------
 
@@ -303,45 +305,33 @@ function EntranceFurniture() {
 
 // ---------- araçlar ----------
 
-function Car({ p, r = 0, color = '#111315', suv = false }: { p: [number, number, number]; r?: number; color?: string; suv?: boolean }) {
-  const m = materials()
-  const paint = useMemo(() => new THREE.MeshPhysicalMaterial({ color, metalness: 0.6, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }), [color])
-  const L = suv ? 5.0 : 4.7, W = 1.95, H = suv ? 0.95 : 0.75
-  return (
-    <group position={p} rotation={[0, r, 0]}>
-      <mesh position={[0, 0.35 + H / 2, 0]} material={paint} castShadow>
-        <boxGeometry args={[W, H, L]} />
-      </mesh>
-      <mesh position={[0, 0.35 + H + 0.33, -0.25]} material={m.carGlass} castShadow>
-        <boxGeometry args={[W - 0.12, 0.66, L * 0.55]} />
-      </mesh>
-      <mesh position={[0, 0.35 + H + 0.68, -0.25]} material={paint}>
-        <boxGeometry args={[W - 0.16, 0.05, L * 0.5]} />
-      </mesh>
-      {[[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sz], i) => (
-        <mesh key={i} position={[sx * (W / 2 - 0.08), 0.37, sz * (L / 2 - 0.85)]} rotation={[0, 0, Math.PI / 2]} material={m.tyre}>
-          <cylinderGeometry args={[0.37, 0.37, 0.28, 18]} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
+/** Otoparktaki araçlar: üç gövde tipi, tipe göre tek seferde çizilir. */
 function ParkedCars() {
   const m = materials()
-  const colors = ['#141618', '#e7e7e5', '#5c6066', '#1f2a36', '#2b2b2b', '#8a8d90']
-  const cars: { x: number; z: number; c: string }[] = []
-  seed = 42
-  for (let row = 0; row < 4; row++)
-    for (let i = 0; i < 13; i++) if (rnd() > 0.25) cars.push({ x: -114 + i * 3.1, z: 6 + row * 9 + (row % 2 ? 0 : 0.5), c: colors[Math.floor(rnd() * colors.length)] })
+  const gruplar = useMemo(() => {
+    const colors = ['#141618', '#e7e7e5', '#5c6066', '#1f2a36', '#2b2b2b', '#8a8d90'], yerler: Record<Tasit, { m: THREE.Matrix4; c: THREE.Color }[]> = { sedan: [], arazi: [], transfer: [] }
+    seed = 42
+    let n = 0
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 13; i++) if (rnd() > 0.25) {
+      const c = new THREE.Color(colors[Math.floor(rnd() * colors.length)]), k = n++, tur: Tasit = k % 7 === 3 ? 'transfer' : k % 3 === 1 ? 'arazi' : 'sedan'
+      yerler[tur].push({ m: new THREE.Matrix4().makeRotationY((k % 2 ? Math.PI : 0) + Math.sin(k * 7.3) * 0.025).setPosition(-114 + i * 3.1 + Math.sin(k * 3.1) * 0.12, 0.03, 6 + row * 9 + (row % 2 ? 0 : 0.5) + Math.sin(k * 5.7) * 0.2), c })
+    }
+    const mat = aracMalzemeleri(), boya = mat.boya.clone() as THREE.MeshPhysicalMaterial
+    boya.color.set('#ffffff'); boya.metalness = 0.35; boya.roughness = 0.3
+    const far = new THREE.MeshStandardMaterial({ color: '#cfd3d6', roughness: 0.2 }), stop = new THREE.MeshStandardMaterial({ color: '#6d1414', roughness: 0.3 }) // park hâlinde ışıklar kapalı
+    return (Object.keys(yerler) as Tasit[]).flatMap((tur) => tasitParcalari(tur, 1).map((p) => {
+      const im = new THREE.InstancedMesh(p.geo, p.mat === 'boya' ? boya : p.mat === 'far' ? far : p.mat === 'stop' ? stop : mat[p.mat], yerler[tur].length)
+      yerler[tur].forEach((y, i) => { im.setMatrixAt(i, y.m); if (p.mat === 'boya') im.setColorAt(i, y.c) })
+      im.castShadow = !!p.shadow; im.receiveShadow = true; im.computeBoundingSphere()
+      return im
+    }))
+  }, [])
   return (
     <group>
       <mesh position={[-95, 0.03, 19]} rotation={[-Math.PI / 2, 0, 0]} material={m.asphalt} receiveShadow>
         <planeGeometry args={[50, 42]} />
       </mesh>
-      {cars.map((c, i) => (
-        <Car key={i} p={[c.x, 0.03, c.z]} r={Math.PI / 2 * 0 + (i % 2 ? Math.PI : 0)} color={c.c} />
-      ))}
+      {gruplar.map((g, i) => <primitive key={i} object={g} />)}
     </group>
   )
 }
