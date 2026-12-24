@@ -2,6 +2,7 @@ import { useProgress } from '@react-three/drei'
 import { useEffect, useState } from 'react'
 import { Scene } from './scene/Scene'
 import { Details, FollowPanel, Places, SimBar, TopBar, ViewControls } from './ui/Panels'
+import { GunDenemesi } from './ui/GunDenemesi'
 import { useSim } from './sim/simStore'
 import { EditBar, EditToggle } from './edit/EditBar'
 import { Karartma, YonPad, YuruPanel, YuruToggle } from './yuru/YuruPanel'
@@ -42,6 +43,7 @@ export default function App() {
       <div className="pointer-events-none absolute inset-0 flex flex-col gap-3 p-3">
         <TopBar />
         <div className="flex min-h-0 flex-1 items-start justify-between gap-3">
+          <GunDenemesi />
           <Places />
           <div className="ml-auto flex min-h-0 flex-col items-end gap-3"><Details /><MiniHarita /></div>
         </div>

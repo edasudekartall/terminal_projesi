@@ -6,6 +6,7 @@ import { PLACES, useApp } from '../store'
 import { itemOf, useEdit } from '../edit/editStore'
 import { Kalite } from './Kalite'
 import { agentName, fmtClock, KIND_TR, live, useSim } from '../sim/simStore'
+import { GunDugmesi } from './GunDenemesi'
 import simData from '../../../data/terminal.json'
 
 /** Dar ekranda tek satırda kayan alt çubuklar. */
@@ -201,6 +202,7 @@ export function SimBar() {
       <button onClick={() => setRunning(!running)} className="rounded-full bg-[#b9683a] px-3 py-1.5 text-[13px] text-white">{running ? 'Duraklat' : 'Oynat'}</button>
       <Seg<string> value={String(speed)} onChange={(v) => setSpeed(+v)} options={[{ id: '1', label: '1×' }, { id: '10', label: '10×' }, { id: '30', label: '30×' }, { id: '120', label: '120×' }]} />
       <button onClick={() => setDensity(!density)} className={`rounded-full px-3 py-1.5 text-[13px] ${density ? 'bg-[#b9683a] text-white' : 'bg-black/30 text-white/75 hover:bg-white/10'}`}>Yoğunluk</button>
+      <GunDugmesi />
       <select value={follow ?? ''} onChange={(e) => setFollow(e.target.value === '' ? null : +e.target.value)}
         className="rounded-full bg-black/30 px-3 py-1.5 text-[13px] text-white outline-none">
         <option value="">Kişi takip et…</option>

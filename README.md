@@ -71,6 +71,10 @@ Yürürken sağda mini harita görünür: baktığın yön yukarıdadır, noktal
 
 Duvar, cam ve mobilyadan geçilmez; üst katlara merdivenle veya cam asansörle çıkılır. Kurallar `engel.ts` içinde. `tools/gltest/erisim.ts` girişten hangi alanlara yürünebildiğini, `yuru-yol.ts` uçtan uca yolları, `dene-yuru.mjs` tuşları denetler.
 
+## Gün denemesi
+
+Alt çubuktaki **Gün denemesi**, 07:00–24:00 arasını 24 farklı tohumla koşar ve bekleme salonu, lounge ve A la Carte için saat saat misafir sayısını gösterir. Trafik 2×, 4× ve 6× iken bağımsız günler toplanır; motorda misafirler birbirini bekletmediği için bu, doluluk açısından daha sık gelişe denktir. Motora kuyruk veya masa sınırı eklenirse bu yöntem geçerliliğini yitirir. Hesap `web/src/sim/gunHesap.ts` içinde.
+
 ## Kanıt durumu
 
 Her kayıtta `evidence` alanı var: `dogrulanmis` (belgede yazılı), `gorsel_yorum` (plan veya görselden oranla okunmuş), `varsayim` (belgede yok). Ayrıntılar `data/varsayimlar.md` içinde.
