@@ -6,6 +6,7 @@ import type { FloorId, LightPreset, RoofMode, View } from '../store'
 import { PLACES, useApp } from '../store'
 import { itemOf, useEdit } from '../edit/editStore'
 import { Kalite } from './Kalite'
+import { kontroller, kontrolYazi } from '../sim/kontrol'
 import { agentName, fmtClock, KIND_TR, live, useSim } from '../sim/simStore'
 import { GunDugmesi } from './GunDenemesi'
 import simData from '../../../data/terminal.json'
@@ -201,7 +202,7 @@ export function SimBar() {
   const { running, setRunning, speed, setSpeed, density, setDensity, follow, setFollow, ready } = useSim()
   useSim((s) => s.simTime) // listeyi tazele
   if (!ready) return null
-  const people = live.agents.filter((a) => (a.kind === 0 && a.party === a.id) || ((a.kind === 1 || a.kind === 2)))
+  const people = live.agents.filter((a) => (a.kind === 0 && a.party === a.id) || (a.kind !== 0 && a.kind !== 3))
   return (
     <div className={`pointer-events-auto flex flex-wrap items-center gap-2 p-1.5 ${CUBUK} ${panel}`}>
       <button onClick={() => setRunning(!running)} className="rounded-full bg-[#b9683a] px-3 py-1.5 text-[13px] text-white">{running ? 'Duraklat' : 'Oynat'}</button>
@@ -220,7 +221,7 @@ export function SimBar() {
 }
 
 const STEPS: Record<string, string[]> = {
-  dep: simData.sim.departureSteps, arr: simData.sim.arrivalSteps, bell: simData.sim.bellSteps, ge: simData.sim.geSteps,
+  dep: simData.sim.departureSteps, arr: simData.sim.arrivalSteps, bell: simData.sim.bellSteps, ge: simData.sim.geSteps, guv: simData.sim.guvenlikSteps, pas: simData.sim.pasaportSteps, spa: simData.sim.spaSteps,
 }
 
 /** Takip edilen kişinin yolculuk adımları (noktalı sıra). */
@@ -232,10 +233,10 @@ export function FollowPanel() {
   const a = live.byId.get(follow)
   if (!a) return null
   const lead = a.kind === 0 && a.party !== a.id ? live.byId.get(a.party) ?? a : a
-  const key = a.kind === 1 ? 'ge' : a.kind === 2 ? 'bell' : lead.journey === 2 ? 'arr' : 'dep'
+  const key = a.kind === 1 ? 'ge' : a.kind === 2 ? 'bell' : a.kind === 4 ? 'guv' : a.kind === 5 ? 'pas' : a.kind === 6 ? 'spa' : lead.journey === 2 ? 'arr' : 'dep'
   const steps = STEPS[key]
   const cur = Math.min(a.kind === 0 ? lead.step : a.step, steps.length - 1)
-  const title = a.kind === 0 ? (lead.journey === 2 ? 'Gelen yolcu deneyimi' : 'Giden yolcu deneyimi') : a.kind === 1 ? 'Yolcu hizmet memuru görevi' : 'Bagaj görevi'
+  const title = a.kind === 0 ? (lead.journey === 2 ? 'Gelen yolcu deneyimi' : 'Giden yolcu deneyimi') : a.kind === 1 ? 'Yolcu hizmet memuru görevi' : a.kind === 4 ? 'Güvenlik görevi' : a.kind === 5 ? 'Pasaport görevi' : a.kind === 6 ? 'Spa görevi' : 'Bagaj görevi'
   return (
     <div className={`pointer-events-auto mx-auto w-[min(760px,92vw)] px-4 py-3 ${panel}`}>
       <div className="flex items-center justify-between gap-3">
@@ -253,7 +254,7 @@ export function FollowPanel() {
           </div>
         ))}
       </div>
-      <div className="mt-2 text-[13px] text-white"><span className="text-white/50">{cur + 1}/{steps.length} · </span>{steps[cur]}</div>
+      <div className="mt-2 text-[13px] text-white"><span className="text-white/50">{cur + 1}/{steps.length} · </span>{steps[cur]}{kontrolYazi(kontroller.get(a.id)) && <span className="text-[#d79a6c]"> · {kontrolYazi(kontroller.get(a.id))}</span>}</div>
     </div>
   )
 }

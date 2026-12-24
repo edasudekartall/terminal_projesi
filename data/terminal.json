@@ -24,8 +24,8 @@
    }
   ],
   "counts": {
-   "items": 517,
-   "catalog": 79,
+   "items": 606,
+   "catalog": 94,
    "walls": 82
   }
  },
@@ -1744,106 +1744,6 @@
    "evidence": "dogrulanmis",
    "source": "sunum s.15 plan çizgisi",
    "area": 35.5
-  },
-  {
-   "id": "mutfak-bati",
-   "name": "Mutfak ve servis",
-   "type": "service",
-   "floorId": "giris",
-   "polygon": [
-    [
-     -36.103,
-     -7.648
-    ],
-    [
-     -35.451,
-     -7.872
-    ],
-    [
-     -34.807,
-     -8.016
-    ],
-    [
-     -34.151,
-     -8.09
-    ],
-    [
-     -33.162,
-     -8.067
-    ],
-    [
-     -32.19,
-     -7.884
-    ],
-    [
-     -31.564,
-     -7.676
-    ],
-    [
-     -30.964,
-     -7.401
-    ],
-    [
-     -30.129,
-     -6.872
-    ],
-    [
-     -27.25,
-     -10.9
-    ],
-    [
-     -26.3,
-     -13.75
-    ],
-    [
-     -26.95,
-     -13.865
-    ],
-    [
-     -27.604,
-     -14.219
-    ],
-    [
-     -28.276,
-     -14.537
-    ],
-    [
-     -29.668,
-     -15.062
-    ],
-    [
-     -30.383,
-     -15.267
-    ],
-    [
-     -31.108,
-     -15.433
-    ],
-    [
-     -31.841,
-     -15.559
-    ],
-    [
-     -32.58,
-     -15.646
-    ],
-    [
-     -33.322,
-     -15.692
-    ],
-    [
-     -33.1,
-     -15.6
-    ],
-    [
-     -33.5,
-     -9.6
-    ]
-   ],
-   "finish": "beton",
-   "evidence": "gorsel_yorum",
-   "source": "sunum s.15 plan çizgisi",
-   "area": 45.0
   },
   {
    "id": "alacarte-bar",
@@ -4286,8 +4186,8 @@
      -17.122
     ],
     [
-     -25.638,
-     -16.707
+     -25.654,
+     -16.715
     ],
     [
      -24.879,
@@ -4394,8 +4294,8 @@
      -16.394
     ],
     [
-     -8.984,
-     -16.878
+     -8.968,
+     -16.886
     ],
     [
      -8.089,
@@ -13864,6 +13764,186 @@
    "note": "Kat planı"
   },
   {
+   "id": "lavabo",
+   "name": "Lavabo dolabı, mermer tezgâh ve ışıklı ayna",
+   "category": "ekipman",
+   "dims": {
+    "w": 0.8,
+    "d": 0.45,
+    "h": 2.0
+   },
+   "model": "proc:lavabo",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "lavabo-cift",
+   "name": "Çift lavabo, mermer tezgâh ve ışıklı ayna",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.7,
+    "d": 0.5,
+    "h": 2.0
+   },
+   "model": "proc:lavabo_cift",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "klozet",
+   "name": "Asma klozet ve gömme rezervuar",
+   "category": "ekipman",
+   "dims": {
+    "w": 0.42,
+    "d": 0.62,
+    "h": 1.1
+   },
+   "model": "proc:klozet",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "dusakabin",
+   "name": "Cam duşakabin, tepe duşu",
+   "category": "ekipman",
+   "dims": {
+    "w": 0.8,
+    "d": 0.9,
+    "h": 2.1
+   },
+   "model": "proc:dusakabin",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "wc-kabini",
+   "name": "WC kabini, ceviz kapılı",
+   "category": "ekipman",
+   "dims": {
+    "w": 0.95,
+    "d": 1.5,
+    "h": 2.1
+   },
+   "model": "proc:wc_kabini",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "gardirop",
+   "name": "Süit gardırobu, ceviz",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.2,
+    "d": 0.6,
+    "h": 2.2
+   },
+   "model": "proc:gardirop",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "mutfak-tezgahi",
+   "name": "Mutfak tezgâhı, eviyeli",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.8,
+    "d": 0.65,
+    "h": 0.92
+   },
+   "model": "proc:mutfak_tezgahi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "mutfak-ocagi",
+   "name": "Endüstriyel ocak ve davlumbaz",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.2,
+    "d": 0.7,
+    "h": 2.1
+   },
+   "model": "proc:mutfak_ocagi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "mutfak-dolabi",
+   "name": "Paslanmaz soğutucu dolap",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.2,
+    "d": 0.7,
+    "h": 2.0
+   },
+   "model": "proc:mutfak_dolabi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "mutfak-adasi",
+   "name": "Hazırlık tezgâhı, tabak ve kaplar",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.8,
+    "d": 0.8,
+    "h": 1.1
+   },
+   "model": "proc:mutfak_adasi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "calisma-masasi",
+   "name": "Çalışma masası, ekran ve koltuk",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.4,
+    "d": 1.25,
+    "h": 1.2
+   },
+   "model": "proc:calisma_masasi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "dosya-dolabi",
+   "name": "Dosya dolabı",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.0,
+    "d": 0.42,
+    "h": 1.9
+   },
+   "model": "proc:dosya_dolabi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "ekip-dolabi",
+   "name": "Personel dolabı, dört gözlü",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.2,
+    "d": 0.48,
+    "h": 1.9
+   },
+   "model": "proc:ekip_dolabi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "bavul-rafi",
+   "name": "Bavul rafı",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.6,
+    "d": 0.6,
+    "h": 1.9
+   },
+   "model": "proc:bavul_rafi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
+   "id": "havlu-rafi",
+   "name": "Havlu ve çarşaf rafı",
+   "category": "ekipman",
+   "dims": {
+    "w": 1.2,
+    "d": 0.45,
+    "h": 1.9
+   },
+   "model": "proc:havlu_rafi",
+   "note": "Belgede yok, varsayım"
+  },
+  {
    "id": "sedan-uzun",
    "name": "Uzun şasi siyah sedan",
    "category": "arac",
@@ -13935,9 +14015,9 @@
    "spaceId": "resepsiyon",
    "floorId": "giris",
    "position": [
-    0.75,
+    0.45,
     0.0,
-    0.75
+    1.199
    ],
    "rotation": 20,
    "evidence": "gorsel_yorum"
@@ -14429,9 +14509,9 @@
    "spaceId": "resepsiyon",
    "floorId": "giris",
    "position": [
-    8.2,
+    7.502,
     0.0,
-    12.2
+    12.667
    ],
    "rotation": 40,
    "evidence": "gorsel_yorum"
@@ -14463,19 +14543,6 @@
    "evidence": "gorsel_yorum"
   },
   {
-   "id": "huni-bahcesi-006",
-   "catalogId": "huni-bahcesi",
-   "spaceId": "resepsiyon",
-   "floorId": "giris",
-   "position": [
-    -1.5,
-    0.0,
-    -2.2
-   ],
-   "rotation": -120,
-   "evidence": "gorsel_yorum"
-  },
-  {
    "id": "kapson-koltuk-005",
    "catalogId": "kapson-koltuk",
    "spaceId": "resepsiyon",
@@ -14494,9 +14561,9 @@
    "spaceId": "resepsiyon",
    "floorId": "giris",
    "position": [
-    5.408,
+    5.547,
     0.0,
-    16.643
+    16.7
    ],
    "rotation": -159.7,
    "evidence": "gorsel_yorum"
@@ -14507,9 +14574,9 @@
    "spaceId": "resepsiyon",
    "floorId": "giris",
    "position": [
-    13.4,
+    13.782,
     0.0,
-    11.2
+    11.582
    ],
    "rotation": 0,
    "evidence": "gorsel_yorum"
@@ -14663,9 +14730,9 @@
    "spaceId": "bekleme",
    "floorId": "giris",
    "position": [
-    -12.331,
+    -12.032,
     0.0,
-    -11.991
+    -11.791
    ],
    "rotation": 0,
    "evidence": "gorsel_yorum"
@@ -14676,9 +14743,9 @@
    "spaceId": "bekleme",
    "floorId": "giris",
    "position": [
-    -10.303,
+    -10.027,
     0.0,
-    -13.773
+    -13.497
    ],
    "rotation": 0,
    "evidence": "gorsel_yorum"
@@ -14689,9 +14756,9 @@
    "spaceId": "bekleme",
    "floorId": "giris",
    "position": [
-    -8.022,
+    -7.805,
     0.0,
-    -15.215
+    -14.891
    ],
    "rotation": 0,
    "evidence": "gorsel_yorum"
@@ -14819,9 +14886,9 @@
    "spaceId": "bekleme",
    "floorId": "giris",
    "position": [
-    -13.4,
+    -13.577,
     0.0,
-    -11.7
+    -11.735
    ],
    "rotation": 0,
    "evidence": "gorsel_yorum"
@@ -15703,9 +15770,9 @@
    "spaceId": "lounge",
    "floorId": "giris",
    "position": [
-    31.738,
+    31.761,
     0.0,
-    3.206
+    3.261
    ],
    "rotation": -165.1,
    "evidence": "gorsel_yorum"
@@ -15924,9 +15991,9 @@
    "spaceId": "lounge",
    "floorId": "giris",
    "position": [
-    36.099,
+    36.311,
     0.0,
-    -1.524
+    -1.312
    ],
    "rotation": 118,
    "evidence": "gorsel_yorum"
@@ -15989,9 +16056,9 @@
    "spaceId": "lounge",
    "floorId": "giris",
    "position": [
-    33.96,
+    33.684,
     0.0,
-    -5.383
+    -5.107
    ],
    "rotation": -54.8,
    "evidence": "gorsel_yorum"
@@ -16392,9 +16459,9 @@
    "spaceId": "alacarte-bar",
    "floorId": "giris",
    "position": [
-    -27.7,
+    -27.589,
     0.0,
-    -9.72
+    -9.674
    ],
    "rotation": 55.3,
    "evidence": "gorsel_yorum"
@@ -16405,9 +16472,9 @@
    "spaceId": "alacarte-bar",
    "floorId": "giris",
    "position": [
-    -26.959,
+    -27.009,
     0.0,
-    -5.5
+    -5.533
    ],
    "rotation": -124.7,
    "evidence": "gorsel_yorum"
@@ -16933,19 +17000,6 @@
    "evidence": "gorsel_yorum"
   },
   {
-   "id": "bordo-koltuk-026",
-   "catalogId": "bordo-koltuk",
-   "spaceId": "alacarte-bar",
-   "floorId": "giris",
-   "position": [
-    -28.769,
-    0.0,
-    -16.665
-   ],
-   "rotation": 68.4,
-   "evidence": "gorsel_yorum"
-  },
-  {
    "id": "bistro-masa-004",
    "catalogId": "bistro-masa",
    "spaceId": "alacarte-bar",
@@ -16977,9 +17031,9 @@
    "spaceId": "alacarte-bar",
    "floorId": "giris",
    "position": [
-    -26.93,
+    -26.209,
     0.0,
-    -15.899
+    -16.197
    ],
    "rotation": 61.0,
    "evidence": "gorsel_yorum"
@@ -17016,7 +17070,7 @@
    "spaceId": "alacarte-bar",
    "floorId": "giris",
    "position": [
-    -25.23,
+    -25.14,
     0.0,
     -14.876
    ],
@@ -17445,11 +17499,11 @@
    "spaceId": "transfer-giris",
    "floorId": "giris",
    "position": [
-    -41.7,
+    -41.28,
     0.0,
-    -4.1
+    -3.86
    ],
-   "rotation": 32,
+   "rotation": 28,
    "evidence": "gorsel_yorum"
   },
   {
@@ -17471,9 +17525,9 @@
    "spaceId": "dutyfree-gelis",
    "floorId": "giris",
    "position": [
-    -38.9,
+    -40.047,
     0.0,
-    10.6
+    11.367
    ],
    "rotation": 20,
    "evidence": "gorsel_yorum"
@@ -17887,9 +17941,9 @@
    "spaceId": "restoran",
    "floorId": "asma",
    "position": [
-    -46.23,
+    -45.781,
     5.5,
-    -9.406
+    -9.106
    ],
    "rotation": 157.4,
    "evidence": "gorsel_yorum"
@@ -17939,9 +17993,9 @@
    "spaceId": "restoran",
    "floorId": "asma",
    "position": [
-    -38.545,
+    -39.054,
     5.5,
-    -12.889
+    -12.38
    ],
    "rotation": -118.6,
    "evidence": "gorsel_yorum"
@@ -18136,7 +18190,7 @@
    "position": [
     -38.95,
     5.5,
-    -9.836
+    -9.626
    ],
    "rotation": -130.9,
    "evidence": "gorsel_yorum"
@@ -18173,9 +18227,9 @@
    "spaceId": "restoran",
    "floorId": "asma",
    "position": [
-    -39.036,
+    -39.206,
     5.5,
-    -11.05
+    -11.22
    ],
    "rotation": -40.9,
    "evidence": "gorsel_yorum"
@@ -18277,9 +18331,9 @@
    "spaceId": "restoran",
    "floorId": "asma",
    "position": [
-    -43.196,
+    -42.772,
     5.5,
-    -4.98
+    -4.697
    ],
    "rotation": 136.2,
    "evidence": "gorsel_yorum"
@@ -18420,9 +18474,9 @@
    "spaceId": "restoran",
    "floorId": "asma",
    "position": [
-    -46.6,
+    -46.448,
     5.5,
-    -8.6
+    -9.365
    ],
    "rotation": 0,
    "evidence": "gorsel_yorum"
@@ -18459,11 +18513,11 @@
    "spaceId": "spa",
    "floorId": "asma",
    "position": [
-    -27.0,
+    -27.49,
     5.5,
-    -10.1
+    -8.59
    ],
-   "rotation": 130,
+   "rotation": 54,
    "evidence": "gorsel_yorum"
   },
   {
@@ -18589,9 +18643,9 @@
    "spaceId": "suit-1",
    "floorId": "asma",
    "position": [
-    -46.36,
+    -46.291,
     5.5,
-    1.352
+    1.518
    ],
    "rotation": 17.4,
    "evidence": "gorsel_yorum"
@@ -18641,9 +18695,9 @@
    "spaceId": "suit-1",
    "floorId": "asma",
    "position": [
-    -47.231,
+    -47.014,
     5.5,
-    3.975
+    3.651
    ],
    "rotation": 115.1,
    "evidence": "gorsel_yorum"
@@ -18706,9 +18760,9 @@
    "spaceId": "suit-1",
    "floorId": "asma",
    "position": [
-    -44.181,
+    -44.256,
     5.5,
-    5.658
+    5.608
    ],
    "rotation": -146.1,
    "evidence": "gorsel_yorum"
@@ -18771,9 +18825,9 @@
    "spaceId": "suit-2",
    "floorId": "asma",
    "position": [
-    -42.912,
+    -42.801,
     5.5,
-    6.703
+    6.749
    ],
    "rotation": 46.2,
    "evidence": "gorsel_yorum"
@@ -18810,9 +18864,9 @@
    "spaceId": "suit-2",
    "floorId": "asma",
    "position": [
-    -41.531,
+    -40.831,
     5.5,
-    7.438
+    6.39
    ],
    "rotation": -39.8,
    "evidence": "gorsel_yorum"
@@ -18823,9 +18877,9 @@
    "spaceId": "suit-2",
    "floorId": "asma",
    "position": [
-    -42.218,
+    -42.079,
     5.5,
-    8.426
+    8.483
    ],
    "rotation": 140.2,
    "evidence": "gorsel_yorum"
@@ -18875,9 +18929,9 @@
    "spaceId": "suit-2",
    "floorId": "asma",
    "position": [
-    -40.091,
+    -40.179,
     5.5,
-    9.262
+    9.244
    ],
    "rotation": -121.7,
    "evidence": "gorsel_yorum"
@@ -19005,9 +19059,9 @@
    "spaceId": "suit-3",
    "floorId": "asma",
    "position": [
-    -37.099,
+    -37.248,
     5.5,
-    12.325
+    11.965
    ],
    "rotation": 168.2,
    "evidence": "gorsel_yorum"
@@ -19070,9 +19124,9 @@
    "spaceId": "suit-3",
    "floorId": "asma",
    "position": [
-    -33.257,
+    -33.34,
     5.5,
-    10.889
+    10.923
    ],
    "rotation": -90.1,
    "evidence": "gorsel_yorum"
@@ -19187,9 +19241,9 @@
    "spaceId": "suit-4",
    "floorId": "asma",
    "position": [
-    -24.988,
+    -25.371,
     5.5,
-    9.766
+    9.69
    ],
    "rotation": -142.0,
    "evidence": "gorsel_yorum"
@@ -19317,9 +19371,9 @@
    "spaceId": "suit-5",
    "floorId": "asma",
    "position": [
-    21.976,
+    22.549,
     3.5,
-    10.751
+    11.324
    ],
    "rotation": 57.2,
    "evidence": "gorsel_yorum"
@@ -19343,24 +19397,11 @@
    "spaceId": "suit-5",
    "floorId": "asma",
    "position": [
-    20.414,
+    20.614,
     3.5,
-    11.256
+    11.389
    ],
    "rotation": 51.5,
-   "evidence": "gorsel_yorum"
-  },
-  {
-   "id": "kanepe-kavisli-002",
-   "catalogId": "kanepe-kavisli",
-   "spaceId": "suit-5",
-   "floorId": "asma",
-   "position": [
-    23.85,
-    3.5,
-    11.405
-   ],
-   "rotation": -26.8,
    "evidence": "gorsel_yorum"
   },
   {
@@ -19369,9 +19410,9 @@
    "spaceId": "suit-5",
    "floorId": "asma",
    "position": [
-    23.403,
+    23.702,
     3.5,
-    12.522
+    12.722
    ],
    "rotation": 153.2,
    "evidence": "gorsel_yorum"
@@ -19421,9 +19462,9 @@
    "spaceId": "suit-5",
    "floorId": "asma",
    "position": [
-    26.098,
+    26.01,
     3.5,
-    12.977
+    12.995
    ],
    "rotation": -106.7,
    "evidence": "gorsel_yorum"
@@ -19486,7 +19527,7 @@
    "spaceId": "suit-6",
    "floorId": "asma",
    "position": [
-    27.743,
+    27.863,
     3.5,
     12.978
    ],
@@ -19520,25 +19561,12 @@
    "evidence": "gorsel_yorum"
   },
   {
-   "id": "kanepe-kavisli-003",
-   "catalogId": "kanepe-kavisli",
-   "spaceId": "suit-6",
-   "floorId": "asma",
-   "position": [
-    29.085,
-    3.5,
-    12.669
-   ],
-   "rotation": -1.3,
-   "evidence": "gorsel_yorum"
-  },
-  {
    "id": "beyaz-sehpa-003",
    "catalogId": "beyaz-sehpa",
    "spaceId": "suit-6",
    "floorId": "asma",
    "position": [
-    29.162,
+    29.522,
     3.5,
     13.87
    ],
@@ -19590,9 +19618,9 @@
    "spaceId": "suit-6",
    "floorId": "asma",
    "position": [
-    31.147,
+    31.072,
     3.5,
-    13.231
+    13.281
    ],
    "rotation": -84.1,
    "evidence": "gorsel_yorum"
@@ -19655,7 +19683,7 @@
    "spaceId": "suit-7",
    "floorId": "asma",
    "position": [
-    32.666,
+    32.786,
     3.5,
     12.601
    ],
@@ -19681,9 +19709,9 @@
    "spaceId": "suit-7",
    "floorId": "asma",
    "position": [
-    32.075,
+    32.108,
     3.5,
-    14.133
+    14.183
    ],
    "rotation": 102.5,
    "evidence": "gorsel_yorum"
@@ -19694,7 +19722,7 @@
    "spaceId": "suit-7",
    "floorId": "asma",
    "position": [
-    34.699,
+    34.879,
     3.5,
     11.39
    ],
@@ -19759,9 +19787,9 @@
    "spaceId": "suit-7",
    "floorId": "asma",
    "position": [
-    37.623,
+    37.589,
     3.5,
-    10.292
+    10.375
    ],
    "rotation": -52.1,
    "evidence": "gorsel_yorum"
@@ -19889,7 +19917,7 @@
    "spaceId": "suit-8",
    "floorId": "asma",
    "position": [
-    41.089,
+    40.699,
     3.5,
     9.197
    ],
@@ -19956,7 +19984,7 @@
    "position": [
     41.037,
     3.5,
-    5.735
+    5.825
    ],
    "rotation": -26.6,
    "evidence": "gorsel_yorum"
@@ -20573,6 +20601,1215 @@
    "evidence": "gorsel_yorum"
   },
   {
+   "id": "dusakabin-001",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-1",
+   "floorId": "asma",
+   "position": [
+    -41.877,
+    5.5,
+    3.508
+   ],
+   "rotation": -142.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-001",
+   "catalogId": "klozet",
+   "spaceId": "suit-1",
+   "floorId": "asma",
+   "position": [
+    -41.215,
+    5.5,
+    3.178
+   ],
+   "rotation": -142.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-001",
+   "catalogId": "lavabo",
+   "spaceId": "suit-1",
+   "floorId": "asma",
+   "position": [
+    -40.588,
+    5.5,
+    2.805
+   ],
+   "rotation": -142.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-002",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-2",
+   "floorId": "asma",
+   "position": [
+    -41.085,
+    5.5,
+    4.502
+   ],
+   "rotation": 131.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-002",
+   "catalogId": "klozet",
+   "spaceId": "suit-2",
+   "floorId": "asma",
+   "position": [
+    -39.215,
+    5.5,
+    3.287
+   ],
+   "rotation": -45.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-002",
+   "catalogId": "lavabo",
+   "spaceId": "suit-2",
+   "floorId": "asma",
+   "position": [
+    -39.998,
+    5.5,
+    3.338
+   ],
+   "rotation": 38.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-003",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-3",
+   "floorId": "asma",
+   "position": [
+    -34.668,
+    5.5,
+    7.667
+   ],
+   "rotation": -92.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-003",
+   "catalogId": "klozet",
+   "spaceId": "suit-3",
+   "floorId": "asma",
+   "position": [
+    -34.502,
+    5.5,
+    6.947
+   ],
+   "rotation": -92.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-003",
+   "catalogId": "lavabo",
+   "spaceId": "suit-3",
+   "floorId": "asma",
+   "position": [
+    -34.392,
+    5.5,
+    6.225
+   ],
+   "rotation": -92.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-004",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-4",
+   "floorId": "asma",
+   "position": [
+    -29.319,
+    5.5,
+    6.711
+   ],
+   "rotation": 114.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-004",
+   "catalogId": "klozet",
+   "spaceId": "suit-4",
+   "floorId": "asma",
+   "position": [
+    -29.743,
+    5.5,
+    6.104
+   ],
+   "rotation": 114.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-004",
+   "catalogId": "lavabo",
+   "spaceId": "suit-4",
+   "floorId": "asma",
+   "position": [
+    -30.116,
+    5.5,
+    5.475
+   ],
+   "rotation": 114.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-005",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-5",
+   "floorId": "asma",
+   "position": [
+    26.371,
+    3.5,
+    10.427
+   ],
+   "rotation": 163.8,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-005",
+   "catalogId": "klozet",
+   "spaceId": "suit-5",
+   "floorId": "asma",
+   "position": [
+    25.664,
+    3.5,
+    10.344
+   ],
+   "rotation": 159.7,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-005",
+   "catalogId": "lavabo",
+   "spaceId": "suit-5",
+   "floorId": "asma",
+   "position": [
+    26.883,
+    3.5,
+    9.131
+   ],
+   "rotation": -103.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-006",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-6",
+   "floorId": "asma",
+   "position": [
+    30.199,
+    3.5,
+    10.795
+   ],
+   "rotation": -174.8,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-006",
+   "catalogId": "klozet",
+   "spaceId": "suit-6",
+   "floorId": "asma",
+   "position": [
+    29.512,
+    3.5,
+    10.977
+   ],
+   "rotation": -178.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-006",
+   "catalogId": "lavabo",
+   "spaceId": "suit-6",
+   "floorId": "asma",
+   "position": [
+    30.209,
+    3.5,
+    9.418
+   ],
+   "rotation": -82.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-007",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-7",
+   "floorId": "asma",
+   "position": [
+    35.229,
+    3.5,
+    8.948
+   ],
+   "rotation": -144.9,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-007",
+   "catalogId": "klozet",
+   "spaceId": "suit-7",
+   "floorId": "asma",
+   "position": [
+    34.722,
+    3.5,
+    9.448
+   ],
+   "rotation": -149.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-007",
+   "catalogId": "lavabo",
+   "spaceId": "suit-7",
+   "floorId": "asma",
+   "position": [
+    34.555,
+    3.5,
+    7.743
+   ],
+   "rotation": -52.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-008",
+   "catalogId": "dusakabin",
+   "spaceId": "suit-8",
+   "floorId": "asma",
+   "position": [
+    38.506,
+    3.5,
+    5.164
+   ],
+   "rotation": -116.9,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "klozet-008",
+   "catalogId": "klozet",
+   "spaceId": "suit-8",
+   "floorId": "asma",
+   "position": [
+    38.291,
+    3.5,
+    5.84
+   ],
+   "rotation": -121.2,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-008",
+   "catalogId": "lavabo",
+   "spaceId": "suit-8",
+   "floorId": "asma",
+   "position": [
+    37.363,
+    3.5,
+    4.411
+   ],
+   "rotation": -24.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-001",
+   "catalogId": "gardirop",
+   "spaceId": "suit-1",
+   "floorId": "asma",
+   "position": [
+    -43.667,
+    5.5,
+    0.718
+   ],
+   "rotation": 12.2,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-002",
+   "catalogId": "gardirop",
+   "spaceId": "suit-2",
+   "floorId": "asma",
+   "position": [
+    -38.902,
+    5.5,
+    6.896
+   ],
+   "rotation": -117.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-003",
+   "catalogId": "gardirop",
+   "spaceId": "suit-3",
+   "floorId": "asma",
+   "position": [
+    -33.482,
+    5.5,
+    8.281
+   ],
+   "rotation": -86.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-004",
+   "catalogId": "gardirop",
+   "spaceId": "suit-4",
+   "floorId": "asma",
+   "position": [
+    -25.904,
+    5.5,
+    4.563
+   ],
+   "rotation": -38.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-005",
+   "catalogId": "gardirop",
+   "spaceId": "suit-5",
+   "floorId": "asma",
+   "position": [
+    23.419,
+    3.5,
+    9.275
+   ],
+   "rotation": 37.3,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-006",
+   "catalogId": "gardirop",
+   "spaceId": "suit-6",
+   "floorId": "asma",
+   "position": [
+    27.409,
+    3.5,
+    10.584
+   ],
+   "rotation": 77.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-007",
+   "catalogId": "gardirop",
+   "spaceId": "suit-7",
+   "floorId": "asma",
+   "position": [
+    31.437,
+    3.5,
+    10.512
+   ],
+   "rotation": 100.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "gardirop-008",
+   "catalogId": "gardirop",
+   "spaceId": "suit-8",
+   "floorId": "asma",
+   "position": [
+    36.664,
+    3.5,
+    8.095
+   ],
+   "rotation": 132.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "taba-berjer-009",
+   "catalogId": "taba-berjer",
+   "spaceId": "suit-5",
+   "floorId": "asma",
+   "position": [
+    20.845,
+    3.5,
+    12.968
+   ],
+   "rotation": -180,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "taba-berjer-010",
+   "catalogId": "taba-berjer",
+   "spaceId": "suit-6",
+   "floorId": "asma",
+   "position": [
+    27.22,
+    3.5,
+    15.546
+   ],
+   "rotation": -180,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-001",
+   "catalogId": "wc-kabini",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    32.172,
+    0.0,
+    13.691
+   ],
+   "rotation": -74.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-002",
+   "catalogId": "wc-kabini",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    31.873,
+    0.0,
+    12.65
+   ],
+   "rotation": -74.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-003",
+   "catalogId": "wc-kabini",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    30.209,
+    0.0,
+    13.824
+   ],
+   "rotation": -175.9,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-004",
+   "catalogId": "wc-kabini",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    29.072,
+    0.0,
+    13.854
+   ],
+   "rotation": 179.1,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-005",
+   "catalogId": "wc-kabini",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    27.934,
+    0.0,
+    13.792
+   ],
+   "rotation": 174.3,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-cift-001",
+   "catalogId": "lavabo-cift",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    26.487,
+    0.0,
+    14.058
+   ],
+   "rotation": 168.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-cift-002",
+   "catalogId": "lavabo-cift",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    25.273,
+    0.0,
+    13.108
+   ],
+   "rotation": 71.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-009",
+   "catalogId": "lavabo",
+   "spaceId": "wc-dogu",
+   "floorId": "giris",
+   "position": [
+    25.68,
+    0.0,
+    11.848
+   ],
+   "rotation": 71.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-006",
+   "catalogId": "wc-kabini",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -38.402,
+    0.0,
+    10.206
+   ],
+   "rotation": 66.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-007",
+   "catalogId": "wc-kabini",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -37.963,
+    0.0,
+    9.219
+   ],
+   "rotation": 66.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-008",
+   "catalogId": "wc-kabini",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -36.471,
+    0.0,
+    10.609
+   ],
+   "rotation": 168.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-009",
+   "catalogId": "wc-kabini",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -35.353,
+    0.0,
+    10.793
+   ],
+   "rotation": 173.1,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-cift-003",
+   "catalogId": "lavabo-cift",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -34.164,
+    0.0,
+    9.922
+   ],
+   "rotation": -90.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-010",
+   "catalogId": "wc-kabini",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -32.926,
+    0.0,
+    11.051
+   ],
+   "rotation": 90.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-011",
+   "catalogId": "wc-kabini",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -32.935,
+    0.0,
+    9.969
+   ],
+   "rotation": 90.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "wc-kabini-012",
+   "catalogId": "wc-kabini",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -30.622,
+    0.0,
+    10.607
+   ],
+   "rotation": -72.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-cift-004",
+   "catalogId": "lavabo-cift",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -30.579,
+    0.0,
+    9.081
+   ],
+   "rotation": -72.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-009",
+   "catalogId": "dusakabin",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -29.198,
+    0.0,
+    10.305
+   ],
+   "rotation": 108.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-010",
+   "catalogId": "dusakabin",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -29.465,
+    0.0,
+    9.507
+   ],
+   "rotation": 108.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-011",
+   "catalogId": "dusakabin",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -27.925,
+    0.0,
+    9.804
+   ],
+   "rotation": -153.7,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-012",
+   "catalogId": "dusakabin",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -27.106,
+    0.0,
+    9.364
+   ],
+   "rotation": -149.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dusakabin-013",
+   "catalogId": "dusakabin",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -26.325,
+    0.0,
+    8.863
+   ],
+   "rotation": -145.3,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-cift-005",
+   "catalogId": "lavabo-cift",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -25.102,
+    0.0,
+    8.149
+   ],
+   "rotation": -139.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "havlu-rafi-001",
+   "catalogId": "havlu-rafi",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -24.432,
+    0.0,
+    6.602
+   ],
+   "rotation": -41.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "ekip-dolabi-001",
+   "catalogId": "ekip-dolabi",
+   "spaceId": "dus-wc-bati",
+   "floorId": "giris",
+   "position": [
+    -25.433,
+    0.0,
+    5.736
+   ],
+   "rotation": -41.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-ocagi-001",
+   "catalogId": "mutfak-ocagi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -32.468,
+    5.5,
+    -18.029
+   ],
+   "rotation": -5.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-ocagi-002",
+   "catalogId": "mutfak-ocagi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -33.756,
+    5.5,
+    -18.088
+   ],
+   "rotation": -0.1,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-tezgahi-001",
+   "catalogId": "mutfak-tezgahi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -31.194,
+    5.5,
+    -17.191
+   ],
+   "rotation": -93.3,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-tezgahi-002",
+   "catalogId": "mutfak-tezgahi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -31.329,
+    5.5,
+    -15.282
+   ],
+   "rotation": -94.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-dolabi-001",
+   "catalogId": "mutfak-dolabi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -35.047,
+    5.5,
+    -18.036
+   ],
+   "rotation": 4.3,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-dolabi-002",
+   "catalogId": "mutfak-dolabi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -31.477,
+    5.5,
+    -13.728
+   ],
+   "rotation": -94.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-adasi-001",
+   "catalogId": "mutfak-adasi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -33.866,
+    5.5,
+    -10.95
+   ],
+   "rotation": 90,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-adasi-002",
+   "catalogId": "mutfak-adasi",
+   "spaceId": "mutfak-asma",
+   "floorId": "asma",
+   "position": [
+    -34.166,
+    5.5,
+    -14.85
+   ],
+   "rotation": 90,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "calisma-masasi-001",
+   "catalogId": "calisma-masasi",
+   "spaceId": "ofis",
+   "floorId": "giris",
+   "position": [
+    17.121,
+    0.0,
+    6.976
+   ],
+   "rotation": 127.1,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "calisma-masasi-002",
+   "catalogId": "calisma-masasi",
+   "spaceId": "ofis",
+   "floorId": "giris",
+   "position": [
+    16.701,
+    0.0,
+    5.294
+   ],
+   "rotation": 60.8,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "calisma-masasi-003",
+   "catalogId": "calisma-masasi",
+   "spaceId": "ofis",
+   "floorId": "giris",
+   "position": [
+    17.7,
+    0.0,
+    3.981
+   ],
+   "rotation": 38.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dosya-dolabi-001",
+   "catalogId": "dosya-dolabi",
+   "spaceId": "ofis",
+   "floorId": "giris",
+   "position": [
+    18.392,
+    0.0,
+    7.298
+   ],
+   "rotation": -146.2,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dosya-dolabi-002",
+   "catalogId": "dosya-dolabi",
+   "spaceId": "ofis",
+   "floorId": "giris",
+   "position": [
+    19.266,
+    0.0,
+    6.673
+   ],
+   "rotation": -143.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "calisma-masasi-004",
+   "catalogId": "calisma-masasi",
+   "spaceId": null,
+   "floorId": "giris",
+   "position": [
+    9.834,
+    0.0,
+    12.301
+   ],
+   "rotation": -146.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dosya-dolabi-003",
+   "catalogId": "dosya-dolabi",
+   "spaceId": null,
+   "floorId": "giris",
+   "position": [
+    8.571,
+    0.0,
+    11.744
+   ],
+   "rotation": 123.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "bavul-rafi-001",
+   "catalogId": "bavul-rafi",
+   "spaceId": null,
+   "floorId": "giris",
+   "position": [
+    11.32,
+    0.0,
+    11.711
+   ],
+   "rotation": -146.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "bavul-rafi-002",
+   "catalogId": "bavul-rafi",
+   "spaceId": null,
+   "floorId": "giris",
+   "position": [
+    12.67,
+    0.0,
+    10.701
+   ],
+   "rotation": -146.3,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-tezgahi-003",
+   "catalogId": "mutfak-tezgahi",
+   "spaceId": "crew-lounge",
+   "floorId": "giris",
+   "position": [
+    34.103,
+    0.0,
+    13.382
+   ],
+   "rotation": -159.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "ekip-dolabi-002",
+   "catalogId": "ekip-dolabi",
+   "spaceId": "crew-lounge",
+   "floorId": "giris",
+   "position": [
+    35.653,
+    0.0,
+    12.809
+   ],
+   "rotation": -152.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "ekip-dolabi-003",
+   "catalogId": "ekip-dolabi",
+   "spaceId": "crew-lounge",
+   "floorId": "giris",
+   "position": [
+    36.778,
+    0.0,
+    12.156
+   ],
+   "rotation": -147.1,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "bavul-rafi-003",
+   "catalogId": "bavul-rafi",
+   "spaceId": "bagaj-tarama",
+   "floorId": "giris",
+   "position": [
+    43.909,
+    0.0,
+    6.738
+   ],
+   "rotation": -113.3,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "bavul-rafi-004",
+   "catalogId": "bavul-rafi",
+   "spaceId": "bagaj-tarama",
+   "floorId": "giris",
+   "position": [
+    43.126,
+    0.0,
+    8.321
+   ],
+   "rotation": -119.5,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "mutfak-tezgahi-004",
+   "catalogId": "mutfak-tezgahi",
+   "spaceId": "cabin-crew",
+   "floorId": "asma",
+   "position": [
+    -27.923,
+    5.5,
+    -4.605
+   ],
+   "rotation": 90.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "ekip-dolabi-004",
+   "catalogId": "ekip-dolabi",
+   "spaceId": "cabin-crew",
+   "floorId": "asma",
+   "position": [
+    -27.996,
+    5.5,
+    -3.043
+   ],
+   "rotation": 90.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "ekip-dolabi-005",
+   "catalogId": "ekip-dolabi",
+   "spaceId": "cabin-crew",
+   "floorId": "asma",
+   "position": [
+    -27.986,
+    5.5,
+    -1.723
+   ],
+   "rotation": 90.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "ekip-dolabi-006",
+   "catalogId": "ekip-dolabi",
+   "spaceId": "cabin-crew",
+   "floorId": "asma",
+   "position": [
+    -27.976,
+    5.5,
+    -0.402
+   ],
+   "rotation": 90.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "lavabo-010",
+   "catalogId": "lavabo",
+   "spaceId": "spa",
+   "floorId": "asma",
+   "position": [
+    -20.689,
+    5.5,
+    -11.572
+   ],
+   "rotation": -62.4,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "havlu-rafi-002",
+   "catalogId": "havlu-rafi",
+   "spaceId": "spa",
+   "floorId": "asma",
+   "position": [
+    -21.363,
+    5.5,
+    -12.49
+   ],
+   "rotation": -48.6,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "masaj-yatagi-002",
+   "catalogId": "masaj-yatagi",
+   "spaceId": "spa",
+   "floorId": "asma",
+   "position": [
+    -23.031,
+    5.5,
+    -11.911
+   ],
+   "rotation": 45,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "abdest-unitesi-002",
+   "catalogId": "abdest-unitesi",
+   "spaceId": "mescit-asma",
+   "floorId": "asma",
+   "position": [
+    -30.164,
+    5.5,
+    -14.737
+   ],
+   "rotation": 86.7,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "ampullu-ayna-002",
+   "catalogId": "ampullu-ayna",
+   "spaceId": "mescit-asma",
+   "floorId": "asma",
+   "position": [
+    -29.051,
+    5.5,
+    -13.67
+   ],
+   "rotation": -180.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "havlu-rafi-003",
+   "catalogId": "havlu-rafi",
+   "spaceId": "merdiven-asma",
+   "floorId": "asma",
+   "position": [
+    -28.763,
+    5.5,
+    10.112
+   ],
+   "rotation": -66.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "havlu-rafi-004",
+   "catalogId": "havlu-rafi",
+   "spaceId": "merdiven-asma",
+   "floorId": "asma",
+   "position": [
+    -29.302,
+    5.5,
+    8.902
+   ],
+   "rotation": -66.0,
+   "evidence": "varsayim"
+  },
+  {
+   "id": "dosya-dolabi-004",
+   "catalogId": "dosya-dolabi",
+   "spaceId": "merdiven-asma",
+   "floorId": "asma",
+   "position": [
+    -29.778,
+    5.5,
+    7.796
+   ],
+   "rotation": -66.0,
+   "evidence": "varsayim"
+  },
+  {
    "id": "sedan-uzun-001",
    "catalogId": "sedan-uzun",
    "spaceId": null,
@@ -20735,11 +21972,6 @@
     0.0,
     2.0
    ],
-   "X2": [
-    -8.6,
-    0.0,
-    -0.9
-   ],
    "X3": [
     -10.7,
     0.0,
@@ -20749,6 +21981,66 @@
     -10.6,
     0.0,
     -6.4
+   ],
+   "XP1": [
+    -6.85,
+    0.0,
+    -0.95
+   ],
+   "XP2": [
+    -8.57,
+    0.0,
+    -3.16
+   ],
+   "HW": [
+    -8.3,
+    0.0,
+    4.1
+   ],
+   "HG0": [
+    -7.24,
+    0.0,
+    3.42
+   ],
+   "HC0": [
+    -12.01,
+    0.0,
+    -4.15
+   ],
+   "HG1": [
+    -10.49,
+    0.0,
+    5.22
+   ],
+   "HC1": [
+    -15.26,
+    0.0,
+    -2.35
+   ],
+   "KB0": [
+    -4.5,
+    0.0,
+    5.21
+   ],
+   "KB1": [
+    -7.6,
+    0.0,
+    7.46
+   ],
+   "KB2": [
+    -47.2,
+    0.0,
+    -1.21
+   ],
+   "KB3": [
+    -42.8,
+    0.0,
+    1.43
+   ],
+   "KB4": [
+    -45.0,
+    0.0,
+    3.93
    ],
    "K2": [
     -10.0,
@@ -21055,10 +22347,20 @@
     0.0,
     13.07
    ],
-   "X": [
-    39.66,
+   "XW": [
+    40.0,
     0.0,
-    8.6
+    11.6
+   ],
+   "X": [
+    39.11,
+    0.0,
+    9.59
+   ],
+   "XT": [
+    36.32,
+    0.0,
+    5.44
    ],
    "X_o": [
     44.8,
@@ -21286,44 +22588,159 @@
     6.6
    ],
    "r15_0": [
-    39.2,
+    -44.4,
     0.0,
-    11.0
+    0.4
    ],
-   "r15_1": [
-    39.2,
+   "MA0": [
+    -32.84,
     0.0,
-    9.2
+    -6.5
    ],
-   "r15_2": [
-    39.2,
+   "MA1": [
+    -34.6,
     0.0,
-    9.0
+    -6.53
    ],
-   "r15_3": [
-    39.4,
+   "MA2": [
+    -34.98,
     0.0,
-    8.8
+    -4.65
    ],
-   "r16_0": [
-    39.6,
+   "MB0": [
+    -35.23,
     0.0,
-    8.8
+    -4.49
    ],
-   "r16_1": [
-    39.4,
-    0.0,
-    9.0
+   "MB1": [
+    -35.83,
+    0.275,
+    -4.03
    ],
-   "r16_2": [
-    39.2,
-    0.0,
-    9.2
+   "MB2": [
+    -36.29,
+    0.55,
+    -3.44
    ],
-   "r16_3": [
-    40.6,
-    0.0,
-    11.0
+   "MB3": [
+    -36.57,
+    0.825,
+    -2.74
+   ],
+   "MB4": [
+    -36.67,
+    1.1,
+    -2.0
+   ],
+   "MB5": [
+    -36.57,
+    1.375,
+    -1.26
+   ],
+   "MB6": [
+    -36.29,
+    1.65,
+    -0.56
+   ],
+   "MB7": [
+    -35.83,
+    1.925,
+    0.03
+   ],
+   "MB8": [
+    -35.23,
+    2.2,
+    0.49
+   ],
+   "MB9": [
+    -34.54,
+    2.475,
+    0.77
+   ],
+   "MB10": [
+    -33.8,
+    2.75,
+    0.87
+   ],
+   "MB11": [
+    -33.06,
+    3.025,
+    0.77
+   ],
+   "MB12": [
+    -32.36,
+    3.3,
+    0.49
+   ],
+   "MB13": [
+    -31.77,
+    3.575,
+    0.03
+   ],
+   "MB14": [
+    -31.31,
+    3.85,
+    -0.57
+   ],
+   "MB15": [
+    -31.03,
+    4.125,
+    -1.26
+   ],
+   "MB16": [
+    -30.93,
+    4.4,
+    -2.0
+   ],
+   "MB17": [
+    -31.03,
+    4.675,
+    -2.74
+   ],
+   "MB18": [
+    -31.31,
+    4.95,
+    -3.43
+   ],
+   "MB19": [
+    -31.77,
+    5.225,
+    -4.03
+   ],
+   "MB20": [
+    -32.36,
+    5.5,
+    -4.49
+   ],
+   "MU0": [
+    -32.64,
+    5.5,
+    -5.19
+   ],
+   "MU1": [
+    -32.0,
+    5.5,
+    -6.45
+   ],
+   "MU2": [
+    -30.71,
+    5.5,
+    -5.68
+   ],
+   "MK": [
+    -29.89,
+    5.5,
+    -4.95
+   ],
+   "MI": [
+    -28.0,
+    5.5,
+    -6.26
+   ],
+   "SM": [
+    -24.2,
+    5.5,
+    -9.3
    ]
   },
   "edges": [
@@ -21400,6 +22817,14 @@
     "H1"
    ],
    [
+    "HC0",
+    "K1"
+   ],
+   [
+    "HC1",
+    "K1"
+   ],
+   [
     "H2",
     "PD"
    ],
@@ -21413,15 +22838,39 @@
    ],
    [
     "X1",
-    "X2"
+    "XP1"
    ],
    [
-    "X2",
+    "XP1",
+    "XP2"
+   ],
+   [
+    "XP2",
     "X3"
    ],
    [
     "X3",
     "K1"
+   ],
+   [
+    "PD2",
+    "HG0"
+   ],
+   [
+    "PD2",
+    "HW"
+   ],
+   [
+    "HW",
+    "HG1"
+   ],
+   [
+    "KB0",
+    "PD"
+   ],
+   [
+    "KB1",
+    "PD"
    ],
    [
     "K1",
@@ -21800,6 +23249,22 @@
     "GL0"
    ],
    [
+    "KB2",
+    "PA"
+   ],
+   [
+    "KB3",
+    "r15_0"
+   ],
+   [
+    "r15_0",
+    "PA2"
+   ],
+   [
+    "KB4",
+    "PA2"
+   ],
+   [
     "B",
     "X_a"
    ],
@@ -21833,43 +23298,139 @@
    ],
    [
     "X_h",
-    "r15_0"
+    "XW"
    ],
    [
-    "r15_0",
-    "r15_1"
-   ],
-   [
-    "r15_1",
-    "r15_2"
-   ],
-   [
-    "r15_2",
-    "r15_3"
-   ],
-   [
-    "r15_3",
+    "XW",
     "X"
    ],
    [
     "X",
-    "r16_0"
+    "XT"
    ],
    [
-    "r16_0",
-    "r16_1"
-   ],
-   [
-    "r16_1",
-    "r16_2"
-   ],
-   [
-    "r16_2",
-    "r16_3"
-   ],
-   [
-    "r16_3",
+    "XW",
     "X_o"
+   ],
+   [
+    "W_f",
+    "MA0"
+   ],
+   [
+    "MA0",
+    "MA1"
+   ],
+   [
+    "MA1",
+    "MA2"
+   ],
+   [
+    "MA2",
+    "MB0"
+   ],
+   [
+    "MB0",
+    "MB1"
+   ],
+   [
+    "MB1",
+    "MB2"
+   ],
+   [
+    "MB2",
+    "MB3"
+   ],
+   [
+    "MB3",
+    "MB4"
+   ],
+   [
+    "MB4",
+    "MB5"
+   ],
+   [
+    "MB5",
+    "MB6"
+   ],
+   [
+    "MB6",
+    "MB7"
+   ],
+   [
+    "MB7",
+    "MB8"
+   ],
+   [
+    "MB8",
+    "MB9"
+   ],
+   [
+    "MB9",
+    "MB10"
+   ],
+   [
+    "MB10",
+    "MB11"
+   ],
+   [
+    "MB11",
+    "MB12"
+   ],
+   [
+    "MB12",
+    "MB13"
+   ],
+   [
+    "MB13",
+    "MB14"
+   ],
+   [
+    "MB14",
+    "MB15"
+   ],
+   [
+    "MB15",
+    "MB16"
+   ],
+   [
+    "MB16",
+    "MB17"
+   ],
+   [
+    "MB17",
+    "MB18"
+   ],
+   [
+    "MB18",
+    "MB19"
+   ],
+   [
+    "MB19",
+    "MB20"
+   ],
+   [
+    "MB20",
+    "MU0"
+   ],
+   [
+    "MU0",
+    "MU1"
+   ],
+   [
+    "MU1",
+    "MU2"
+   ],
+   [
+    "MU2",
+    "MK"
+   ],
+   [
+    "MK",
+    "MI"
+   ],
+   [
+    "MI",
+    "SM"
    ]
   ],
   "routes": {
@@ -22142,6 +23703,315 @@
     ]
    ]
   },
+  "kontrol": {
+   "evidence": "varsayim",
+   "hatlar": [
+    {
+     "esya": "xray-hatti-001",
+     "giris": "HG0",
+     "cikis": "HC0",
+     "sira": [
+      [
+       -6.431,
+       2.911
+      ],
+      [
+       -7.241,
+       3.417
+      ],
+      [
+       -7.99,
+       4.002
+      ]
+     ],
+     "koseOn": [
+      -6.715,
+      2.499
+     ],
+     "koy": [
+      -7.515,
+      1.474
+     ],
+     "kapiOn": [
+      -7.897,
+      -0.004
+     ],
+     "kapiSon": [
+      -9.282,
+      -1.778
+     ],
+     "arama": [
+      -9.621,
+      -2.211
+     ],
+     "al": [
+      -10.84,
+      -2.781
+     ],
+     "koseSon": [
+      -11.64,
+      -3.805
+     ],
+     "dagil": [
+      [
+       -11.285,
+       -4.845
+      ],
+      [
+       -12.844,
+       -3.754
+      ],
+      [
+       -12.218,
+       -4.496
+      ]
+     ],
+     "bantYon": -0.908,
+     "gecisYon": -2.478,
+     "aramaYon": 2.52
+    },
+    {
+     "esya": "xray-hatti-002",
+     "giris": "HG1",
+     "cikis": "HC1",
+     "sira": [
+      [
+       -9.681,
+       4.711
+      ],
+      [
+       -10.491,
+       5.217
+      ],
+      [
+       -11.24,
+       5.802
+      ]
+     ],
+     "koseOn": [
+      -9.965,
+      4.299
+     ],
+     "koy": [
+      -10.765,
+      3.274
+     ],
+     "kapiOn": [
+      -11.013,
+      1.691
+     ],
+     "kapiSon": [
+      -12.398,
+      -0.082
+     ],
+     "arama": [
+      -12.737,
+      -0.516
+     ],
+     "al": [
+      -14.09,
+      -0.981
+     ],
+     "koseSon": [
+      -14.89,
+      -2.005
+     ],
+     "dagil": [
+      [
+       -14.535,
+       -3.045
+      ],
+      [
+       -16.094,
+       -1.954
+      ],
+      [
+       -15.468,
+       -2.696
+      ]
+     ],
+     "bantYon": -0.908,
+     "gecisYon": -2.478,
+     "aramaYon": 2.52
+    }
+   ],
+   "kabinler": [
+    {
+     "esya": "pasaport-kabini-001",
+     "dugum": "KB0",
+     "gelis": false,
+     "yon": -2.489
+    },
+    {
+     "esya": "pasaport-kabini-002",
+     "dugum": "KB1",
+     "gelis": false,
+     "yon": -2.489
+    },
+    {
+     "esya": "pasaport-kabini-003",
+     "dugum": "KB2",
+     "gelis": true,
+     "yon": -0.524
+    },
+    {
+     "esya": "pasaport-kabini-004",
+     "dugum": "KB3",
+     "gelis": true,
+     "yon": -0.698
+    },
+    {
+     "esya": "pasaport-kabini-005",
+     "dugum": "KB4",
+     "gelis": true,
+     "yon": -0.698
+    }
+   ],
+   "bagaj": {
+    "esya": "xray-hatti-003",
+    "yon": 2.164,
+    "bekle": [
+     [
+      39.5,
+      12.1
+     ],
+     [
+      40.7,
+      12.3
+     ],
+     [
+      40.7,
+      11.2
+     ],
+     [
+      39.4,
+      11.0
+     ]
+    ]
+   },
+   "gorevliler": [
+    {
+     "tur": "guvenlik",
+     "gorev": "ekran",
+     "yer": 0,
+     "konum": [
+      -11.354,
+      -0.222
+     ],
+     "yon": 1.77
+    },
+    {
+     "tur": "guvenlik",
+     "gorev": "ekran",
+     "yer": 1,
+     "konum": [
+      -14.604,
+      1.578
+     ],
+     "yon": 1.77
+    },
+    {
+     "tur": "guvenlik",
+     "gorev": "arama",
+     "yer": 0,
+     "konum": [
+      -9.105,
+      -2.931
+     ],
+     "yon": -0.622
+    },
+    {
+     "tur": "guvenlik",
+     "gorev": "arama",
+     "yer": 1,
+     "konum": [
+      -12.221,
+      -1.236
+     ],
+     "yon": -0.622
+    },
+    {
+     "tur": "guvenlik",
+     "gorev": "bagaj",
+     "yer": 0,
+     "konum": [
+      40.099,
+      7.115
+     ],
+     "yon": -1.441
+    },
+    {
+     "tur": "guvenlik",
+     "gorev": "nokta",
+     "yer": 0,
+     "konum": [
+      -39.928,
+      -3.447
+     ],
+     "yon": 1.768
+    },
+    {
+     "tur": "guvenlik",
+     "gorev": "nokta",
+     "yer": 1,
+     "konum": [
+      -16.723,
+      6.509
+     ],
+     "yon": -0.581
+    },
+    {
+     "tur": "pasaport",
+     "gorev": "kabin",
+     "yer": 0,
+     "konum": [
+      -5.49,
+      3.917
+     ],
+     "yon": 0.653
+    },
+    {
+     "tur": "pasaport",
+     "gorev": "kabin",
+     "yer": 1,
+     "konum": [
+      -8.59,
+      6.167
+     ],
+     "yon": 0.653
+    },
+    {
+     "tur": "pasaport",
+     "gorev": "kabin",
+     "yer": 2,
+     "konum": [
+      -48.015,
+      0.199
+     ],
+     "yon": 2.618
+    },
+    {
+     "tur": "pasaport",
+     "gorev": "kabin",
+     "yer": 3,
+     "konum": [
+      -43.848,
+      2.676
+     ],
+     "yon": 2.443
+    },
+    {
+     "tur": "pasaport",
+     "gorev": "kabin",
+     "yer": 4,
+     "konum": [
+      -46.048,
+      5.176
+     ],
+     "yon": 2.443
+    }
+   ]
+  },
   "departureSteps": [
    "Terminale gelir, aracını valeye bırakır",
    "Bekleme salonuna alınır",
@@ -22175,6 +24045,38 @@
    "Misafire atanır",
    "Misafire eşlik eder",
    "Yerine döner"
-  ]
+  ],
+  "guvenlikSteps": [
+   "Görev yerinde",
+   "Yolcuyu ve eşyasını kontrol eder",
+   "Üst araması yapar"
+  ],
+  "pasaportSteps": [
+   "Kabinde",
+   "Pasaportu kontrol eder"
+  ],
+  "spaSteps": [
+   "Misafir bekliyor",
+   "Misafirini karşılıyor",
+   "Masaj yapıyor"
+  ],
+  "spa": {
+   "evidence": "varsayim",
+   "yatak": "masaj-yatagi-001",
+   "dugum": "SM",
+   "yatis": -2.356,
+   "ev": [
+    -26.1,
+    5.5,
+    -9.15
+   ],
+   "evYon": -0.915,
+   "is": [
+    -26.006,
+    5.5,
+    -10.116
+   ],
+   "isYon": 2.356
+  }
  }
 }

@@ -148,6 +148,15 @@ export function mimariKur(scene: THREE.Object3D): Mimari {
   return { grup, bolum }
 }
 
+/** X-ray modelindeki sabit tepsileri çıkarır: cihaz gövdesinin dışında, bandın üstünde kalan üçgenler. */
+function tepsisiz({ geo, yerel }: Parca) {
+  const p = geo.attributes.position, v = new THREE.Vector3(), sil = Array.from({ length: p.count }, (_, i) => { v.fromBufferAttribute(p, i).applyMatrix4(yerel); return v.y > 0.775 && Math.abs(v.z) > 1.4 && Math.abs(v.x) < 0.3 })
+  const ix = geo.index ? Array.from(geo.index.array) : Array.from({ length: p.count }, (_, i) => i), kalan: number[] = []
+  for (let i = 0; i < ix.length; i += 3) if (!(sil[ix[i]] && sil[ix[i + 1]] && sil[ix[i + 2]])) kalan.push(ix[i], ix[i + 1], ix[i + 2])
+  if (kalan.length === ix.length) return geo
+  const g = geo.clone(); g.setIndex(kalan); return g
+}
+
 /** Katalog modellerini parça listelerine ayırır: model adı -> parçalar. */
 export function katalogKur(scene: THREE.Object3D): Map<string, Parca[]> {
   scene.updateMatrixWorld(true)
@@ -161,7 +170,9 @@ export function katalogKur(scene: THREE.Object3D): Map<string, Parca[]> {
       const m = malzeme((me.material as THREE.Material).name)
       ps.push({ geo: me.geometry, mat: m, yerel: me.matrixWorld.clone(), golge: !m.transparent && !TABLO[m.name]?.emit })
     })
-    out.set(n.name.split('.')[0], ps)
+    const ad = n.name.split('.')[0]
+    if (ad === 'xray') for (const p of ps) p.geo = tepsisiz(p) // tepsiler simülasyonla yürür (sim/tepsi.ts)
+    out.set(ad, ps)
   }
   return out
 }

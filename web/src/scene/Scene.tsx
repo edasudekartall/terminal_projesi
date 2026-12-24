@@ -17,6 +17,7 @@ import { People } from '../sim/People'
 import { Density } from '../sim/Density'
 import { FollowCam } from '../sim/FollowCam'
 import { UcakKamera } from '../sim/UcakKamera'
+import { Arabalar } from '../yuru/Arabalar'
 import { Yuruyus } from '../yuru/Yuruyus'
 import { useYuru, yerineGit } from '../yuru/yuruStore'
 import { EditDrag } from '../edit/EditDrag'
@@ -39,7 +40,7 @@ function SceneBackground() {
   const light = useApp((s) => s.light)
   const mode = useApp((s) => s.mode)
   const inside = useApp((s) => s.inside)
-  const yuruyor = useYuru((s) => s.acik)
+  const yuruyor = useYuru((s) => s.acik), arac = useYuru((s) => s.arac)
   const { scene, camera, gl } = useThree()
   useEffect(() => {
     const e = EXT[light]
@@ -48,8 +49,8 @@ function SceneBackground() {
     gl.toneMappingExposure = inside || mode !== 'dis' ? e.icPoz : e.disPoz
     setSiteNight(light === 'gece' ? 1 : light === 'gunbatimi' ? 0.25 : 0)
     const cam = camera as THREE.PerspectiveCamera
-    cam.fov = yuruyor ? (cam.aspect < 1 ? 74 : 62) : mode === 'dis' ? (inside ? 58 : 38) : 28; cam.near = inside || yuruyor ? 0.08 : 0.3; cam.updateProjectionMatrix()
-  }, [light, scene, mode, camera, inside, gl, yuruyor])
+    cam.fov = yuruyor ? (cam.aspect < 1 ? 74 : 62) : mode === 'dis' ? (inside ? 58 : 38) : 28; cam.near = arac ? 0.4 : inside || yuruyor ? 0.08 : 0.3; cam.updateProjectionMatrix()
+  }, [light, scene, mode, camera, inside, gl, yuruyor, arac])
   return null
 }
 
@@ -121,7 +122,9 @@ function SkyDome() {
     fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = clamp(vP.y,0.0,1.0); vec3 c = mix(hor, mid, smoothstep(0.0,0.12,h)); c = mix(c, top, smoothstep(0.12,0.6,h)); gl_FragColor = vec4(c,1.0); }',
   }), [])
   useEffect(() => { const c = EXT[light].sky; mat.uniforms.top.value.set(c[0]); mat.uniforms.mid.value.set(c[1]); mat.uniforms.hor.value.set(c[2]) }, [light, mat])
-  return <mesh material={mat} renderOrder={-1}><sphereGeometry args={[1400, 32, 16]} /></mesh>
+  const ref = useRef<THREE.Mesh>(null)
+  useFrame(({ camera }) => ref.current?.position.copy(camera.position)) // uçarken de ufuk göz hizasında
+  return <mesh ref={ref} material={mat} renderOrder={-1}><sphereGeometry args={[1400, 32, 16]} /></mesh>
 }
 
 function Ground() {
@@ -211,6 +214,7 @@ export function Scene() {
       <Density />
       <FollowCam />
       <UcakKamera />
+      <Arabalar />
       <Yuruyus />
       <EditDrag />
       <Effects />

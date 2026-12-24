@@ -10,6 +10,7 @@ import json, math, os, random
 from shapely.geometry import Point, Polygon, LineString, box
 from shapely.ops import unary_union
 import kabuk as K
+from yerlestir import Yer
 
 random.seed(12)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "terminal.json")
@@ -141,6 +142,23 @@ cat("bagaj-arabasi", "Bagaj arabası, bavullu", "ekipman", 1.15, 0.65, 1.95, "gl
 cat("bistro-masa", "Küçük cam önü masa", "masa", 0.65, 0.65, 0.72, "glb:bistro", F_PLAN)
 cat("teras-masa", "Teras masası", "masa", 0.8, 0.8, 0.72, "glb:teras_masa", F_PLAN)
 cat("teras-koltuk", "Teras koltuğu", "oturma", 0.65, 0.65, 0.78, "glb:teras_koltuk", F_PLAN)
+# ıslak hacim, mutfak, ofis ve ekip donanımı (web/src/scene/donanim.ts kurar)
+V = "Belgede yok, varsayım"
+cat("lavabo", "Lavabo dolabı, mermer tezgâh ve ışıklı ayna", "ekipman", 0.8, 0.45, 2.0, "proc:lavabo", V)
+cat("lavabo-cift", "Çift lavabo, mermer tezgâh ve ışıklı ayna", "ekipman", 1.7, 0.5, 2.0, "proc:lavabo_cift", V)
+cat("klozet", "Asma klozet ve gömme rezervuar", "ekipman", 0.42, 0.62, 1.1, "proc:klozet", V)
+cat("dusakabin", "Cam duşakabin, tepe duşu", "ekipman", 0.8, 0.9, 2.1, "proc:dusakabin", V)
+cat("wc-kabini", "WC kabini, ceviz kapılı", "ekipman", 0.95, 1.5, 2.1, "proc:wc_kabini", V)
+cat("gardirop", "Süit gardırobu, ceviz", "ekipman", 1.2, 0.6, 2.2, "proc:gardirop", V)
+cat("mutfak-tezgahi", "Mutfak tezgâhı, eviyeli", "ekipman", 1.8, 0.65, 0.92, "proc:mutfak_tezgahi", V)
+cat("mutfak-ocagi", "Endüstriyel ocak ve davlumbaz", "ekipman", 1.2, 0.7, 2.1, "proc:mutfak_ocagi", V)
+cat("mutfak-dolabi", "Paslanmaz soğutucu dolap", "ekipman", 1.2, 0.7, 2.0, "proc:mutfak_dolabi", V)
+cat("mutfak-adasi", "Hazırlık tezgâhı, tabak ve kaplar", "ekipman", 1.8, 0.8, 1.1, "proc:mutfak_adasi", V)
+cat("calisma-masasi", "Çalışma masası, ekran ve koltuk", "ekipman", 1.4, 1.25, 1.2, "proc:calisma_masasi", V)
+cat("dosya-dolabi", "Dosya dolabı", "ekipman", 1.0, 0.42, 1.9, "proc:dosya_dolabi", V)
+cat("ekip-dolabi", "Personel dolabı, dört gözlü", "ekipman", 1.2, 0.48, 1.9, "proc:ekip_dolabi", V)
+cat("bavul-rafi", "Bavul rafı", "ekipman", 1.6, 0.6, 1.9, "proc:bavul_rafi", V)
+cat("havlu-rafi", "Havlu ve çarşaf rafı", "ekipman", 1.2, 0.45, 1.9, "proc:havlu_rafi", V)
 cat("sedan-uzun", "Uzun şasi siyah sedan", "arac", 2.0, 5.45, 1.5, "proc:sedan", "GE transfer aracı (logosuz)")
 
 # ============================================================================ giriş katı: duvarlar
@@ -272,7 +290,6 @@ space("wc-dogu", "WC", "wc", "giris", sect(E0, 6.4, 14.2, 109, 74), "mermer_kucu
 space("crew-lounge", "Crew lounge", "crew", "giris", sect(E0, 6.4, 14.2, 74, 50), "mermer_kucuk", "dogrulanmis")
 space("bagaj-tarama", "Bagaj tarama", "baggage", "giris", sect(E0, 6.4, 18, 50, 20), "beton", "dogrulanmis")
 space("puro-sarap", "Puro ve şarap deneyim alanı", "cigar", "giris", puro + arc(W0, 13.7, 244.5, 270, 3)[1:] + [(-33.1, -15.6), (-33.5, -9.6)], "parke_koyu", "dogrulanmis", clip=False)
-space("mutfak-bati", "Mutfak ve servis", "service", "giris", [(-33.1, -15.6), (-33.5, -9.6), (-36.5, -7.35)] + arc(W0, 6.1, 245, 307, 3) + [(-27.25, -10.9), (-26.3, -13.75)] + arc(W0, 13.7, 300, 272, 3), "beton", clip=False)
 space("alacarte-bar", "A la Carte ve bar", "bar", "giris", [(-30.05, -6.85), (-27.25, -10.9), (-26.3, -13.75), (-26, -20), (-14, -14), (-16.5, -5.3), (-18.0, 1.2), (-28.0, 0.0), (-29.5, -1)], MR, "dogrulanmis", capacity=40)
 space("bati-hol", "Batı holü ve dairesel merdiven", "stair", "giris", Polygon(arc(W0, 6.0, 0, 357)).union(Polygon([(-39, -5), (-47.7, -10.85), (-46, -16), (-34, -20), (-26, -20), (-26.3, -13.75), (-33, -15.9), (-39.8, -14.6), (-36.5, -7.35)])), MR)
 space("transfer-giris", "Transfer yolcu", "transfer", "giris", [(-43.15, -8.0), (-44.6, -3.85), (-43.0, -1.55), (-41.4, -0.05), (-39.45, -0.35), (-38.95, -5.2)], MR, "dogrulanmis")
@@ -401,7 +418,7 @@ for x, z, r in ((-37.6, -13.6, 150), (-35.2, -13.9, 210), (-36.4, -11.4, 0)): pu
 put("lambali-sehpa", -36.4, -13.0, 0, PS)
 put("sarap-dolabi", -33.55, -13.4, -93, PS); put("sarap-dolabi", -33.7, -11.3, -93, PS); put("sarap-dolabi", -36.0, -15.25, 2, PS); put("sarap-dolabi", -35.6, -10.1, 180, PS)
 put("pasaport-kabini", -47.9, 0.0, 150, "pasaport-gelis"); put("pasaport-kabini", -43.7, 2.5, 140, "pasaport-gelis"); put("pasaport-kabini", -45.9, 5.0, 140, "pasaport-gelis")
-put("xray-hatti", -41.7, -4.1, 32, "transfer-giris")
+put("xray-hatti", -41.28, -3.86, 28, "transfer-giris")
 for x, z, r in ((-41.0, 8.0, 30), (-38.9, 10.6, 20)): put("magaza-masasi", x, z, r, "dutyfree-gelis")
 for x, z, r in ((-39.5, 6.6, 200), (-41.7, 10.4, 40)): put("magaza-rafi", x, z, r, "dutyfree-gelis")
 for x, z in ((-25.3, 3.3), (-22.6, 5.6)): put("sekizgen-sehpa", x, z, 0, "bekleme-bati"); around("tub-koltuk", x, z, 1.02, 4, 30, sp="bekleme-bati")
@@ -417,7 +434,7 @@ a = -27; ex, ez = fw[0] + 6.36 * math.cos(math.radians(a)), fw[1] + 6.36 * math.
 put("dev-ekran", ex, ez, toward(ex, ez, ex + math.cos(math.radians(a)), ez + math.sin(math.radians(a))), RE, y=YW + 0.45, **A)
 put("saksi-yaprak", -46.6, -8.6, 0, RE, y=YW, **A)
 x, z = pol(W0, 5.78, 297); put("mavi-pano", x, z, toward(x, z, *W0), "galeri-bati", y=YW + 0.75, **A)
-put("masaj-yatagi", -25.2, -10.3, 45, "spa", y=YW, **A); put("spa-konsol", -27.0, -10.1, 130, "spa", y=YW, **A)
+put("masaj-yatagi", -25.2, -10.3, 45, "spa", y=YW, **A); put("spa-konsol", -27.49, -8.59, 54, "spa", y=YW, **A)
 for x, z in ((-23.6, -4.9), (-24.3, -3.6)): put("sezlong", x, z, 100, "cabin-crew", y=YW, ev="varsayim", **A)
 put("sekizgen-sehpa", -24.8, 1.6, 0, "cabin-crew", y=YW, **A); around("tub-koltuk", -24.8, 1.6, 1.0, 4, 45, sp="cabin-crew", y=YW, **A)
 put("seccade-hali", -28.2, -15.6, 30, "mescit-asma", y=YW, ev="varsayim", **A)
@@ -465,6 +482,35 @@ put("kure-avize", mx, mz, 0, "toplanti", y=YE + 4.4, **A)
 # teras
 for x, z in ((-43.5, -17.3), (-40.4, -19.6), (-36.2, -21.0), (-31.6, -21.2), (-21.0, -14.9), (-17.6, -13.6), (-12.6, -16.9), (-7.4, -18.9), (24.4, -17.2), (29.8, -17.8), (35.0, -16.2)):
     if not OUTB.contains(Point(x, z)): put("teras-masa", x, z, 0, None); around("teras-koltuk", x, z, 0.8, 2, random.uniform(0, 90))
+# ============================================================================ boş odalar ve üst üste binen eşyalar
+YR = Yer(SP, WL, OP, CT, IT, put)
+AYRILAN = YR.ayir(sabit=("organik-masa-a", "organik-masa-b", "cam-butik", "xray-hatti", "pasaport-kabini", "bar-bankosu", "yatak-cift", "kanepe-desenli", "konsol-tv", "komodin-lamba", "servis-bankosu", "sedir"))
+for ln in AYRILAN: print("  ayrıldı:", ln)
+for k, (c, y, bath, r0, r1) in enumerate([(W0, YW, b, 7.25, 10.3) for b in BATH_W] + [(E0, YE, b, 8.05, 10.9) for b in BATH_E]):
+    YR.doldur(f"suit-{k+1}", ["dusakabin", "klozet", "lavabo"], pol(c, (r0 + r1) / 2, sum(bath) / 2), Polygon(sect(c, r0, r1, *bath)), y)
+SA = [(SW[0], SW[1]), (SW[1], SW[2]), (SW[2], SW[3]), (66, 38)] + [(SE[i], SE[i + 1]) for i in range(4)]
+for k, (a0, a1) in enumerate(SA):                                          # süit girişinde gardırop, banyonun dışında
+    c, y, r0, b = (W0, YW, 7.3, BATH_W[k]) if k < 4 else (E0, YE, 8.1, BATH_E[k - 4]); r1 = 10.95 if k < 4 else 11.3
+    dis = Polygon(sect(c, r0, r1, a0, a1)).difference(Polygon(sect(c, r0 - 0.2, 10.42 if k < 4 else 11.02, *b)))
+    q = max(getattr(dis, "geoms", [dis]), key=lambda g: g.area); YR.doldur(f"suit-{k+1}", ["gardirop"], q.representative_point().coords[0], q, y)
+for i in range(1, 9):                                                       # kanepesi sığmayan süite tek berjer
+    if not any(q["spaceId"] == f"suit-{i}" and q["catalogId"].startswith("kanepe") for q in IT):
+        YR.doldur(f"suit-{i}", [], pol(*((W0, 11.5, sum(SA[i-1]) / 2) if i < 5 else (E0, 11.5, sum(SA[i-1]) / 2))), y=YW if i < 5 else YE, ada=[("taba-berjer", 180)])
+YR.doldur("wc-dogu", ["wc-kabini"] * 5 + ["lavabo-cift"] * 2 + ["lavabo"], pol(E0, 9, 92))
+YR.doldur("dus-wc-bati", ["wc-kabini"] * 4 + ["lavabo-cift"], pol(W0, 9, 102), Polygon(sect(W0, 6.2, 13.7, 114, 90.5)))
+YR.doldur("dus-wc-bati", ["wc-kabini"] * 3 + ["lavabo-cift"], pol(W0, 9, 81), Polygon(sect(W0, 6.2, 13.7, 89.5, 72.5)))
+YR.doldur("dus-wc-bati", ["dusakabin"] * 5 + ["lavabo-cift", "havlu-rafi", "ekip-dolabi"], pol(W0, 9, 56), Polygon(sect(W0, 6.2, 13.7, 71.5, 41.5)))
+YR.doldur("mutfak-asma", ["mutfak-ocagi", "mutfak-ocagi", "mutfak-tezgahi", "mutfak-tezgahi", "mutfak-dolabi", "mutfak-dolabi"], (-33.9, -11.5), y=YW, ada=[("mutfak-adasi", 90), ("mutfak-adasi", 90)])
+YR.doldur("ofis", ["calisma-masasi"] * 3 + ["dosya-dolabi"] * 2, (19.8, 4.2))
+YR.doldur("polis-ofisi", ["calisma-masasi", "dosya-dolabi", "bavul-rafi", "bavul-rafi"], (10.3, 10.4), polis.buffer(-0.1), floor="giris")
+YR.doldur("crew-lounge", ["mutfak-tezgahi", "ekip-dolabi", "ekip-dolabi"], pol(E0, 9.5, 62))
+YR.doldur("bagaj-tarama", ["bavul-rafi", "bavul-rafi"], pol(E0, 8, 40))
+YR.doldur("cabin-crew", ["mutfak-tezgahi", "ekip-dolabi", "ekip-dolabi", "ekip-dolabi"], (-23.6, 3.4), y=YW)
+YR.doldur("spa", ["lavabo", "havlu-rafi"], (-24.6, -9.0), y=YW, ada=[("masaj-yatagi", 45)])
+YR.doldur("mescit-asma", ["abdest-unitesi", "ampullu-ayna"], (-28.0, -15.6), y=YW)
+YR.doldur("merdiven-asma", ["havlu-rafi", "havlu-rafi", "dosya-dolabi"], pol(W0, 11, 76), y=YW)
+for q in YR.eksik: print("  yerleşmedi:", *q)
+print("kalan çakışma:", [(a["id"], b if isinstance(b, str) else b["id"], round(m, 3)) for a, b, m in YR.cakisan()])
 # araçlar (konum varsayım)
 for x, z, r in ((-14.0, 27.0, 90), (10.6, 27.0, 90)): put("sedan-uzun", x, z, r, None, ev="varsayim")
 
@@ -479,8 +525,22 @@ node("R", 2.6, 4.25); node("H3", 2.6, 7.3); chain("H2", "H3", "R"); node("G0", -
 node("GP", -2.7, 3.2); chain("GP", "G0", "G")
 node("B", 1.4, 9.4); chain("B", "H3"); chain("B", "H1")
 # pasaport, güvenlik, bekleme
-node("PD", -6.05, 6.35); node("PD2", -7.05, 5.0); node("X1", -6.9, 2.0); node("X2", -8.6, -0.9); node("X3", -10.7, -3.9); node("K1", -10.6, -6.4)
-chain("H2", "PD", "PD2", "X1", "X2", "X3", "K1")
+def yerel(iid, x, z):
+    """Eşyanın kendi eksenindeki noktanın dünya konumu."""
+    i = next(i for i in IT if i["id"] == iid); t = math.radians(i["rotation"]); return i["position"][0] + x * math.cos(t) + z * math.sin(t), i["position"][2] - x * math.sin(t) + z * math.cos(t)
+def yon(iid, dx, dz):
+    """Eşyanın eksenindeki yönün dünya açısı (atan2(dx, dz))."""
+    a, b = yerel(iid, 0, 0), yerel(iid, dx, dz); return R3(math.atan2(b[0] - a[0], b[1] - a[1]))
+node("PD", -6.05, 6.35); node("PD2", -7.05, 5.0); node("X1", -6.9, 2.0); node("X3", -10.7, -3.9); node("K1", -10.6, -6.4)
+# personel geçidi: dedektörün doğusu; güvenlikten geçen misafir bu yolu kullanmaz, hatlara HG düğümünden girer, HC düğümünden çıkar
+XH = ("xray-hatti-001", "xray-hatti-002")
+node("XP1", *yerel(XH[0], -3.0, -1.2)); node("XP2", *yerel(XH[0], -3.0, 1.6)); node("HW", -8.3, 4.1)
+for h in (0, 1): node(f"HG{h}", *yerel(XH[h], 0, -4.4)); node(f"HC{h}", *yerel(XH[h], -.9, 4.5)); chain(f"HC{h}", "K1")
+chain("H2", "PD", "PD2", "X1", "XP1", "XP2", "X3", "K1"); chain("PD2", "HG0"); chain("PD2", "HW", "HG1")
+# pasaport kabinlerinin misafir tarafı
+PK = [f"pasaport-kabini-00{i}" for i in range(1, 6)]
+for i, k in enumerate(PK): node(f"KB{i}", *yerel(k, 0, 1.4))
+chain("KB0", "PD"); chain("KB1", "PD")
 node("K2", -10.0, -12.0); node("K3", -6.0, -15.0); node("K4", -0.4, -13.2); node("K5", 2.3, -9.8); node("K6", 1.9, -5.4); node("K7", -5.0, -4.9)
 chain("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K1")
 node("GI", 0.75, -14.6); node("GD", 1.3, -16.9); node("GO", 1.8, -21.5); chain("K4", "GI", "GD", "GO")
@@ -500,10 +560,13 @@ node("WGO", -52.6, -9.3); node("WGI", -48.6, -8.0); node("PA", -46.6, -3.2); nod
 node("PA5", *pol(W0, 15.1, 105)); node("PA6", *pol(W0, 15.1, 80)); node("PA7", *pol(W0, 15.1, 58)); node("PA8", *pol(W0, 14.9, 38)); node("PA9", -18.2, 4.6); node("PA10", -14.2, 8.95); node("PA11", -12.4, 10.6); node("PA12", -7.0, 11.0)
 chain("WGO", "WGI", "PA", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7", "PA8", "PA9", "PA10", "PA11", "PA12", "H1")
 node("GL0", -24.6, 4.95); node("GL1", -23.6, 3.6); node("GL2", -21.6, 7.2); chain("GL1", "PA8"); chain("GL2", "PA8"); chain("GL1", "GL0")
+chain("KB2", "PA"); chain("KB3", "PA2"); chain("KB4", "PA2")
 # bagaj: güney koridordan tarama alanına
-node("X_a", 6.0, 9.4); node("X_b", 11.8, 6.0); node("X_c", 14.4, 7.8); node("X_d", 16.2, 10.4); node("X_e", *pol(E0, 15.2, 128)); node("X_f", *pol(E0, 15.2, 104)); node("X_g", *pol(E0, 15.2, 80)); node("X_h", *pol(E0, 15.2, 56)); node("X", *pol(E0, 13.2, 38))
-chain("B", "X_a", "X_b", "X_c", "X_d", "X_e", "X_f", "X_g", "X_h", "X")
-node("X_o", *pol(E0, 17.6, 28)); chain("X", "X_o")
+node("X_a", 6.0, 9.4); node("X_b", 11.8, 6.0); node("X_c", 14.4, 7.8); node("X_d", 16.2, 10.4); node("X_e", *pol(E0, 15.2, 128)); node("X_f", *pol(E0, 15.2, 104)); node("X_g", *pol(E0, 15.2, 80)); node("X_h", *pol(E0, 15.2, 56)); 
+# bagaj x-ray: XW bekleme, X bavulun banda konduğu, XT alındığı yer
+XB = "xray-hatti-003"; node("XW", 40.0, 11.6); node("X", *yerel(XB, -1.2, 2.5)); node("XT", *yerel(XB, -1.2, -2.5))
+chain("B", "X_a", "X_b", "X_c", "X_d", "X_e", "X_f", "X_g", "X_h", "XW", "X", "XT")
+node("X_o", *pol(E0, 17.6, 28)); chain("XW", "X_o")
 # yol tarafı: araçlar ana yoldan gelir; kaldırımda duran araçların yanından ikinci şeritle (z = 31,3) geçilir
 ap = [[190.0, 0, 231.0], [2.0, 0, 231.0], [2.0, 0, 52.0], [33.0, 0, 45.0], [37.0, 0, 37.0], [32.0, 0, 31.3]]
 ex_ = [[-32.0, 0, 31.3], [-37.0, 0, 37.0], [-33.0, 0, 45.0], [-2.0, 0, 52.0], [-2.0, 0, 231.0], [-190.0, 0, 231.0]]
@@ -517,12 +580,26 @@ APRON = {"evidence": "varsayim",
          "yolBati": -62.0, "yolDogu": -52.0, "aracZ": -80.0,
          "aracYeri": [[28.0, -36.0], [33.0, -36.0], [38.0, -36.0], [43.0, -36.0], [48.0, -36.0]],
          "gidisPeron": [[-2.0, -27.0], [6.0, -27.0]], "gelisPeron": [[-60.0, -23.0], [-60.0, -30.0]]}
+# kontrol noktaları: hatların durakları, kabinler ve görevlilerin yeri (hepsi eşyanın yerinden hesaplanır)
+P2 = lambda q: [R3(q[0]), R3(q[1])]
+def hat(h, dx):
+    k = XH[h]; y = lambda x, z: P2(yerel(k, x, z))
+    return {"esya": k, "giris": f"HG{h}", "cikis": f"HC{h}", "sira": [y(-.95, -4.5), y(0, -4.4), y(.95, -4.4)], "koseOn": y(-.98, -4.0), "koy": y(-.98, -2.7), "kapiOn": y(dx, -1.3), "kapiSon": y(dx, .95), "arama": y(dx, 1.5), "al": y(-.98, 2.7), "koseSon": y(-.98, 4.0),
+            "dagil": [y(-1.9, 4.6), y(0, 4.7), y(-.95, 4.9)], "bantYon": yon(k, 1, 0), "gecisYon": yon(k, 0, 1), "aramaYon": yon(k, -.85, .25)}
+def memur(tur, gorev, yer, k, x, z, dx, dz): return {"tur": tur, "gorev": gorev, "yer": yer, "konum": P2(yerel(k, x, z)), "yon": yon(k, dx, dz)}
+KONTROL = {"evidence": "varsayim", "hatlar": [hat(0, -1.59), hat(1, -1.76)],
+           "kabinler": [{"esya": k, "dugum": f"KB{i}", "gelis": i > 1, "yon": yon(k, 0, -1)} for i, k in enumerate(PK)],
+           "bagaj": {"esya": XB, "yon": yon(XB, 1, 0), "bekle": [[39.5, 12.1], [40.7, 12.3], [40.7, 11.2], [39.4, 11.0]]},
+           "gorevliler": [memur("guvenlik", "ekran", h, k, 1.0, 1.0, -.8, -.4) for h, k in enumerate(XH)] + [memur("guvenlik", "arama", h, k, dx - .85, 1.75, .85, -.25) for h, (k, dx) in enumerate(zip(XH, (-1.59, -1.76)))]
+                         + [memur("guvenlik", "bagaj", 0, XB, 1.0, 1.0, -.8, -.4), memur("guvenlik", "nokta", 0, "xray-hatti-004", 1.0, 1.0, 1, .3), memur("guvenlik", "nokta", 1, "xray-hatti-005", -1.0, 1.0, -1, .3)]
+                         + [memur("pasaport", "kabin", i, k, 0, -.23, 0, 1) for i, k in enumerate(PK)]}
 SIM = {"evidence": "varsayim", "source": "sunum s.13 ve s.14 yolcu akışları; süreler varsayım",
-       "nodes": NODES, "edges": EDGES, "routes": ROUTES, "apron": APRON,
+       "nodes": NODES, "edges": EDGES, "routes": ROUTES, "apron": APRON, "kontrol": KONTROL,
        "departureSteps": ["Terminale gelir, aracını valeye bırakır", "Bekleme salonuna alınır", "Yolcu hizmet memuru atanır", "İçecek ikramı", "iPad ile menüden seçer", "Yemeğini yer", "Mağazaları gezer", "Uçuşa davet edilir", "Pasaport kontrolü", "Lüks araçla uçağa transfer"],
        "arrivalSteps": ["Uçak kapısında karşılanır", "Lüks araçla terminale", "Pasaport işlemleri", "Lounge'a alınır", "İkramlar", "Aracına eşlik edilir"],
        "bellSteps": ["Girişte bekler", "Bagajı araçtan alır", "Bagaj X-ray", "Bagaj bekleme odası", "Bagajı araca yükler", "Yerine döner"],
-       "geSteps": ["Resepsiyonda", "Misafire atanır", "Misafire eşlik eder", "Yerine döner"]}
+       "geSteps": ["Resepsiyonda", "Misafire atanır", "Misafire eşlik eder", "Yerine döner"],
+       "guvenlikSteps": ["Görev yerinde", "Yolcuyu ve eşyasını kontrol eder", "Üst araması yapar"], "pasaportSteps": ["Kabinde", "Pasaportu kontrol eder"], "spaSteps": ["Misafir bekliyor", "Misafirini karşılıyor", "Masaj yapıyor"]}
 
 NAMES = {"bati": "Batı lobu", "orta": "Orta hacim", "dogu": "Doğu lobu"}
 def facades():
@@ -606,6 +683,16 @@ def reroute():
         new.append([prev, b]); cnt += 1
     EDGES[:] = new; print("yeniden çizilen yol", cnt, "düğüm", len(NODES))
 reroute()
+# spa: a la carte'dan dairesel merdivenle (basamaklar web/src/yuru/engel.ts SPIRAL ile aynı) masaj yatağına çıkan yol
+SPA_YATAK = "masaj-yatagi-001"
+def merd(nm, r, a, y=0.0): node(nm, W0[0] + r * math.sin(math.radians(a)), W0[1] + r * math.cos(math.radians(a)), round(y, 3))
+merd("MA0", 4.6, 168); merd("MA1", 4.6, 190); merd("MA2", 2.9, 204); _ad = ["W_f", "MA0", "MA1", "MA2"]
+for i in range(21): merd(f"MB{i}", 2.87, 210 + 15 * i, 5.5 * i / 20); _ad.append(f"MB{i}")
+for nm, r, a in (("MU0", 3.4, 520), ("MU1", 4.8, 518), ("MU2", 4.8, 500), ("MK", 4.9, 487), ("MI", 7.2, 486.3)): merd(nm, r, a, YW); _ad.append(nm)
+node("SM", *yerel(SPA_YATAK, 0, 1.42), YW); chain(*_ad, "SM")
+Y3 = lambda q: [R3(q[0]), YW, R3(q[1])]
+SIM["spa"] = {"evidence": "varsayim", "yatak": SPA_YATAK, "dugum": "SM", "yatis": yon(SPA_YATAK, 0, -1),
+              "ev": Y3((-26.1, -9.15)), "evYon": R3(math.atan2(-29.74 + 26.1, -6.35 + 9.15)), "is": Y3(yerel(SPA_YATAK, -.7, -.44)), "isYon": yon(SPA_YATAK, 1, 0)}
 data["meta"]["counts"] = {"items": len(IT), "catalog": len(CT), "walls": len(WL)}
 with open(OUT, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, indent=1)
 print("eşya", len(IT), "katalog", len(CT), "duvar", len(WL), "alan", len(SP))

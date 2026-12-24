@@ -18,11 +18,11 @@ export interface Nokta { id: number; tur: NoktaTuru; x: number; z: number }
 export const NOKTA_RENK: Record<NoktaTuru, string> = { misafir: '#b4451f', personel: '#1f6f78', arac: '#3a2f25' }
 export const NOKTA_AD: Record<NoktaTuru, string> = { misafir: 'Misafir', personel: 'Personel', arac: 'Araç' }
 
-/** Planda gösterilecek kişi ve araçlar. Simülasyon yalnızca giriş katında yürür; araçtaki misafir araç olarak görünür. */
+/** Planda gösterilecek kişi ve araçlar. Spadaki kişiler asma katta görünür; araçtaki misafir araç olarak görünür. */
 export function noktalar(agents: readonly AgentView[], kat: FloorId): Nokta[] {
-  if (kat !== 'giris') return []
   const out: Nokta[] = []
   for (const a of agents) {
+    if (katOf(a.y) !== kat) continue
     if (a.inCar && a.party !== a.id) continue // araçtaki parti tek nokta
     out.push({ id: a.id, tur: a.kind === 3 || a.inCar ? 'arac' : a.kind === 0 ? 'misafir' : 'personel', x: a.x, z: a.z })
   }

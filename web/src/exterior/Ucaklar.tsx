@@ -6,14 +6,25 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { useSim } from '../sim/simStore'
-import { canliUcak, MERDIVEN, useUcak, type UcakView } from '../sim/ucakStore'
+import { canliUcak, gizliJet, MERDIVEN, useUcak, type UcakView } from '../sim/ucakStore'
 import { useApp } from '../store'
+import { arazi } from '../shell/arazi'
+import { yerde, type Tasitim } from '../yuru/surus'
+import { useFilo } from '../yuru/tasitlar'
+import { adim } from '../yuru/yuruStore'
 import { materials } from './materials'
 
 /** Kuyruk ve bel şeridi renkleri (uydurma, bir şirkete ait değil). */
 const RENK = ['#2f4a63', '#7d3b2a', '#4d5a3a', '#3b3b40']
 const ANA_TAKIM = -1.0
 const GUNES: Record<string, [number, number, number]> = { gunduz: [130, 95, 120], gunbatimi: [-170, 60, 22], gece: [90, 140, -80] }
+
+/** Oyuncunun jeti, simülasyon uçağıyla aynı biçimde çizilir. */
+const OYUNCU = 1e6
+const oyuncuJeti = (t: Tasitim): UcakView & { yat: number } => {
+  const y = yerde(t), bos = t !== adim.arac && t.hiz < 0.5
+  return { id: OYUNCU + t.id, hal: y ? (bos ? 3 : 5) : 8, tip: t.tip, x: t.x, y: t.y, z: t.z, yon: t.yon, yunus: t.yunus, yat: t.yat, kapi: bos ? 1 : 0, motor: bos ? 0 : 0.25 + 0.75 * t.guc, hiz: t.hiz }
+}
 
 const birlestir = (a: THREE.BufferGeometry[]) => mergeGeometries(a.map((g) => (g.index ? g.toNonIndexed() : g)), false)!
 const kutu = (w: number, h: number, d: number, x: number, y: number, z: number) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g }
@@ -111,7 +122,7 @@ export function Ucaklar() {
     const kok = new THREE.Group(), egim = new THREE.Group(), govde = new THREE.Group(), takim = new THREE.Group()
     const ekle = (g: THREE.BufferGeometry, mat: THREE.Material, nereye: THREE.Object3D = govde) => { const q = new THREE.Mesh(g, mat); q.receiveShadow = true; nereye.add(q); return q }
     // yunuslama ana takım çevresinde
-    egim.position.x = ANA_TAKIM; govde.position.x = -ANA_TAKIM; egim.add(govde); govde.add(takim)
+    egim.rotation.order = 'ZYX'; egim.position.x = ANA_TAKIM; govde.position.x = -ANA_TAKIM; egim.add(govde); govde.add(takim)
     ekle(k.g.boya, m.jet); ekle(k.g.renk, k.renk[u.tip % RENK.length]); ekle(k.g.cam, m.carGlass)
     ekle(k.g.takim, m.steel, takim); ekle(k.g.teker, m.tyre, takim)
     const kapi = ekle(k.g.kapi, k.ic), merdiven = ekle(k.g.merdiven, m.steel)
@@ -136,22 +147,25 @@ export function Ucaklar() {
     const { running, speed } = useSim.getState(), light = useApp.getState().light
     if (running) sayac.current += dt
     const gorulen = new Set<number>(), gunes = GUNES[light]
-    for (const u of canliUcak.hepsi) {
+    const jetler: (UcakView & { yat?: number })[] = canliUcak.hepsi.filter((u) => !gizliJet.has(u.id))
+    for (const t of useFilo.getState().filo) if (t.tur === 'jet') jetler.push(oyuncuJeti(t))
+    for (const u of jetler) {
       gorulen.add(u.id)
       let e = havuz.current.get(u.id)
       if (!e) { e = yap(u); havuz.current.set(u.id, e); kok.current.add(e.kok, e.golge) }
-      e.kok.position.set(u.x, u.y, u.z); e.kok.rotation.y = u.yon - Math.PI / 2; e.egim.rotation.z = u.yunus
-      const topla = THREE.MathUtils.smoothstep(u.y, 12, 30) * (u.hal === 8 ? 1 : 0) // kalkıştan sonra tekerler içeri
+      e.kok.position.set(u.x, u.y, u.z); e.kok.rotation.y = u.yon - Math.PI / 2; e.egim.rotation.z = u.yunus; e.egim.rotation.x = u.yat ?? 0
+      const zemin = arazi(u.x, u.z), oyuncu = u.id >= OYUNCU
+      const topla = THREE.MathUtils.smoothstep(u.y - zemin, 12, 30) * (u.hal === 8 ? 1 : 0) // kalkıştan sonra tekerler içeri
       e.takim.visible = topla < 1; e.takim.position.y = topla * 1.3
       e.merdiven.visible = e.kapi.visible = u.kapi > 0.01
       e.merdiven.rotation.x = THREE.MathUtils.lerp(Math.PI / 2, -k.g.egim, THREE.MathUtils.smootherstep(u.kapi, 0, 1)); e.merdiven.scale.z = 0.55 + 0.45 * u.kapi
-      if (running) for (const q of e.pervane) q.rotation.x += Math.min(1.1, u.motor * dt * 40 * Math.min(4, speed))
+      if (running || oyuncu) for (const q of e.pervane) q.rotation.x += Math.min(1.1, u.motor * dt * 40 * (oyuncu ? 1 : Math.min(4, speed)))
       const calisiyor = u.motor > 0.12
       for (const f of e.far) { f.visible = u.hal <= 2 || (u.hal >= 5 && u.hal <= 8); f.scale.setScalar(light === 'gunduz' ? 0.8 : 2.4) }
       e.cakar.visible = calisiyor && sayac.current % 1.1 < 0.16
       for (const s of e.seyir) s.visible = calisiyor && light !== 'gunduz'
-      const y = Math.max(0, u.y)
-      e.golge.position.set(u.x - (gunes[0] / gunes[1]) * y, 0.04, u.z - (gunes[2] / gunes[1]) * y); e.golge.rotation.y = e.kok.rotation.y
+      const y = Math.max(0, u.y - zemin)
+      e.golge.position.set(u.x - (gunes[0] / gunes[1]) * y, zemin + 0.04, u.z - (gunes[2] / gunes[1]) * y); e.golge.rotation.y = e.kok.rotation.y
       ;(e.golge.material as THREE.MeshBasicMaterial).opacity = (light === 'gece' ? 0.5 : 0.95) * Math.max(0, 1 - y / 70)
       e.golge.visible = y < 70
     }
@@ -162,6 +176,6 @@ export function Ucaklar() {
 
   return <group ref={kok} onClick={(ev) => {
     const id = ev.object.userData.ucak
-    if (typeof id === 'number') { ev.stopPropagation(); useSim.getState().setFollow(null); useUcak.getState().setTakip(id) }
+    if (typeof id === 'number' && id < OYUNCU) { ev.stopPropagation(); useSim.getState().setFollow(null); useUcak.getState().setTakip(id) }
   }} />
 }

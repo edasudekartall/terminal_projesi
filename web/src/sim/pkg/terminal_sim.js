@@ -1,8 +1,8 @@
 /* @ts-self-types="./terminal_sim.d.ts" */
 
 /**
- * Tarayıcı tarafı. `agents()` her ajan için 12 sayı döner:
- * id, tür, şablon, x, z, yön, hareket, araçta, bagaj, yolculuk, adım, parti.
+ * Tarayıcı tarafı. `agents()` her ajan için 13 sayı döner:
+ * id, tür, şablon, x, z, yön, hareket, araçta, bagaj, yolculuk, adım, parti, yerden yükseklik.
  */
 export class Sim {
     __destroy_into_raw() {
@@ -47,6 +47,18 @@ export class Sim {
      */
     static grid() {
         const ret = wasm.sim_grid();
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    /**
+     * Kontrol noktalarındaki kişiler: her biri için 6 sayı döner:
+     * kimlik, durum (1 sırada, 2 eşyasını koyuyor, 3 dedektörde, 4 aranıyor, 5 eşyasını alıyor, 6 geçti, 7 pasaportta, 8 bagaj x-ray, 9 masajda, 10 spa yolunda),
+     * nokta (hat ya da kabin), tepsinin banttaki yeri (yoksa -99), montu çıkarılmış mı, işin tamamlanan payı.
+     * @returns {Float32Array}
+     */
+    kontrol() {
+        const ret = wasm.sim_kontrol(this.__wbg_ptr);
         var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
         return v1;

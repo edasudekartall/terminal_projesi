@@ -6,6 +6,7 @@ export const sim_agents: (a: number) => [number, number];
 export const sim_counters: (a: number) => [number, number];
 export const sim_density: (a: number) => [number, number];
 export const sim_grid: () => [number, number];
+export const sim_kontrol: (a: number) => [number, number];
 export const sim_new: (a: number, b: number, c: number) => [number, number, number];
 export const sim_set_time: (a: number, b: number) => void;
 export const sim_step: (a: number, b: number) => void;

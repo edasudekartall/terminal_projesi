@@ -20,7 +20,7 @@ const at = (g: THREE.BufferGeometry, x: number, y: number, z: number, ry = 0, rx
 }
 
 export function bellCart(): Part[] {
-  const brass: THREE.BufferGeometry[] = [], deck: THREE.BufferGeometry[] = [], cases: THREE.BufferGeometry[] = [], tan: THREE.BufferGeometry[] = [], wheels: THREE.BufferGeometry[] = []
+  const brass: THREE.BufferGeometry[] = [], deck: THREE.BufferGeometry[] = [], cases: THREE.BufferGeometry[] = [], tan: THREE.BufferGeometry[] = [], serit: THREE.BufferGeometry[] = [], wheels: THREE.BufferGeometry[] = []
   deck.push(at(new RoundedBoxGeometry(1.08, 0.06, 0.62, 3, 0.02), 0, 0.2, 0))
   brass.push(at(new RoundedBoxGeometry(1.12, 0.05, 0.66, 3, 0.02), 0, 0.15, 0))
   for (const x of [-0.5, 0.5]) for (const z of [-0.26, 0.26]) {
@@ -37,16 +37,16 @@ export function bellCart(): Part[] {
     const y = 0.23 + h / 2 + 0.03
     cases.push(at(new RoundedBoxGeometry(w, h, d, 4, 0.045), x, y, z))
     for (let i = 0; i < 7; i++) for (const s of [-1, 1]) cases.push(at(new RoundedBoxGeometry(0.018, h - 0.1, 0.012, 2, 0.005), x - w / 2 + 0.07 + (i * (w - 0.14)) / 6, y, z + s * (d / 2 + 0.002)))
-    wheels.push(at(new RoundedBoxGeometry(w + 0.004, h + 0.004, 0.012, 2, 0.005), x, y, z), at(new RoundedBoxGeometry(0.14, 0.022, 0.03, 2, 0.01), x, y + h / 2 + 0.03, z))
-    for (const s of [-1, 1]) wheels.push(at(new THREE.BoxGeometry(0.012, 0.03, 0.02), x + s * 0.062, y + h / 2 + 0.012, z), at(new THREE.SphereGeometry(0.022, 10, 8), x + s * (w / 2 - 0.05), 0.25, z + d / 2 - 0.05))
+    serit.push(at(new RoundedBoxGeometry(w + 0.004, h + 0.004, 0.012, 2, 0.005), x, y, z), at(new RoundedBoxGeometry(0.14, 0.022, 0.03, 2, 0.01), x, y + h / 2 + 0.03, z))
+    for (const s of [-1, 1]) serit.push(at(new THREE.BoxGeometry(0.012, 0.03, 0.02), x + s * 0.062, y + h / 2 + 0.012, z), at(new THREE.SphereGeometry(0.022, 10, 8), x + s * (w / 2 - 0.05), 0.25, z + d / 2 - 0.05))
   }
   bavul(-0.23, 0.02, 0.44, 0.64, 0.27); bavul(0.25, -0.04, 0.38, 0.62, 0.24)
   tan.push(at(new RoundedBoxGeometry(0.5, 0.22, 0.3, 4, 0.06), 0.1, 1.02, 0.0, 0.3))
   const handle = new THREE.TorusGeometry(0.08, 0.012, 8, 20, Math.PI); tan.push(at(handle, 0.1, 1.13, 0, 0.3))
   return [
     { geo: merge(brass), mat: 'pirinc', shadow: true }, { geo: merge(deck), mat: 'kadife_yesil', shadow: true },
-    { geo: merge(cases), mat: 'aluminyum', shadow: true }, { geo: merge(tan), mat: 'deri_taba', shadow: true },
-    { geo: merge(wheels), mat: 'lastik' },
+    { geo: merge(cases), mat: 'aluminyum', shadow: true, yuk: true }, { geo: merge(tan), mat: 'deri_taba', shadow: true, yuk: true },
+    { geo: merge(serit), mat: 'lastik', yuk: true }, { geo: merge(wheels), mat: 'lastik' },
   ]
 }
 
@@ -69,14 +69,14 @@ export function ustUste(a: AgentView, hepsi: AgentView[]) {
 }
 
 /** Tekerleği dönen araç; `aracSur` ile sürülür. */
-export function aracGrubu() {
-  const kok = new THREE.Group(), m = aracMalzemeleri()
+export function aracGrubu(secilen: readonly Tasit[] = ['sedan', 'transfer'], renk: string | null = null) {
+  const kok = new THREE.Group(), m = renk ? { ...aracMalzemeleri(), boya: renkliBoya(renk) } : aracMalzemeleri()
   const agYap = (p: Part, ust: THREE.Object3D, grup: THREE.Object3D) => {
     const ag = new THREE.Mesh(p.geo, m[p.mat]); ag.castShadow = !!p.shadow; ag.receiveShadow = true
     ag.raycast = (r, i) => { if (kok.visible && grup.visible) THREE.Mesh.prototype.raycast.call(ag, r, i) } // görünmeyen araç tıklanmasın
     ust.add(ag)
   }
-  const turler = (['sedan', 'transfer'] as const).map((tur) => {
+  const turler = secilen.map((tur) => {
     const t = tasit(tur), grup = new THREE.Group(); kok.add(grup)
     for (const p of t.govde) agYap(p, grup, grup)
     const teker = t.olcu.dingil.flatMap((z, i) => [-1, 1].map((yan) => {
@@ -88,6 +88,21 @@ export function aracGrubu() {
   })
   surusler.set(kok, { turler, arka: new THREE.Vector2(), onceki: new THREE.Vector2(), sim: new THREE.Vector2(), aci: 0, ilk: true })
   return kok
+}
+
+const boyalar = new Map<string, THREE.Material>()
+function renkliBoya(renk: string) {
+  let b = boyalar.get(renk) as THREE.MeshPhysicalMaterial | undefined
+  if (!b) { b = aracMalzemeleri().boya.clone() as THREE.MeshPhysicalMaterial; b.color.set(renk); b.metalness = 0.35; b.roughness = 0.3; boyalar.set(renk, b) }
+  return b
+}
+/** Oyuncunun arabası: tek gövde, kendi rengi. */
+export function aracKur(tur: Tasit, renk: string | null) { const kok = aracGrubu([tur], renk); kok.rotation.order = 'YXZ'; return kok }
+/** Oyuncunun arabasını sürüş durumuna göre yerleştirir. */
+export function aracCiz(kok: THREE.Group, t: { x: number; y: number; z: number; yon: number; yunus: number; yat: number; kir: number; yol: number }) {
+  kok.position.set(t.x, t.y + 0.02, t.z); kok.rotation.set(-t.yunus, t.yon, t.yat)
+  const g = surusler.get(kok)!.turler[0]
+  for (const k of g.teker) { k.don.rotation.x += (k.yan < 0 ? -1 : 1) * (t.yol / g.r); if (k.on) k.yon.rotation.y = t.kir }
 }
 
 /** Aracı simülasyonun verdiği yere götürür: arka dingil önü izler, ön tekerlek kırılır, tekerlekler gidilen yol kadar döner. */

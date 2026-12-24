@@ -25,6 +25,9 @@ export function ucaklariOku(r: ArrayLike<number>) {
   canliUcak.hepsi = out
 }
 
+/** Oyuncunun devraldığı uçaklar: simülasyonda sürer, çizilmez (yuru/tasitlar.ts). */
+export const gizliJet = new Set<number>()
+
 interface UcakState { takip: number | null; setTakip: (id: number | null) => void }
 export const useUcak = create<UcakState>((set) => ({ takip: null, setTakip: (takip) => set({ takip }) }))
 
@@ -34,7 +37,7 @@ export const MERDIVEN = { x: 6.0, ust: -1.3, alt: -3.8, y: 1.32 }
 /** Merdivendeki kişinin yerden yüksekliği; merdivende değilse 0. */
 export function merdivenY(x: number, z: number) {
   for (const u of canliUcak.hepsi) {
-    if (u.kapi < 1 || Math.abs(u.x - x) > 12 || Math.abs(u.z - z) > 12) continue
+    if (u.kapi < 1 || gizliJet.has(u.id) || Math.abs(u.x - x) > 12 || Math.abs(u.z - z) > 12) continue
     const s = Math.sin(u.yon), c = Math.cos(u.yon), dx = x - u.x, dz = z - u.z
     const lx = dx * s + dz * c, lz = -dx * c + dz * s
     if (Math.abs(lx - MERDIVEN.x) < 0.7 && lz < 0 && lz > MERDIVEN.alt) return MERDIVEN.y * Math.min(1, (lz - MERDIVEN.alt) / (MERDIVEN.ust - MERDIVEN.alt))

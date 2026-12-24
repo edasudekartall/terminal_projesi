@@ -3,7 +3,7 @@ import test from 'node:test'
 import { BASLANGIC, DILIM_SAYISI, gunuKos, katla, ozetle, saat, type Kosu, type Motor } from '../src/sim/gunHesap.ts'
 
 const KARE = { id: 'k', ad: 'Kare', polygon: [[0, 0], [10, 0], [10, 10], [0, 10]] as [number, number][] }
-const ajan = (kind: number, x: number, z: number, inCar = 0) => [0, kind, 0, x, z, 0, 0, inCar, 0, 1, 0, 0]
+const ajan = (kind: number, x: number, z: number, inCar = 0) => [0, kind, 0, x, z, 0, 0, inCar, 0, 1, 0, 0, 0]
 class Sahte implements Motor {
   t = 0
   set_time(t: number) { this.t = t }

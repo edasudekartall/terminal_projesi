@@ -4,6 +4,7 @@ import { useEdit } from '../edit/editStore'
 import type { FloorId } from '../store'
 import { CanliNoktalar } from '../ui/CanliNoktalar'
 import { FILL, katOf, line, miniDonusum, path } from '../ui/planVeri'
+import { insideBuilding } from '../shell/roof'
 import { adim, useYuru } from './yuruStore'
 
 /** Haritanın gösterdiği yarıçap (m). */
@@ -38,27 +39,29 @@ export function MiniHarita() {
   return acik ? <Harita /> : null
 }
 
+const kat0 = () => katOf(insideBuilding(adim.k.x, adim.k.z) ? adim.k.y : 0)
 function Harita() {
   const dunya = useRef<SVGGElement>(null)
-  const [kat, setKat] = useState<FloorId>(() => katOf(adim.k.y))
+  const [kat, setKat] = useState<FloorId>(kat0)
+  const arac = useYuru((s) => s.arac), R = arac === 'jet' ? 170 : arac ? 55 : YARICAP
   useEffect(() => {
     let kare = 0
     const izle = () => {
       dunya.current?.setAttribute('transform', miniDonusum(adim.k.x, adim.k.z, adim.yaw))
-      setKat(katOf(adim.k.y)) // aynı değer yeniden çizdirmez
+      setKat(kat0()) // aynı değer yeniden çizdirmez
       kare = requestAnimationFrame(izle)
     }
     izle()
     return () => cancelAnimationFrame(kare)
   }, [])
   return (
-    <svg role="img" aria-label={`Mini harita, ${kat === 'asma' ? 'asma kat' : 'giriş katı'}`} viewBox={`${-YARICAP} ${-YARICAP} ${YARICAP * 2} ${YARICAP * 2}`}
+    <svg role="img" aria-label={`Mini harita, ${kat === 'asma' ? 'asma kat' : 'giriş katı'}`} viewBox={`${-R} ${-R} ${R * 2} ${R * 2}`}
       className="aspect-square w-[clamp(104px,30vw,200px)] rounded-full border-2 border-white/25 bg-[#22382c] shadow-[0_10px_40px_rgba(0,0,0,0.35)]">
       <g ref={dunya}>
         <Zemin kat={kat} />
-        <CanliNoktalar kat={kat} r={0.42} />
+        <CanliNoktalar kat={kat} r={arac ? 0.9 : 0.42} />
       </g>
-      <path d="M0,-1.25 L0.85,0.95 L0,0.45 L-0.85,0.95Z" fill="#b9683a" stroke="#fffaf0" strokeWidth={0.22} strokeLinejoin="round" />
+      <path transform={`scale(${R / YARICAP})`} d="M0,-1.25 L0.85,0.95 L0,0.45 L-0.85,0.95Z" fill="#b9683a" stroke="#fffaf0" strokeWidth={0.22} strokeLinejoin="round" />
     </svg>
   )
 }

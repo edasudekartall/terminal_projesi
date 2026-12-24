@@ -85,7 +85,7 @@ export function GunDenemesi() {
               <tbody>{o.ort.map((v, i) => (i % 4 ? null : <tr key={i}><td>{saat(i)}</td><td>{kisi(v)}</td><td>{kisi(o.az[i])}</td><td>{kisi(o.cok[i])}</td></tr>))}</tbody>
             </table>
           </details>
-          <p className="mt-2 text-[11.5px] leading-snug text-white/50">{o.gun} ayrı gün. Geliş sıklığı, bekleme süreleri ve kapasiteler varsayımdır; sonuç gerçek terminal için tahmin değildir.</p>
+          <p className="mt-2 text-[11.5px] leading-snug text-white/50">{o.gun} ayrı gün. Geliş sıklığı, bekleme süreleri ve kapasiteler varsayımdır; sonuç gerçek terminal için tahmin değildir.{kat > 1 ? ' Artan trafikte güvenlik kuyruğunun uzaması hesaba katılmaz.' : ''}</p>
         </>
       )}
     </section>
