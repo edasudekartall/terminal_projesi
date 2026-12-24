@@ -133,9 +133,9 @@ export function ceketUcuBul(ust: THREE.BufferGeometry) {
   return y - 0.055 + 0.04
 }
 
-export interface KumasEk { kat?: Kat; kravat?: string; altta?: boolean; etek?: boolean; /** Üstündeki ceketin etek ucu (m): altın bu yükseklikten yukarısı ceketin içinde kalır. */ ceketUcu?: number }
-export function kumasYap(m: THREE.Material, orgu: THREE.SkinnedMesh, bukum: Bukum, rol: string, { kat, kravat, altta, etek, ceketUcu }: KumasEk = {}) {
-  const u = { ...eklemler(orgu.skeleton), ...bukum, gurultu: { value: gurultuAl() }, siklik: { value: sikligiAl(orgu.geometry) }, sertlik: { value: kat ? 0.9 : rol === 'alt' ? 1.6 : 1.8 }, kravat: { value: new THREE.Color(kravat ?? '#000000') } }
+export interface KumasEk { kat?: Kat; kravat?: string; altta?: boolean; etek?: boolean; /** Ütülü takım: kıvrımlar hafif. */ utulu?: boolean; /** Üstündeki ceketin etek ucu (m): altın bu yükseklikten yukarısı ceketin içinde kalır. */ ceketUcu?: number }
+export function kumasYap(m: THREE.Material, orgu: THREE.SkinnedMesh, bukum: Bukum, rol: string, { kat, kravat, altta, etek, utulu, ceketUcu }: KumasEk = {}) {
+  const u = { ...eklemler(orgu.skeleton), ...bukum, gurultu: { value: gurultuAl() }, siklik: { value: sikligiAl(orgu.geometry) }, sertlik: { value: utulu ? 0.55 : kat ? 0.9 : rol === 'alt' ? 1.6 : 1.8 }, kravat: { value: new THREE.Color(kravat ?? '#000000') } }
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u)
     sh.vertexShader = TEPE(sh.vertexShader)

@@ -24,7 +24,7 @@ export function sablonAl(ad: string): Sablon | null {
       if (m) for (const k of ['map', 'normalMap'] as const) { const d = m[k]; if (d?.name) { if (!ortakDoku.has(d.name + k)) ortakDoku.set(d.name + k, d); m[k] = ortakDoku.get(d.name + k)! } }
     })
     const kutu = new THREE.Box3().setFromObject(sahne)
-    durum.set(ad, { sahne, boy: kutu.max.y - Math.max(0, kutu.min.y), telAl: () => telAl(ad) })
+    durum.set(ad, { sahne, boy: kutu.max.y - Math.max(0, kutu.min.y), telAl: ad.startsWith('ge') ? undefined : () => telAl(ad) })
   }, undefined, (e) => { console.error('Kişi modeli yüklenemedi:', ad, e); setTimeout(() => durum.delete(ad), 15000) })
   return null
 }

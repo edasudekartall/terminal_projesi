@@ -22,6 +22,8 @@ const KENAR = { ten: 1024, ten_n: 512, sac: 1024, sac_n: 512, ust: 1024, alt: 51
 
 let toplam = 0
 const dokular = new Map()
+// klasörde duran dokular yeniden yazılmaz: yalnız birkaç kişi eklenince de aynı dosyalar paylaşılır
+for (const n of fs.readdirSync(path.join(CIKTI, 'doku'))) dokular.set(createHash('sha1').update(fs.readFileSync(path.join(CIKTI, 'doku', n))).digest('hex'), n)
 for (const f of fs.readdirSync(KAYNAK).filter((x) => x.endsWith('.glb')).sort()) {
   const ad = f.slice(0, -4), d = await io.read(path.join(KAYNAK, f)), kok = d.getRoot(), gorulen = new Set()
   for (const m of kok.listMeshes()) for (const p of m.listPrimitives()) {
@@ -30,7 +32,7 @@ for (const f of fs.readdirSync(KAYNAK).filter((x) => x.endsWith('.glb')).sort())
   }
   const uri = []
   for (const t of kok.listTextures()) {
-    const rol = t.getName().replace(/^[ek]\d_/, ''), kenar = KENAR[rol] ?? 512
+    const rol = t.getName().replace(/^(ge|[ek])\d?_/, ''), kenar = KENAR[rol] ?? 512
     const b = await sharp(t.getImage()).resize({ width: kenar, height: kenar, fit: 'inside', withoutEnlargement: true }).webp({ quality: rol.endsWith('_n') ? 78 : 80, alphaQuality: 85, effort: 6 }).toBuffer()
     const oz = createHash('sha1').update(b).digest('hex')
     if (!dokular.has(oz)) { const n = `${ad}_${rol}.webp`; dokular.set(oz, n); fs.writeFileSync(path.join(CIKTI, 'doku', n), b); toplam += b.length }

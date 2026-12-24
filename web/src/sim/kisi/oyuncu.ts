@@ -36,13 +36,15 @@ const PURUZ: Record<string, number> = { ten: 0.5, goz: 0.3, kornea: 0.04, sac: 0
 export type Renkler = Partial<Record<'ust' | 'alt' | 'sac' | 'kas' | 'ten' | 'ayakkabi' | 'kravat' | 'ceket', string>> & {
   /** Üst giysinin üstüne ceket ya da yelek katı (rengi `ceket`). */
   kat?: Kat
+  /** Ütülü takım elbise: kumaş kıvrımları hafif. */
+  utulu?: boolean
   /** Gömleğin çizgi desenini kullanma. */
   duz?: boolean
 }
 export interface Sablon {
   sahne: THREE.Object3D; boy: number
-  /** Saç telleri ilk yakın çekimde iner. */
-  telAl: () => Promise<ArrayBuffer>
+  /** Saç telleri ilk yakın çekimde iner; toplu saçta yoktur. */
+  telAl?: () => Promise<ArrayBuffer>
   telSoz?: Promise<Record<TelRol, THREE.BufferGeometry>>
 }
 
@@ -164,7 +166,7 @@ export class Oyuncu {
     for (const o of this.ayrinti.slice()) {
       const rol = o.userData.rol as string
       if (rol === 'sac') { const k = ek(o, 'sacak'); k.renderOrder = 1; this.ayrinti.push(k) } // saç kenarlarının yumuşak katı
-      if (rol === 'sac' || rol === 'kas') { const k = ek(o, rol + 'tel', new THREE.BufferGeometry()); k.visible = false; k.userData.asil = o.geometry; this.tel.push(k) }
+      if (sablon.telAl && (rol === 'sac' || rol === 'kas')) { const k = ek(o, rol + 'tel', new THREE.BufferGeometry()); k.visible = false; k.userData.asil = o.geometry; this.tel.push(k) }
     }
     if (renkler.kat) for (const o of this.orgu.filter((x) => x.userData.rol === 'ust')) {
       const k = ek(o, 'ceket'), uzak = this.uzak.includes(o)
@@ -185,7 +187,7 @@ export class Oyuncu {
         m = malzemeYap(asil, rol === 'ceket' ? 'ust' : rol, false, r[rol])
         if (kat || (rol === 'ust' && r.duz)) m.map = BEYAZ // düz kumaş; örgü deseni dokunun koordinatını kullanır
         if (kat) { m.normalMap = null; m.roughness = 0.8 }
-        bagla(m, kumasYap(m, o, this.bukum, rol, { kat, kravat: rol === 'ust' ? r.kravat : undefined, altta: rol === 'ust' && !!r.kat, etek: rol === 'alt' && this.acikDiz < 0, ceketUcu: rol === 'alt' ? ceketUcu : undefined })); giysi.set(rol, m)
+        bagla(m, kumasYap(m, o, this.bukum, rol, { kat, kravat: rol === 'ust' ? r.kravat : undefined, altta: rol === 'ust' && !!r.kat, utulu: r.utulu, etek: rol === 'alt' && this.acikDiz < 0, ceketUcu: rol === 'alt' ? ceketUcu : undefined })); giysi.set(rol, m)
       }
       o.material = m
     }
@@ -360,7 +362,7 @@ export class Oyuncu {
 
   /** Saç tellerini ilk yakın çekimde indirir ve kurar; aynı şablondaki kişiler paylaşır. */
   private async telKur() {
-    if (this.tel.every((o) => o.userData.hazir)) return
+    if (!this.sablon.telAl || this.tel.every((o) => o.userData.hazir)) return
     const geo = this.tel.map((o) => [o.userData.rol.slice(0, 3) as TelRol, o.userData.asil as THREE.BufferGeometry] as const)
     this.sablon.telSoz ??= this.sablon.telAl().then((b) => { const blok = telOku(b); return Object.fromEntries(geo.map(([rol, asil]) => [rol, telGeo(blok[rol], rol, asil)])) as Record<TelRol, THREE.BufferGeometry> })
     try {
