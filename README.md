@@ -8,6 +8,7 @@ Genel Havacılık (C-VIP) terminalinin tarayıcıda gezilen 3B dijital ikizi. Yo
 schema/terminal.schema.json   tek veri şeması (metre)
 data/terminal.json            terminal verisi (tools/build_data.py üretir)
 data/varsayimlar.md           belgede olmayan ölçüler ve yorumlar
+data/kaynaklar.md             açık yayın, veri, araç ve modeller; varsayımlarla karşılaştırma
 engine/                       Rust: ortak veri modeli, doğrulama ve simülasyon (WASM)
 web/                          React + TypeScript + Three.js arayüz ve 3B sahne
 web/public/bina/              hazır bina ve mobilya modelleri, dokular, ışık haritaları
