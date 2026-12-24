@@ -40,9 +40,9 @@ export function bellCart(): Part[] {
     wheels.push(at(new RoundedBoxGeometry(w + 0.004, h + 0.004, 0.012, 2, 0.005), x, y, z), at(new RoundedBoxGeometry(0.14, 0.022, 0.03, 2, 0.01), x, y + h / 2 + 0.03, z))
     for (const s of [-1, 1]) wheels.push(at(new THREE.BoxGeometry(0.012, 0.03, 0.02), x + s * 0.062, y + h / 2 + 0.012, z), at(new THREE.SphereGeometry(0.022, 10, 8), x + s * (w / 2 - 0.05), 0.25, z + d / 2 - 0.05))
   }
-  bavul(-0.23, 0.02, 0.44, 0.64, 0.27); bavul(0.25, -0.04, 0.38, 0.52, 0.24)
-  tan.push(at(new RoundedBoxGeometry(0.5, 0.22, 0.3, 4, 0.06), 0.1, 0.35 + 0.6, 0.0, 0.3))
-  const handle = new THREE.TorusGeometry(0.08, 0.012, 8, 20, Math.PI); tan.push(at(handle, 0.1, 1.06, 0, 0.3))
+  bavul(-0.23, 0.02, 0.44, 0.64, 0.27); bavul(0.25, -0.04, 0.38, 0.62, 0.24)
+  tan.push(at(new RoundedBoxGeometry(0.5, 0.22, 0.3, 4, 0.06), 0.1, 1.02, 0.0, 0.3))
+  const handle = new THREE.TorusGeometry(0.08, 0.012, 8, 20, Math.PI); tan.push(at(handle, 0.1, 1.13, 0, 0.3))
   return [
     { geo: merge(brass), mat: 'pirinc', shadow: true }, { geo: merge(deck), mat: 'kadife_yesil', shadow: true },
     { geo: merge(cases), mat: 'aluminyum', shadow: true }, { geo: merge(tan), mat: 'deri_taba', shadow: true },
