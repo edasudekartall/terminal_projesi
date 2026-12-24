@@ -26,7 +26,7 @@
   "counts": {
    "items": 519,
    "catalog": 79,
-   "walls": 81
+   "walls": 82
   }
  },
  "envelope": {
@@ -5912,6 +5912,27 @@
    "note": "Foto: koridordaki alçak kavisli krem duvar"
   },
   {
+   "id": "lounge-duvari-dogu",
+   "kind": "ic_duvar",
+   "floorId": "giris",
+   "path": [
+    [
+     43.3,
+     -0.31
+    ],
+    [
+     45.35,
+     -0.3
+    ]
+   ],
+   "height": 3.3,
+   "thickness": 0.28,
+   "material": "krem_tas",
+   "baseY": 0.0,
+   "evidence": "gorsel_yorum",
+   "base": "pirinc"
+  },
+  {
    "id": "lounge-duvari",
    "kind": "ic_duvar",
    "floorId": "giris",
@@ -6109,8 +6130,8 @@
      -0.35
     ],
     [
-     45.35,
-     -0.3
+     43.3,
+     -0.31
     ]
    ],
    "height": 4.6,
@@ -7148,7 +7169,7 @@
    "base": "pirinc"
   },
   {
-   "id": "kolon-35",
+   "id": "kolon-36",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7169,7 +7190,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-36",
+   "id": "kolon-37",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7190,7 +7211,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-37",
+   "id": "kolon-38",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7211,7 +7232,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-38",
+   "id": "kolon-39",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7232,7 +7253,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-39",
+   "id": "kolon-40",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7253,7 +7274,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-40",
+   "id": "kolon-41",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7274,7 +7295,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-41",
+   "id": "kolon-42",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7295,7 +7316,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-42",
+   "id": "kolon-43",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7316,7 +7337,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-43",
+   "id": "kolon-44",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7337,7 +7358,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-44",
+   "id": "kolon-45",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7358,7 +7379,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-45",
+   "id": "kolon-46",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -7379,7 +7400,7 @@
    "note": "Planda taralı daire; foto: pirinç kaplı kolon"
   },
   {
-   "id": "kolon-46",
+   "id": "kolon-47",
    "kind": "kolon",
    "floorId": "giris",
    "path": [
@@ -8349,32 +8370,32 @@
    "floorId": "asma",
    "path": [
     [
-     -39.948,
-     1.842
+     -39.56,
+     2.403
     ],
     [
-     -42.535,
-     3.458
+     -41.982,
+     4.256
     ],
     [
-     -42.83,
-     2.954
+     -42.309,
+     3.804
     ],
     [
-     -43.097,
-     2.434
+     -42.61,
+     3.336
     ],
     [
-     -43.333,
-     1.9
+     -42.886,
+     2.851
     ],
     [
-     -43.539,
-     1.353
+     -43.135,
+     2.353
     ],
     [
-     -40.655,
-     0.36
+     -40.371,
+     1.064
     ]
    ],
    "height": 2.7,
@@ -8397,16 +8418,16 @@
      5.533
     ],
     [
-     -41.302,
-     5.057
+     -41.357,
+     4.998
     ],
     [
-     -41.748,
-     4.552
+     -41.85,
+     4.426
     ],
     [
-     -39.394,
-     2.612
+     -39.466,
+     2.523
     ]
    ],
    "height": 2.7,
@@ -8957,28 +8978,28 @@
    "floorId": "asma",
    "path": [
     [
-     27.244,
-     8.264
+     27.394,
+     8.301
     ],
     [
-     26.531,
-     11.023
+     26.734,
+     11.073
     ],
     [
-     25.831,
-     10.817
+     26.158,
+     10.919
     ],
     [
-     25.147,
-     10.564
+     25.592,
+     10.734
     ],
     [
-     24.482,
-     10.267
+     25.036,
+     10.518
     ],
     [
-     25.731,
-     7.705
+     26.14,
+     7.891
     ]
    ],
    "height": 2.7,
@@ -9109,20 +9130,24 @@
    "floorId": "giris",
    "path": [
     [
-     38.6,
-     -0.2
+     38.9,
+     1.3
     ],
     [
-     38.6,
+     38.9,
+     4.2
+    ],
+    [
+     43.2,
      5.6
     ],
     [
      43.2,
-     6.2
+     1.3
     ],
     [
-     43.2,
-     -0.2
+     38.9,
+     1.3
     ]
    ],
    "height": 6.4,
@@ -9598,6 +9623,18 @@
    "evidence": "gorsel_yorum"
   },
   {
+   "id": "kapi-ofis",
+   "wallId": "ofis-blok",
+   "at": [
+    22.57,
+    1.92
+   ],
+   "width": 1.0,
+   "height": 2.3,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
    "id": "kapi-polis",
    "wallId": "polis-ofisi",
    "at": [
@@ -9757,8 +9794,8 @@
    "id": "kapi-suit-1",
    "wallId": "suit-ic-bati",
    "at": [
-    -40.332,
-    0.908
+    -40.54,
+    0.387
    ],
    "width": 1.0,
    "height": 2.3,
@@ -9769,8 +9806,8 @@
    "id": "kapi-suit-2",
    "wallId": "suit-ic-bati",
    "at": [
-    -38.202,
-    3.634
+    -38.003,
+    3.784
    ],
    "width": 1.0,
    "height": 2.3,
@@ -9781,8 +9818,8 @@
    "id": "kapi-suit-3",
    "wallId": "suit-ic-bati",
    "at": [
-    -35.53,
-    4.938
+    -36.304,
+    4.697
    ],
    "width": 1.0,
    "height": 2.3,
@@ -9793,8 +9830,68 @@
    "id": "kapi-suit-4",
    "wallId": "suit-ic-bati",
    "at": [
-    -29.497,
-    3.71
+    -29.016,
+    3.313
+   ],
+   "width": 1.0,
+   "height": 2.3,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-1",
+   "wallId": "banyo-1",
+   "at": [
+    -41.73,
+    1.698
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-2",
+   "wallId": "banyo-2",
+   "at": [
+    -39.767,
+    4.399
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-3",
+   "wallId": "banyo-3",
+   "at": [
+    -35.917,
+    6.49
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-4",
+   "wallId": "banyo-4",
+   "at": [
+    -28.781,
+    5.168
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-mutfak-asma",
+   "wallId": "restoran-mutfak",
+   "at": [
+    -36.72,
+    -12.6
    ],
    "width": 1.0,
    "height": 2.3,
@@ -9805,8 +9902,8 @@
    "id": "kapi-suit-5",
    "wallId": "suit-ic-dogu",
    "at": [
-    25.047,
-    7.212
+    25.601,
+    7.528
    ],
    "width": 1.0,
    "height": 2.3,
@@ -9841,12 +9938,72 @@
    "id": "kapi-suit-8",
    "wallId": "suit-ic-dogu",
    "at": [
-    35.692,
-    5.143
+    35.438,
+    5.473
    ],
    "width": 1.0,
    "height": 2.3,
    "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-5",
+   "wallId": "banyo-5",
+   "at": [
+    25.598,
+    9.182
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-6",
+   "wallId": "banyo-6",
+   "at": [
+    28.93,
+    9.914
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-7",
+   "wallId": "banyo-7",
+   "at": [
+    32.8,
+    9.232
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-banyo-8",
+   "wallId": "banyo-8",
+   "at": [
+    37.185,
+    5.617
+   ],
+   "width": 0.85,
+   "height": 2.2,
+   "kind": "kapi",
+   "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "kapi-toplanti",
+   "wallId": "toplanti-cam",
+   "at": [
+    23.783,
+    4.892
+   ],
+   "width": 1.0,
+   "height": 2.3,
+   "kind": "cam_kapi",
    "evidence": "gorsel_yorum"
   },
   {
@@ -9872,6 +10029,54 @@
    "height": 2.6,
    "kind": "magaza_cephesi",
    "evidence": "gorsel_yorum"
+  },
+  {
+   "id": "cikis-apron",
+   "wallId": "cephe",
+   "at": [
+    1.58,
+    -18.901
+   ],
+   "width": 2.4,
+   "height": 2.6,
+   "kind": "cam_kapi",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "cikis-gelis",
+   "wallId": "cephe",
+   "at": [
+    -49.277,
+    -8.204
+   ],
+   "width": 1.8,
+   "height": 2.6,
+   "kind": "cam_kapi",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "cikis-teras-bati",
+   "wallId": "cephe",
+   "at": [
+    -21.392,
+    -13.117
+   ],
+   "width": 1.8,
+   "height": 2.6,
+   "kind": "cam_kapi",
+   "evidence": "varsayim"
+  },
+  {
+   "id": "cikis-teras-dogu",
+   "wallId": "cephe",
+   "at": [
+    32.989,
+    -15.538
+   ],
+   "width": 1.8,
+   "height": 2.6,
+   "kind": "cam_kapi",
+   "evidence": "varsayim"
   }
  ],
  "slabs": [
@@ -16945,7 +17150,7 @@
     0.0,
     -2.0
    ],
-   "rotation": 0,
+   "rotation": -180,
    "evidence": "gorsel_yorum"
   },
   {

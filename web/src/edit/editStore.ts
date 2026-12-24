@@ -6,11 +6,13 @@ import type { Item } from '../data/types'
 
 const KEY = 'terminal-duzen-v2'
 const base = terminal.items as Item[]
+/** Binaya ait parçalar: kayıttaki eski konum yerine her zaman güncel veri kullanılır. */
+const YAPI = new Set(['cam-asansor', 'dairesel-merdiven'])
 
 function load(): Item[] {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) { const v = JSON.parse(raw); if (Array.isArray(v?.items)) return v.items.filter((i: Item) => catalogById.has(i.catalogId)) }
+    if (raw) { const v = JSON.parse(raw); if (Array.isArray(v?.items)) return v.items.filter((i: Item) => catalogById.has(i.catalogId)).map((i: Item) => (YAPI.has(i.catalogId) ? base.find((b) => b.id === i.id) ?? i : i)) }
   } catch { /* yoksay */ }
   return base
 }

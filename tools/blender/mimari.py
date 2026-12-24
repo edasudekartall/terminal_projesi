@@ -49,13 +49,16 @@ def roof_mesh(lid):
         base = base[np.hypot(base[:, 0] - fx, base[:, 1] - fz) > 5.2]
         a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
         for i, r in enumerate(r0 + (5.4 - r0) * np.linspace(0, 1, 22) ** 2.1): b = a + (i % 2) * np.pi / 48; extra.append(np.c_[fx + r * np.cos(b), fz + r * np.sin(b)])
+    if lid != "orta":   # orta çatıyla birleştiği eğride sık noktalar: ek yeri düzgün otursun
+        a = np.linspace(0, 2 * np.pi, 360, endpoint=False); ox, oz = K.LOBES["orta"]["ec"]; D_ = K.orta_disi(base[:, 0], base[:, 1]); base = base[(D_ < -.35) | (D_ > 1.9)]
+        for i, o in enumerate((-.2, 0, .2, .45, .75, 1.1, 1.5)): r = K.rim("orta", a) + o; extra.append(np.c_[ox + r * np.cos(a), oz + r * np.sin(a)])
     P = np.concatenate([base] + extra); ok = np.hypot(P[:, 0] - ex, P[:, 1] - ez) <= K.rim(lid, np.arctan2(P[:, 1] - ez, P[:, 0] - ex)) + 1e-6; P = P[ok]
     T_ = Delaunay(P).simplices; c = P[T_].mean(1); good = np.hypot(c[:, 0] - ex, c[:, 1] - ez) < K.rim(lid, np.arctan2(c[:, 1] - ez, c[:, 0] - ex))
     for fx, fz, r0 in F: good &= np.hypot(c[:, 0] - fx, c[:, 1] - fz) > r0 * .998
     T_ = [list(t) for t in T_[good]]
     if lid != "orta":
         P, T_ = clip(P, T_, np.hypot(P[:, 0], P[:, 1]) - 18.98)
-        P, T_ = clip(P, T_, K.height("orta", P[:, 0], P[:, 1]) - K.height(lid, P[:, 0], P[:, 1]) + .02)
+        P, T_ = clip(P, T_, np.maximum(K.height("orta", P[:, 0], P[:, 1]) - K.height(lid, P[:, 0], P[:, 1]) + .02, K.orta_disi(P[:, 0], P[:, 1]) + .2))
     return P, T_
 NSTR = 48; STR_TILE = 16
 def flow_uv(P, T_, F):
@@ -77,15 +80,19 @@ def edges_of(T_):
     for t in T_:
         for i in range(3): a, b = int(t[i]), int(t[(i + 1) % 3]); k = (min(a, b), max(a, b)); c[k] += 1; d[k] = (a, b)
     return [d[k] for k, n in c.items() if n == 1]
+def birlesik(lid, x, z):
+    """Orta çatının saçağı yan çatıya burada mı karışıyor? (saçak burnu konmaz)"""
+    if abs(K.orta_disi(x, z)) > .16: return False
+    return any(math.hypot(x - K.LOBES[l]["ec"][0], z - K.LOBES[l]["ec"][1]) < K.LOBES[l]["er"] and K.height("orta", x, z) < K.height(l, x, z) + .02 for l in ("bati", "dogu"))
 def roofs():
     out = []
     for lid in K.LOBES:
-        P, T_ = roof_mesh(lid); F = K.funnels_of(lid); y = K.height(lid, P[:, 0], P[:, 1]); Tu, Td = orient(P, T_, True), orient(P, T_, False)
+        P, T_ = roof_mesh(lid); F = K.funnels_of(lid); y = K.surface(lid, P[:, 0], P[:, 1]); Tu, Td = orient(P, T_, True), orient(P, T_, False)
         out.append(raw("cati_" + lid, np.c_[P[:, 0], y, P[:, 1]], Tu, flow_uv(P, Tu, F) * 1.0, "bakir_cati")); out.append(raw("tavan_" + lid, np.c_[P[:, 0], y - K.THICK, P[:, 1]], Td, flow_uv(P, Td, F), "mese_tavan"))
         # saçak kenarı: yuvarlak burun
         E = edges_of(Tu); V, FF = [], []; q = K.LOBES[lid]
         for a, b in E:
-            if y[a] < .3 or y[b] < .3: continue
+            if y[a] < .3 or y[b] < .3 or all(birlesik(lid, *P[i]) for i in (a, b)): continue
             base = len(V)
             for i in (a, b):
                 d = np.array([P[i, 0] - q["ec"][0], P[i, 1] - q["ec"][1]]); d /= np.linalg.norm(d); rimd = abs(np.linalg.norm(P[i] - q["ec"]) - K.rim(lid, math.atan2(P[i, 1] - q["ec"][1], P[i, 0] - q["ec"][0]))) < .05; o = .24 if rimd else 0
@@ -135,6 +142,7 @@ def walls(A, G):
         if kind == "cam_bolme":
             G.solid("cam", rib(P, 0, b + .03, b + h - .05, .014)); A.solid("bronz", rib(P, 0, b, b + .03, .05), rib(P, 0, b + h - .05, b + h, .05))
             for s in np.arange(0, tot + .01, max(1.2, tot / max(1, round(tot / 1.5)))): q, _ = sub(P, L, min(s, tot - .01), min(s + .01, tot)); A.solid("bronz", T(box(.035, h, .05), q[0][0], b, q[0][1]))
+            for o in ops.get(w["id"], []): c = float(L[np.argmin(np.hypot(*(P - o["at"]).T))]); q, _ = sub(P, L, max(0, c - o["width"] / 2), min(tot, c + o["width"] / 2)); door(A, G, o, q, b, t)
             continue
         if kind == "isikli_panel":
             A.solid("krem_tas", rib(P, 0, b + .28, b + .42, t), rib(P, 0, b + h - .75, b + h, t + .1)); A.solid("pirinc_fircali", rib(P, 0, b, b + .28, t + .03)); A.solid("yesil_cam", rib(P, 0, b + .42, b + h - .75, t - .16)); A.solid("koyu_bant", rib(P, 0, b + h - .3, b + h - .27, t + .11)); A.solid("led", rib(P, 0, b + h - .775, b + h - .75, t - .02)); n = max(1, round(tot / 3.4))
@@ -249,6 +257,8 @@ def facade(A, G):
     for y in (2.72, 5.2, 8.0):
         for i in range(n):
             if y1[i] > y + .3 and y1[i + 1] > y + .3 and lo[i] < y: A.surf("kayit", rib(P[i:i + 2], 0, y, y + .05, .07))
+    for o in D["openings"]:   # cephedeki cam çıkış kapıları
+        if o["wallId"] == "cephe": i = int(np.argmin(np.hypot(*(P - o["at"]).T))); e = P[min(n, i + 1)] - P[max(0, i - 1)]; e = e / np.linalg.norm(e) * o["width"] / 2; door(A, G, o, np.array([o["at"] - e, o["at"] + e]), 0, .16)
     # ara fener camı: orta çatı ile yan çatılar arası
     th = np.linspace(-np.pi, np.pi, 721); X, Z = 19 * np.cos(th), 19 * np.sin(th); hc = K.height("orta", X, Z) - K.THICK + .04
     for lid in ("bati", "dogu"):
@@ -302,7 +312,7 @@ def entrance(A, G):
     A.solid("bronz", T(box(2 * ac - .2, .08, .12), ex, 0, zc), T(box(2 * ac * (1 - (2.98 / portal(zc)[1]) ** 2.5) ** .4, .07, .1), ex, 2.95, zc))
     for a0, a1 in ((35, 145), (215, 325)): W_ = [(ex + 1.75 * math.sin(R(t)), zc + 1.75 * math.cos(R(t))) for t in np.linspace(a0, a1, 16)]; G.solid("cam", ribbon(W_, .05, 2.6, .02)); A.solid("bronz", ribbon(W_, 0, .07, .06))
     A.solid("bronz", T(rcyl(1.82, 2.6, 2.95, .03, 40), ex, 0, zc)); A.solid("led", T(cyl(1.3, .01, 30), ex, 2.585, zc))
-    for a0, a1 in ((16, 34), (326, 344), (146, 164), (196, 214)): W_ = [(ex + 1.68 * math.sin(R(t)), zc + 1.68 * math.cos(R(t))) for t in np.linspace(a0, a1, 6)]; G.solid("cam", ribbon(W_, .05, 2.6, .015)); A.solid("bronz", *[T(box(.05, 2.6, .05), *q) for q in ((W_[0][0], 0, W_[0][1]), (W_[-1][0], 0, W_[-1][1]))])   # açık duran kavisli kanatlar
+    for a0, a1 in ((26, 34), (326, 334), (146, 154), (206, 214)): W_ = [(ex + 1.68 * math.sin(R(t)), zc + 1.68 * math.cos(R(t))) for t in np.linspace(a0, a1, 6)]; G.solid("cam", ribbon(W_, .05, 2.6, .015)); A.solid("bronz", *[T(box(.05, 2.6, .05), *q) for q in ((W_[0][0], 0, W_[0][1]), (W_[-1][0], 0, W_[-1][1]))])   # açık duran kavisli kanatlar
     A.surf("paspas", T(poly(rrect(3.3, 2.6, .05), 0, .012), ex, 0, 20.1), T(poly(rrect(3.2, 1.6, .05), 0, .012), ex, 0, 25.9)); LIGHTS.append(("entrance", [(ex, 3.2, z) for z in (16.6, 17.7, 20.6)] + [(ex - 3.0, 3.0, 21.4), (ex + 3.0, 3.0, 21.4)]))
 def east_stair(A, G):
     c = np.array(K.LOBES["dogu"]["c"]); r0, r1, a0, a1, H, n = 14.2, 15.4, -51.4, -20.8, 3.5, 20

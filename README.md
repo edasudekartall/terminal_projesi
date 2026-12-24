@@ -41,6 +41,22 @@ python blender/aktar.py && node sikistir.mjs GIRDI.glb CIKTI.glb
 node paketle.mjs dosya CIKTI.glb CIKTI.json                # GLB ve HDR dosyaları web'e bu biçimde konur
 ```
 
+## Terminalde yürüme
+
+Sahnede ok veya WASD tuşlarına basınca kişi gözüyle yürüyüş başlar (`web/src/yuru/`).
+
+| Tuş | İş |
+|---|---|
+| W A S D | ileri, sola, geri, sağa |
+| ↑ ↓ | ileri, geri |
+| ← → | sola, sağa dön |
+| Fareyle sürükle | etrafa bak |
+| Shift | hızlı yürü |
+| E | cam asansöre bin |
+| Esc | yürüyüşü bitir |
+
+Duvar, cam ve mobilyadan geçilmez; üst katlara merdivenle veya cam asansörle çıkılır. Kurallar `engel.ts` içinde. `tools/gltest/erisim.ts` girişten hangi alanlara yürünebildiğini, `yuru-yol.ts` uçtan uca yolları, `dene-yuru.mjs` tuşları denetler.
+
 ## Kanıt durumu
 
 Her kayıtta `evidence` alanı var: `dogrulanmis` (belgede yazılı), `gorsel_yorum` (plan veya görselden oranla okunmuş), `varsayim` (belgede yok). Ayrıntılar `data/varsayimlar.md` içinde.

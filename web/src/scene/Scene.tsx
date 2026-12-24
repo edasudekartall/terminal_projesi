@@ -16,6 +16,8 @@ import { SimRunner } from '../sim/SimRunner'
 import { People } from '../sim/People'
 import { Density } from '../sim/Density'
 import { FollowCam } from '../sim/FollowCam'
+import { Yuruyus } from '../yuru/Yuruyus'
+import { useYuru, yerineGit } from '../yuru/yuruStore'
 import { EditDrag } from '../edit/EditDrag'
 
 
@@ -36,6 +38,7 @@ function SceneBackground() {
   const light = useApp((s) => s.light)
   const mode = useApp((s) => s.mode)
   const inside = useApp((s) => s.inside)
+  const yuruyor = useYuru((s) => s.acik)
   const { scene, camera, gl } = useThree()
   useEffect(() => {
     const e = EXT[light]
@@ -44,8 +47,8 @@ function SceneBackground() {
     gl.toneMappingExposure = inside || mode !== 'dis' ? e.icPoz : e.disPoz
     setSiteNight(light === 'gece' ? 1 : light === 'gunbatimi' ? 0.25 : 0)
     const cam = camera as THREE.PerspectiveCamera
-    cam.fov = mode === 'dis' ? (inside ? 58 : 38) : 28; cam.near = inside ? 0.08 : 0.3; cam.updateProjectionMatrix()
-  }, [light, scene, mode, camera, inside, gl])
+    cam.fov = yuruyor ? (cam.aspect < 1 ? 74 : 62) : mode === 'dis' ? (inside ? 58 : 38) : 28; cam.near = inside || yuruyor ? 0.08 : 0.3; cam.updateProjectionMatrix()
+  }, [light, scene, mode, camera, inside, gl, yuruyor])
   return null
 }
 
@@ -144,6 +147,7 @@ function CameraBridge() {
   const goal = useApp((s) => s.camGoal)
   useEffect(() => {
     if (!goal) return
+    if (useYuru.getState().acik) { if (useApp.getState().inside) { yerineGit(goal.p, goal.t); return } useYuru.getState().bitir(false) }
     camera.position.set(...goal.p)
     const c = controls as unknown as { target: THREE.Vector3; update: () => void; minDistance: number; maxPolarAngle: number } | null
     if (c) {
@@ -205,6 +209,7 @@ export function Scene() {
       <Suspense fallback={null}><People /></Suspense>
       <Density />
       <FollowCam />
+      <Yuruyus />
       <EditDrag />
       <Effects />
     </Canvas>

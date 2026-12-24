@@ -15,6 +15,8 @@ Belgede yazmayan her ölçü burada listelenir. Gerçek bilgi geldiğinde `data/
 | Lounge kapasitesi | 60 kişi | varsayım | |
 | Mescit, WC ve crew lounge iç düzeni | plan ve mescit fotoğrafları | görsel yorum | Crew lounge ve WC'nin genel fotoğrafı yok |
 | Süitlerin iç düzeni | tek süitin fotoğrafı bütün süitlere uygulandı | varsayım | |
+| Üst kat banyo, mutfak, toplantı ve ofis kapıları, cephedeki dört çıkış kapısı | mantıklı yerler | varsayım | Yürüyüş için gerekli, planda işaretli değil |
+| Yürüyüş | göz yüksekliği 1,65 m, basamak en çok 0,42 m | varsayım | |
 | Bagaj, ofis, polis ve mutfak alanları | mantıklı yerleşim | varsayım | Fotoğraf yok |
 | Dış saha (yol, bahçe, apron) | videodaki kuşbakışı kareler | görsel yorum | |
 | Personel alanı (bodrum) | modellenmiyor | proje sahibinin kararı, 22.12.2026 | |

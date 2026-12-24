@@ -26,6 +26,8 @@ const siyah = (() => { const t = new THREE.DataTexture(new Uint8Array([90, 85, 8
 export const ortak = {
   uKat0: { value: siyah as THREE.Texture }, uKat1: { value: siyah as THREE.Texture }, uKutu: { value: KUTU },
   uGrid: { value: LM_MAX * LM_K * Math.PI }, uSpecRef: { value: 0.5 },
+  /** Yürüyen kişi (x, y, z) ve kapıların açıldığı uzaklık. */
+  uKapi: { value: new THREE.Vector4(0, 0, 0, 0) },
   uYansi: { value: siyah as THREE.Texture }, uYansiM: { value: new THREE.Matrix4() }, uYansiK: { value: 0 },
 }
 
@@ -53,7 +55,7 @@ const HARITA = THREE.ShaderChunk.lights_fragment_maps
   .replace('clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );', 'clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness ) * specK;')
 
 /** Malzemeyi pişmiş ışığa bağla. lm: kendi ışık haritası var; yoksa konuma göre ışık ızgarasından okur. */
-export function isikBagla(m: THREE.Material, lm: boolean, yansima = false) {
+export function isikBagla(m: THREE.Material, lm: boolean, yansima = false, kapi = false) {
   if ((m as { isMeshBasicMaterial?: boolean }).isMeshBasicMaterial) return
   const prev = m.onBeforeCompile
   m.onBeforeCompile = (s, r) => {
@@ -68,12 +70,13 @@ export function isikBagla(m: THREE.Material, lm: boolean, yansima = false) {
  vDunya = ( modelMatrix * wq ).xyz; }`)
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vDunya; uniform sampler2D uKat0; uniform sampler2D uKat1; uniform vec4 uKutu; uniform float uGrid; uniform float uSpecRef;
-uniform sampler2D uYansi; uniform mat4 uYansiM; uniform float uYansiK;
+uniform vec4 uKapi; uniform sampler2D uYansi; uniform mat4 uYansiM; uniform float uYansiK;
 vec3 izgara( vec3 p ) {
   vec2 q = ( p.xz - uKutu.xy ) / uKutu.zw;
   float ust = p.x < 0.0 ? smoothstep( 5.2, 5.5, p.y ) : smoothstep( 3.2, 3.5, p.y );
   return mix( texture2D( uKat0, q ).rgb, texture2D( uKat1, q ).rgb, ust ) * uGrid;
 }`)
+      .replace('#include <clipping_planes_fragment>', kapi ? '#include <clipping_planes_fragment>\nif ( distance( vDunya.xz, uKapi.xz ) < uKapi.w && vDunya.y > uKapi.y - 0.2 && vDunya.y < uKapi.y + 2.6 ) discard;' : '#include <clipping_planes_fragment>')
       .replace('#include <lights_fragment_maps>', lm
         ? `irradiance = vec3( 0.0 ); float specK = 0.6;
 #ifdef USE_LIGHTMAP
@@ -91,7 +94,7 @@ vec3 izgara( vec3 p ) {
 `) : ''}`
         : `irradiance = izgara( vDunya ) * mix( 0.62, 1.05, inverseTransformDirection( geometryNormal, viewMatrix ).y * 0.5 + 0.5 ); float specK = clamp( dot( irradiance, vec3( 0.333 ) ) / uSpecRef, 0.12, 1.0 );\n${HARITA}`)
   }
-  m.customProgramCacheKey = () => `isik-${lm ? 1 : 0}-${yansima ? 1 : 0}`
+  m.customProgramCacheKey = () => `isik-${lm ? 1 : 0}-${yansima ? 1 : 0}-${kapi ? 1 : 0}`
 }
 
 const mats = new Map<string, THREE.MeshPhysicalMaterial | THREE.MeshStandardMaterial>()
@@ -113,7 +116,7 @@ export function malzeme(ad: string, grup?: Grup) {
   m = d.coat || d.sheen ? new THREE.MeshPhysicalMaterial(p) : new THREE.MeshStandardMaterial(p as THREE.MeshStandardMaterialParameters)
   m.name = ad
   if (ad === 'kakma') { m.polygonOffset = true; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -6 }
-  if (d.alpha === undefined) isikBagla(m, !!grup, grup === 'zemin' && (ad === 'mermer' || ad === 'kakma' || ad === 'mermer_kucuk'))
+  if (d.alpha === undefined) isikBagla(m, !!grup, grup === 'zemin' && (ad === 'mermer' || ad === 'kakma' || ad === 'mermer_kucuk'), grup === 'duvar' && (ad === 'kapi' || ad === 'aydinlik_kapi' || ad === 'pirinc'))
   mats.set(k, m)
   return m
 }

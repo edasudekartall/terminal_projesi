@@ -176,7 +176,11 @@ def merdiven(m, H=5.5, r0=2.2, r1=3.55, a0=-150, a1=150, n=32):
     AA = np.linspace(a0, a1, 97); Y = np.interp(AA, [a0, a1], [0, H])
     for r, s in ((r0, -1), (r1, 1)):
         pth = np.array([P(r, a) for a in AA]); m.add("mese", ribbon(pth, np.maximum(0, Y - .28), Y + .24, .05)); m.add("cam", ribbon(np.array([P(r, a) for a in AA]), Y + .24, Y + 1.05, .014)); m.add("mese_acik", ribbon(pth, Y + 1.05, Y + 1.11, .06))
-    pa = np.array([P((r0 + r1) / 2, a) for a in AA]); m.add("beyaz_kompozit", ribbon(pa, np.maximum(0, Y - .3), np.maximum(.01, Y - .06), r1 - r0 - .05))
+    # üst sahanlık (asansör kapısı ve asma kat döşemesi arasında) ve boşluk kenarı korkuluğu
+    B = np.linspace(a1, 360 + a0, 13); m.add("mese_acik", poly([P(1.7, a) for a in B] + [P(4.02, a) for a in B[::-1]], H - .06, H)); m.add("beyaz_kompozit", poly([P(1.7, a) for a in B] + [P(4.02, a) for a in B[::-1]], H - .32, H - .06))
+    m.add("cam", ribbon([P(r0, 360 + a0), P(r1 + .42, 360 + a0)], H, H + 1.05, .014)); m.add("mese_acik", ribbon([P(r0, 360 + a0), P(r1 + .42, 360 + a0)], H + 1.05, H + 1.11, .06))
+    C = [P(3.98, a) for a in np.linspace(a0, a1, 73)]; m.add("cam", ribbon(C, H, H + 1.05, .014)); m.add("mese_acik", ribbon(C, H + 1.05, H + 1.11, .06)); m.add("pirinc", ribbon(C, H - .02, H + .06, .04))
+    pa = np.array([P((r0 + r1) / 2, a) for a in AA]); m.add("beyaz_kompozit", ribbon(pa, np.maximum(0, Y - .24), np.maximum(.01, Y - .06), r1 - r0 - .12))
 def yatak(m):
     m.add("bej_kumas", T(box(2.0, .34, 2.05, .03), y=.04, z=.08)); m.add("deri_adacayi", T(box(3.4 * 0 + 2.4, 1.15, .1, .02), y=.05, z=-1.05)); [m.add("ceviz", T(box(.02, 1.15, .005), x, .05, -.995)) for x in (-.6, 0, .6)]; m.add("beyaz_kumas", T(box(1.9, .26, 2.0, .09, 4), y=.36, z=.08), T(box(2.04, .16, 1.45, .06, 4), y=.5, z=.34), *[T(cushion(.72, .2, .46, .4), x, .6, z, rx=-24) for x in (-.45, .45) for z in (-.72, -.5)]); m.add("taba_kadife", T(box(2.06, .03, .5, .012), y=.655, z=.78))
 def komodin(m): m.add("ceviz", T(box(.55, .42, .45, .01), y=.08)); m.add("koyu_metal", T(box(.48, .08, .38), y=0)); m.add("pirinc", T(box(.4, .012, .01), y=.3, z=.23)); m.add("altin", T(rcyl(.07, 0, .02, .004), y=.5), T(cyl(.012, .24, 8), y=.5)); m.add("abajur", T(box(.26, .26, .16, .01), y=.74)); m.add("deri_turuncu", T(box(.27, .03, .17, .005), y=.84), T(box(.27, .03, .17, .005), y=.92))

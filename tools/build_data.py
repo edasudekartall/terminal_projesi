@@ -159,6 +159,7 @@ ofis = Polygon([(16.7, 3.85), (21.1, 0.35), (24.05, 3.5), (17.35, 8.45), (15.5, 
 wall("ofis-blok", ring(ofis) + ring(ofis)[:1], 3.05, "koyu_cam_panel", t=0.12, base="pirinc", note="Video 00:55-00:56: koyu camlı blok, üstünde toplantı odası")
 polis = Polygon([(7.0, 9.95), (11.3, 7.2), (13.75, 10.6), (9.35, 13.5)]).buffer(-0.35).buffer(0.35, quad_segs=6)
 wall("polis-ofisi", ring(polis) + ring(polis)[:1], 3.1, t=0.18, base="pirinc", note="Planda polis, güvenlik ofisi ve bavul odası; fotoğrafı yok")
+door("kapi-ofis", "ofis-blok", (22.57, 1.92), 1.0)
 door("kapi-polis", "polis-ofisi", (9.1, 8.6), 1.0)
 door("kapi-bavul", "polis-ofisi", (12.5, 8.9), 1.6)
 gate = [(-2.25, -16.85), (-0.2, -16.0), (2.2, -15.35), (5.0, -14.2), (8.2, -13.05)]
@@ -170,7 +171,8 @@ bench = smooth([(5.2, -4.0), (6.6, -3.3), (8.2, -2.75), (10.2, -2.35), (12.2, -2
 wall("alcak-banko", bench, 1.1, t=0.45, base="pirinc", rounded=True, note="Foto: koridordaki alçak kavisli krem duvar")
 # doğu çekirdek
 core = arc(E0, 6.25, 148, 14, 3) + [(36.4, 0.35), (37.4, -0.2), (38.5, -0.35), (45.35, -0.3)]
-wall("lounge-duvari", core, 4.6, t=0.28, base="pirinc", slot=[3.05, 3.32], note="Foto: lounge arkasındaki kavisli taş duvar; koyu bant ve üstte asma kat korkuluğu")
+wall("lounge-duvari-dogu", [(43.3, -0.31), (45.35, -0.3)], 3.3, t=0.28, base="pirinc")
+wall("lounge-duvari", core[:-1] + [(43.3, -0.31)], 4.6, t=0.28, base="pirinc", slot=[3.05, 3.32], note="Foto: lounge arkasındaki kavisli taş duvar; koyu bant ve üstte asma kat korkuluğu")
 for i, a in enumerate((112, 92, 60, 40)): door(f"kapi-cekirdek-{i+1}", "lounge-duvari", pol(E0, 6.25, a), 1.05, 2.4)
 for i, a in enumerate((146.5, 109, 74, 50)):
     wall(f"cekirdek-bolme-{i+1}", [pol(E0, 6.4, a), pol(E0, 14.2, a)], 3.05, t=0.15)
@@ -230,18 +232,23 @@ for i, a in enumerate(SW[1:]): wall(f"suit-bolme-{i+1}", [pol(W0, 7.1, a), pol(W
 wall("suit-bolme-4", [pol(W0, 7.1, 66), pol(W0, 16.0, 66)], 3.2, "duvar_kagidi", "asma", 0.16, YW, ceil=True)
 wall("suit-bolme-5", [pol(W0, 7.1, 38), pol(W0, 15.6, 36)], 3.2, "duvar_kagidi", "asma", 0.16, YW, ceil=True)
 wall("suit-ic-bati", arc(W0, 7.15, 165, 38, 3), 3.2, "krem_tas", "asma", 0.18, YW, ceil=True)
-for i, a in enumerate((156, 128, 104, 53)): door(f"kapi-suit-{i+1}", "suit-ic-bati", pol(W0, 7.15, a))
-BATH_W = [(148, 161), (133, 140.5), (92, 104), (55, 66)]
+for i, a in enumerate((160.5, 126, 110.5, 48)): door(f"kapi-suit-{i+1}", "suit-ic-bati", pol(W0, 7.15, a))
+BATH_W = [(142.6, 155), (133, 141.4), (92, 104), (55, 66)]
 for i, (a0, a1) in enumerate(BATH_W): wall(f"banyo-{i+1}", [pol(W0, 7.25, a0), pol(W0, 10.3, a0)] + arc(W0, 10.3, a0, a1, 3)[1:] + [pol(W0, 7.25, a1)], 2.7, "duvar_kagidi", "asma", 0.12, YW)
+for i, a in enumerate((155, 133, 104, 55)): door(f"kapi-banyo-{i+1}", f"banyo-{i+1}", pol(W0, 8.75, a), 0.85, 2.2)
+door("kapi-mutfak-asma", "restoran-mutfak", (-36.72, -12.6), 1.0)
 # doğu asma kat
+emeet_kapi = list(LineString(ring(emeet) + ring(emeet)[:1]).interpolate(LineString(ring(emeet) + ring(emeet)[:1]).project(Point(23.75, 4.9))).coords[0])
 wall("toplanti-cam", ring(emeet)[:], 2.9, "cam_bolme", "asma", 0.05, YE, kind="cam_bolme", note="Video 00:55: koyu bloğun üstündeki camlı oda")
 wall("suit-ic-dogu", arc(E0, 7.95, 134, 24, 3), 3.0, "koyu_desen", "asma", 0.18, YE, ceil=True, note="Foto: korkuluğun gerisindeki koyu desenli üst duvar")
 SE = [131.0, 102.6, 80.0, 48.0, 22.5]
 for i, a in enumerate(SE): wall(f"suit-bolme-d{i+1}", [pol(E0, 8.0, a), pol(E0, 16.0, a)], 3.0, "duvar_kagidi", "asma", 0.16, YE, ceil=True)
-for i, a in enumerate((122, 97, 74, 36)): door(f"kapi-suit-{i+5}", "suit-ic-dogu", pol(E0, 7.95, a))
-BATH_E = [(104.5, 116), (82, 92), (52, 68), (24, 33)]
+for i, a in enumerate((117.4, 97, 74, 39)): door(f"kapi-suit-{i+5}", "suit-ic-dogu", pol(E0, 7.95, a))
+BATH_E = [(103.4, 112.8), (82, 92), (52, 68), (24, 33)]
 for i, (a0, a1) in enumerate(BATH_E): wall(f"banyo-{i+5}", [pol(E0, 8.05, a0), pol(E0, 10.9, a0)] + arc(E0, 10.9, a0, a1, 3)[1:] + [pol(E0, 8.05, a1)], 2.7, "duvar_kagidi", "asma", 0.12, YE)
-wall("asansor-dogu", [(38.6, -0.2), (38.6, 5.6), (43.2, 6.2), (43.2, -0.2)], 6.4, "krem_tas", "giris", 0.2, 0.0, ev="gorsel_yorum")
+for i, a in enumerate((112.8, 92, 68, 33)): door(f"kapi-banyo-{i+5}", f"banyo-{i+5}", pol(E0, 9.45, a), 0.85, 2.2)
+door("kapi-toplanti", "toplanti-cam", tuple(emeet_kapi), 1.0, 2.3, "cam_kapi")
+wall("asansor-dogu", [(38.9, 1.3), (38.9, 4.2), (43.2, 5.6), (43.2, 1.3), (38.9, 1.3)], 6.4, "krem_tas", "giris", 0.2, 0.0, ev="gorsel_yorum")
 
 # ============================================================================ alanlar
 LB = {k: Point(*K.LOBES[k]["c"]).buffer(K.LOBES[k]["r"] + 3) for k in K.LOBES}
@@ -386,7 +393,7 @@ for x, z in ((-32.0, -17.35), (-30.0, -17.0), (-28.1, -16.4), (-26.3, -15.55), (
 for x, z in ((-24.6, -7.3), (-23.0, -9.7), (-25.2, -10.6), (-22.0, -4.3), (-26.4, -5.0)): put("tup-avize", x, z, random.uniform(0, 360), BR, y=YW - 0.4)
 put("kok-hali", -20.9, -6.0, 60, BR)
 BH = "bati-hol"
-put("cam-asansor", *W0, 0, BH); put("dairesel-merdiven", *W0, 0, BH)
+put("cam-asansor", *W0, 180, BH); put("dairesel-merdiven", *W0, 0, BH)
 for x, z in ((-42.6, -14.4), (-44.2, -11.6)): put("sekizgen-sehpa", x, z, 0, BH); around("tub-koltuk", x, z, 1.0, 2, -45, sp=BH)
 put("saksi-yaprak", -41.0, -7.9, 0, BH); put("saksi-ejder", -36.5, -17.3, 0, BH); put("saksi-ejder", -28.2, -3.0, 0, BH); put("saksi-yaprak", -46.0, -9.0, 0, BH)
 PS = "puro-sarap"
@@ -515,6 +522,8 @@ def facades():
     pts = list(K.OUTLINE.exterior.coords); L = LineString(pts); n = int(L.length / 2.3)
     return [[R3(p.x), R3(p.y)] for p in (L.interpolate(i / n, normalized=True) for i in range(n + 1))]
 WL.append({"id": "cephe", "kind": "cam_cephe", "floorId": "giris", "path": facades(), "height": 7.0, "thickness": 0.12, "material": "cam_cephe", "evidence": "gorsel_yorum", "note": "Yükseklik çatı kabuğunun altına kadar"})
+_ceph = LineString(facades()); cephe = lambda x, z: _ceph.interpolate(_ceph.project(Point(x, z))).coords[0]
+for nm, q, w in (("cikis-apron", (1.6, -19.2), 2.4), ("cikis-gelis", (-50.4, -8.6), 1.8), ("cikis-teras-bati", (-21.3, -13.2), 1.8), ("cikis-teras-dogu", (33.0, -15.6), 1.8)): door(nm, "cephe", cephe(*q), w, 2.6, "cam_kapi", "varsayim")
 data = {
     "schemaVersion": "0.3.0",
     "meta": {"name": "Genel Havacılık (C-VIP) Terminali", "units": "m", "axes": "x doğu, z güney (yol tarafı), y yukarı; orijin orta hacmin merkezi", "updated": "2026-12-24", "phase": 5,

@@ -47,6 +47,18 @@ def height(lid, x, z):
         h = h * (1 - (r0 / d) ** P * np.exp(-(((d - r0) / L) ** 2)))
     return h
 
+def surface(lid, x, z):
+    """Yan çatı, orta çatının huniye indiği yerde ona yumuşakça karışır; arada açıklık kalmaz."""
+    h = height(lid, x, z)
+    if lid == "orta": return h
+    o = height("orta", x, z); k = .5; e = np.maximum(k - np.abs(h - o), 0) / k
+    return np.where(orta_disi(x, z) > -.3, np.minimum(h, o) - e * e * k * .25, h)
+
+def orta_disi(x, z):
+    """Orta çatının saçak çizgisine uzaklık (dışarıda artı)."""
+    q = LOBES["orta"]; dx, dz = np.asarray(x) - q["ec"][0], np.asarray(z) - q["ec"][1]
+    return np.hypot(dx, dz) - rim("orta", np.arctan2(dz, dx))
+
 def in_disc(lid, x, z, pad=0.0):
     q = LOBES[lid]; return np.hypot(np.asarray(x) - q["c"][0], np.asarray(z) - q["c"][1]) < q["r"] + pad
 
