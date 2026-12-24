@@ -1,5 +1,5 @@
 // Kim nereye oturur: simülasyon kişiyi bekleme noktasına götürür, burada en yakın boş koltuk seçilir.
-import { DEG } from '../../data/terminal'
+import { catalogById, DEG } from '../../data/terminal'
 import type { Item } from '../../data/types'
 
 /** Oturma yüzeyi (m) ve varsa ayak basamağı; ölçüler tools/blender/mobilya.py modellerinden. */
@@ -44,4 +44,15 @@ export function koltukBul(items: Item[], x: number, z: number, dolu: Set<string>
     if (u < eu) { eu = u; en = k }
   }
   return en
+}
+
+/** (x, z) çevresinde `pay` kadar yer bir eşyayla çakışıyor mu (giriş katı). */
+export function esyaVar(items: Item[], x: number, z: number, pay: number) {
+  return items.some((i) => {
+    if (i.floorId !== 'giris' || i.position[1] > 1) return false
+    const o = catalogById.get(i.catalogId)?.dims, dx = x - i.position[0], dz = z - i.position[2]
+    if (!o || o.h < 0.15 || Math.hypot(dx, dz) > Math.hypot(o.w, o.d) / 2 + pay) return false
+    const yon = i.rotation * DEG, s = Math.sin(yon), c = Math.cos(yon)
+    return Math.abs(dx * c - dz * s) < o.w / 2 + pay && Math.abs(dx * s + dz * c) < o.d / 2 + pay
+  })
 }

@@ -8,6 +8,8 @@ import { ON } from './oturma'
 import { telGeo, telMalzeme, telOku, type TelRol } from './tel'
 
 const X = new THREE.Vector3(1, 0, 0), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3()
+/** Bilekten avuç ortasına pay (m) ve bagaj arabasının dikey borusu. */
+const AVUC = 0.08, TUT0 = new THREE.Vector3(0.26, 1.08, 0.48)
 type Uc = [number, number, number, number, number, number]
 /** Sağ kol, sol kol (üst ve ön kol yönleri; x dışa, z öne) ve gövde: öne eğim, dönüş, baş eğimi, baş dönüşü. */
 const P = (r: Uc, l: Uc, g: [number, number, number, number]) => Float32Array.from([...r, ...l, ...g])
@@ -275,11 +277,13 @@ export class Oyuncu {
     let kalca = o.kalca - 0.006
     for (const a of [L, R]) kalca = Math.min(kalca, a.y + Math.sqrt(Math.max(0.01, (bacak * 0.997) ** 2 - (a.z + o.bilekZ - o.kalcaZ) ** 2)))
     this.inis += (o.kalca - kalca - this.inis) * (1 - Math.exp(-dt * 25))
-    const yk = lerp(o.kalca - this.inis, Math.min(this.oturY + 0.1, o.kalca - 0.02), ot)
+    const yk = lerp(o.kalca - this.inis, this.oturY + 0.1, ot)
+    // bacağı yere yetişmeyen (çocuk, yüksek tabure) koltuğun üstünde oturur, baldırı sarkar
+    const sark = smoothstep(this.oturY + 0.1 - o.bilek - this.basamak - o.alt, 0, 0.12)
     this.govde.position.set(agirlik * 0.018, yk - o.kalca, 0)
     for (const [yan, a, isr] of [['l', L, 1], ['r', R, -1]] as const) {
       // oturunca ayaklar öne: kişiden kişiye biraz farklı
-      const zO = ON + (this.acikDiz < 0 ? 0 : (isr > 0 ? 0.04 : -0.05) * (kisi - 0.4) * 2), dz = lerp(a.z + o.bilekZ - o.kalcaZ, zO, ot), dy = yk - lerp(a.y, o.bilek + this.basamak, ot), d = Math.min(bacak * 0.999, Math.hypot(dz, dy))
+      const zO = lerp(ON, o.ust * 0.94, sark) + (this.acikDiz < 0 ? 0 : (isr > 0 ? 0.04 : -0.05) * (kisi - 0.4) * 2), dz = lerp(a.z + o.bilekZ - o.kalcaZ, zO, ot), dy = yk - lerp(a.y, lerp(o.bilek + this.basamak, this.oturY + 0.1 - o.alt * 0.96, sark), ot), d = Math.min(bacak * 0.999, Math.hypot(dz, dy))
       const yon = Math.atan2(dz, dy), kA = Math.acos(clamp((o.ust ** 2 + d * d - o.alt ** 2) / (2 * o.ust * d), -1, 1)), kB = Math.acos(clamp((o.alt ** 2 + d * d - o.ust ** 2) / (2 * o.alt * d), -1, 1))
       const ac = yon + kA - o.a0, baldir = yon - kB, diz = o.b0 + ac - baldir
       this.euler('thigh_' + yan, -ac - legen, 0, isr * (0.025 * dur - o.acik + this.acikDiz * ot) - agirlik * 0.03, 'ZXY')
@@ -309,7 +313,27 @@ export class Oyuncu {
     else if (is === 'telefon' || is === 'oturTelefon' || is === 'tablet') r[4] += Math.sin(T * 1.4) * 0.03
     const genis = Math.min(0.42, 0.16 + v * 0.2) * w
     this.kol('r', r, s * genis * (is === 'dur' ? 1 : 0.15)); this.kol('l', l, -s * genis * (is === 'dur' || is === 'telefon' || is === 'kolda' || is === 'anlat' ? 1 : 0.15))
+    this.tutus += ((is === 'it' && this.tut ? 1 : 0) - this.tutus) * (1 - Math.exp(-dt * 7))
+    if (this.tutus > 0.01) { this.kok.updateMatrixWorld(true); this.kavra('r'); this.kavra('l') }
     if (this.esya) this.esyaYerlestir(this.esya)
+  }
+
+  /** Ellerin kavradığı dikey boru (kişiye göre yan, yükseklik, ön) ve kavrama oranı. */
+  tut: THREE.Vector3 | null = null
+  private tutus = 0
+  /** Kolu iki kemikli çözümle uzatır: avuç borunun dış yanına gelir, dirsek aşağıda kalır. */
+  private kavra(s: 'l' | 'r') {
+    const h = this.tut ?? TUT0, i = s === 'l' ? 1 : -1, ust = this.din['upperarm_' + s], b = ust.b
+    const om = this.kok.worldToLocal(b.getWorldPosition(new THREE.Vector3())), di = this.kok.worldToLocal(this.kemik['lowerarm_' + s].getWorldPosition(new THREE.Vector3())), el = this.kok.worldToLocal(this.kemik['hand_' + s].getWorldPosition(new THREE.Vector3()))
+    const A = om.distanceTo(di), B = di.distanceTo(el) + AVUC, yon = new THREE.Vector3(i * (h.x + 0.03), h.y, h.z).sub(om), d = clamp(yon.length(), Math.abs(A - B) + 0.01, (A + B) * 0.995); yon.normalize()
+    const as = new THREE.Vector3(i * 0.35, -1, -0.15).addScaledVector(yon, -(i * 0.35 * yon.x - yon.y - 0.15 * yon.z)).normalize(), k = clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1)
+    const u = yon.clone().multiplyScalar(k).addScaledVector(as, Math.sqrt(1 - k * k)), a = yon.multiplyScalar(d).addScaledVector(u, -A).normalize()
+    // gövdenin eğimini çıkar: kol yönleri dinlenme duruşunun eksenlerinde verilir
+    const ters = this.kok.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(b.parent!.getWorldQuaternion(new THREE.Quaternion())).multiply(ust.u).invert()
+    u.applyQuaternion(ters); a.applyQuaternion(ters)
+    const t = this.tutus, onceU = di.clone().sub(om).normalize().applyQuaternion(ters), onceA = el.clone().sub(di).normalize().applyQuaternion(ters)
+    u.lerpVectors(onceU, u, t); a.lerpVectors(onceA, a, t)
+    this.kol(s, [i * u.x, u.y, u.z, i * a.x, a.y, a.z], 0)
   }
 
   private mimik(dt: number, T: number, w: number, kisi: number) {

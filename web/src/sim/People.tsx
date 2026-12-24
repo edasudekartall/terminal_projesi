@@ -9,7 +9,7 @@ import { aracMalzemeleri, bellCart, sedan, type Part } from './araclar'
 import { esyaYap, type Esya } from './kisi/esya'
 import { gorunen, Govde } from './kisi/hareket'
 import { gorunumSec, type Gorunum } from './kisi/kadro'
-import { koltukBul, type Koltuk } from './kisi/oturma'
+import { esyaVar, koltukBul, type Koltuk } from './kisi/oturma'
 import { Oyuncu, type Poz } from './kisi/oyuncu'
 import { sablonAl } from './kisi/sablon'
 import { live, useSim, type AgentView } from './simStore'
@@ -30,8 +30,10 @@ const yakin = (a: { x: number; z: number }, p: number[], d: number) => Math.hypo
 
 interface Kisi {
   kind: number; template: number; gorunum: Gorunum | null; oyuncu: Oyuncu | null; govde: Govde; esya: string; esyalar: Map<string, THREE.Object3D>; hedef: THREE.Mesh | null; bekleyen: number; durus: number
-  car: THREE.Group | null; cart: THREE.Group | null
+  car: THREE.Group | null; cart: THREE.Group | null; sap: number; engel: boolean | null
 }
+/** Bagaj arabasının kişiden uzaklığı ve tutulan borular (araclar.ts, bellCart). */
+const ARABA = 0.98, BORU = new THREE.Vector3(0.26, 1.08, ARABA - 0.5)
 const VURUS = new THREE.CapsuleGeometry(0.27, 1.15, 3, 8), GIZLI = new THREE.MeshBasicMaterial({ visible: false })
 
 export function People() {
@@ -53,7 +55,7 @@ export function People() {
     if (cart) root.current!.add(cart)
     const hedef = insan ? new THREE.Mesh(VURUS, GIZLI) : null // tıklama hedefi: iskeletli ağ yerine sade kapsül
     if (hedef) { hedef.userData.agentId = a.id; root.current!.add(hedef) }
-    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, car, cart }
+    return { kind: a.kind, template: a.template, gorunum: insan ? gorunumSec(a.kind, a.template, a.id) : null, oyuncu: null, govde: new Govde({ x: a.x, z: a.z, yon: a.heading, yuruyor: false }), esya: '', esyalar: new Map(), hedef, bekleyen: 0, durus: 0, sap: 0, engel: null, car, cart }
   }
   const birak = (id: number, e: Kisi) => {
     e.oyuncu?.birak()
@@ -75,7 +77,7 @@ export function People() {
   /** Duruş ve eldeki eşya; aynı kişi birkaç saniyede bir değiştirir. */
   const pozSec = (a: AgentView, e: Kisi, t: number, yalniz: boolean): [Poz, Esya | ''] => {
     const o = e.govde.otur > 0.4, canta = e.gorunum!.canta ? 'canta' as const : '' as const, dilim = Math.floor(t / 11 + e.oyuncu!.tohum * 0.37), z = (dilim * 7 + e.oyuncu!.tohum) % 5
-    if (a.kind === 2) return a.carrying ? ['it', ''] : [e.govde.hiz > 0.2 ? 'dur' : 'bagli', '']
+    if (a.kind === 2) return a.carrying && e.sap < 0.15 ? ['it', ''] : [e.govde.hiz > 0.2 ? 'dur' : 'bagli', '']
     if (a.kind === 1) return o ? ['banko', ''] : e.govde.hiz > 0.2 ? [z < 2 ? 'dur' : 'tablet', z < 2 ? '' : 'tablet'] : z < 2 ? ['tablet', 'tablet'] : z === 2 && !yalniz ? ['anlat', ''] : ['bagli', '']
     if (o) return z < 2 ? ['oturTelefon', 'telefon'] : !yalniz && z === 2 ? ['oturAnlat', ''] : ['otur', '']
     if (e.govde.hiz > 0.2) return canta ? ['kolda', canta] : ['dur', '']
@@ -143,7 +145,7 @@ export function People() {
           // uzaktaki kişinin iskeleti iki karede bir güncellenir
           if (kademe > 0 || (kademe === 0 && (d < 25 || (a.id + e.durus++) % 2 === 0))) {
             const lider = a.party !== a.id ? pool.current.get(a.party)?.govde : undefined, [poz, esya] = pozSec(a, e, t, a.kind === 0 && !lider)
-            k.hedefPoz = poz
+            k.hedefPoz = poz; k.tut = a.carrying ? BORU : null
             if (esya !== e.esya) { e.esya = esya; if (esya && !e.esyalar.has(esya)) e.esyalar.set(esya, esyaYap(esya, e.gorunum!.canta)); k.esyaTut(esya ? e.esyalar.get(esya)! : null) }
             // durup beklerken yanındakine bakar
             const u = lider ? Math.hypot(lider.x - b.x, lider.z - b.z) : 9
@@ -164,8 +166,12 @@ export function People() {
       if (e.cart) {
         e.cart.visible = showPerson && a.carrying
         if (e.cart.visible) {
-          const h = b.yon
-          e.cart.position.set(b.x + Math.sin(h) * 0.98, 0, b.z + Math.cos(h) * 0.98)
+          // durduğu yerin önü doluysa arabayı geldiği yöne, arkasına çeker
+          if (b.hiz > 0.2) e.engel = null
+          else e.engel ??= esyaVar(items, a.x + Math.sin(a.heading) * ARABA, a.z + Math.cos(a.heading) * ARABA, 0.3)
+          e.sap += ((e.engel ? Math.PI : 0) - e.sap) * (1 - Math.exp(-dt * 3))
+          const h = b.yon + e.sap
+          e.cart.position.set(b.x + Math.sin(h) * ARABA, 0, b.z + Math.cos(h) * ARABA)
           e.cart.rotation.y = h + Math.PI / 2
         }
       }
