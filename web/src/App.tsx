@@ -49,7 +49,7 @@ export default function App() {
           <YonPad />
           <YuruPanel />
           <EditBar />
-          <div className="flex flex-wrap items-end justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><ViewControls /><YuruToggle /><EditToggle /></div><SimBar /></div>
+          <div className="flex flex-wrap items-end justify-between gap-2"><div className="flex max-w-full flex-wrap items-center gap-2"><ViewControls /><YuruToggle /><EditToggle /></div><SimBar /></div>
         </div>
       </div>
     </div>
